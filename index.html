@@ -357,8 +357,8 @@ button.sf-btn{font-family:inherit;cursor:pointer}
 .about-card li{margin:4px 0}
 .about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .about-grid .about-card{margin-top:0}
-.about-author{display:flex;gap:16px;align-items:flex-start}
-.about-avatar{flex:none;width:58px;height:58px;border-radius:50%;background:#0070bd;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900}
+.about-author{display:flex;gap:16px;align-items:center}
+.about-avatar{flex:none;width:72px;height:72px;border-radius:23%;object-fit:cover;display:block}
 .about-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 .about-links a,.about-links button{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #cfe3f2;background:#f4faff;color:#0b5f9e;font-weight:800;font-family:inherit;font-size:.92rem;border-radius:999px;padding:8px 16px;cursor:pointer;text-decoration:none}
 .about-links a:hover,.about-links button:hover{background:var(--blue-soft)}
@@ -1037,10 +1037,9 @@ button.sf-btn{font-family:inherit;cursor:pointer}
       <div class="about-card">
         <h3>👋 關於作者</h3>
         <div class="about-author">
-          <div class="about-avatar" aria-hidden="true">W</div>
+          <img class="about-avatar" src="avatar.jpg" alt="weidan" width="72" height="72">
           <div>
-            <p><b>weidan</b>，在廣州讀書的台灣學生，喜歡軌道交通。</p>
-            <p>平常在廣州搭地鐵，回家搭捷運，兩座城市的廣播聲都聽得很熟。這個網站就是把那份熟悉感搬進瀏覽器的小作品。</p>
+            <p style="margin:0"><b>weidan</b>，松山工農畢業，大二在讀。</p>
           </div>
         </div>
       </div>
