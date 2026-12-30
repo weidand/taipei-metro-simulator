@@ -446,6 +446,57 @@ html[data-theme="dark"] .route-en{color:#a9bccd}
 html[data-theme="dark"] a{color:#7cc4f5}
 html[data-theme="dark"] .site-footer,html[data-theme="dark"] footer{color:var(--muted)}
 @media (max-width:640px){.theme-toggle{right:calc(max(10px,env(safe-area-inset-right)) + 124px)}}
+
+/* 黑夜模式修正：標題可讀、線路卡保留各自顏色 */
+html[data-theme="dark"] .home-logo h1{color:#eef6fd}
+html[data-theme="dark"] .home .slogan{color:#d7e7f5}
+html[data-theme="dark"] .line-card{background:var(--c);color:#fff;filter:brightness(.94) saturate(.96);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+html[data-theme="dark"] .line-card[data-code="Y"]{color:#4a3d00}
+html[data-theme="dark"] .home-nav button{background:#162c42;color:#e8f1f8;border:1px solid var(--line)}
+
+/* 黑夜模式全站檢查修正 */
+html[data-theme="dark"] .sf-brand .sf-name,html[data-theme="dark"] .sf-col h4,
+html[data-theme="dark"] .sf-bottom .sf-copy{color:#e8f1f8}
+html[data-theme="dark"] .sf-btn{background:#162c42;color:#e8f1f8;border-color:var(--line)}
+html[data-theme="dark"] .sf-btn:hover{background:#1d3a57}
+html[data-theme="dark"] .sf-bottom{border-top-color:var(--line)}
+html[data-theme="dark"] .station-card{background:#122232;color:var(--ink)}
+html[data-theme="dark"] .station-card.current{background:var(--blue);color:#fff}
+html[data-theme="dark"] .map-scroll{background:#0d1c2b}
+html[data-theme="dark"] .map-legend{color:#c7d9e8}
+html[data-theme="dark"] .map-toolbar button{background:#162c42;color:#bfe3fb}
+html[data-theme="dark"] .fare-field label,html[data-theme="dark"] .fare-route,
+html[data-theme="dark"] .tt-field>span,html[data-theme="dark"] .tt-head{color:#d7e7f5}
+html[data-theme="dark"] .fare-field select,html[data-theme="dark"] .fare-field input,
+html[data-theme="dark"] .tt-station input{background:#0f2236;color:#eef6fd}
+html[data-theme="dark"] .fare-drop{background:#122232}
+html[data-theme="dark"] .fare-drop button{background:#122232;color:#e8f1f8}
+html[data-theme="dark"] .fare-drop button:hover,html[data-theme="dark"] .fare-drop button.fd-active{background:#1d3a57}
+html[data-theme="dark"] .fare-chips button{background:#162c42;color:#c7d9e8;border-color:var(--line)}
+html[data-theme="dark"] .fare-result .fr-box,html[data-theme="dark"] .tt-summary .fr-box{background:#12314a;border-color:var(--line)}
+html[data-theme="dark"] .fare-result .fr-label,html[data-theme="dark"] .tt-summary .fr-label{color:#a9c6dc}
+html[data-theme="dark"] .fare-result .fr-value,html[data-theme="dark"] .tt-summary .fr-value{color:#eef6fd}
+html[data-theme="dark"] .tt-lines button{background:#122232;color:#d7e7f5}
+html[data-theme="dark"] .tt-lines button.active{background:#1d3a57;color:#fff}
+html[data-theme="dark"] .tt-seg button{background:#122232;color:#c7d9e8}
+html[data-theme="dark"] .tt-seg button.active{background:var(--ttc,#0070bd);color:#fff}
+html[data-theme="dark"] .tt-row{border-top-color:var(--line)}
+html[data-theme="dark"] .tt-hour{background:#12314a;color:#eef6fd}
+html[data-theme="dark"] .tt-min{background:#162c42;color:#d7e7f5;border-color:var(--line)}
+html[data-theme="dark"] .tt-min.next{background:var(--ttc,#0070bd);color:#fff}
+html[data-theme="dark"] .about-hero h2,html[data-theme="dark"] .about-card h3{color:#eef6fd}
+html[data-theme="dark"] .about-card{color:#d7e7f5}
+html[data-theme="dark"] .about-meta span{background:#162c42;border-color:var(--line);color:#c7d9e8}
+html[data-theme="dark"] .about-links a,html[data-theme="dark"] .about-links button{background:#162c42;border-color:var(--line);color:#9fd3f7}
+html[data-theme="dark"] .cl-box{background:#122232;color:#e8f1f8}
+html[data-theme="dark"] .cl-close{background:#162c42;color:#e8f1f8}
+html[data-theme="dark"] .cl-timeline li{color:#c7d9e8}
+html[data-theme="dark"] .cl-ver-num{color:#eef6fd}
+html[data-theme="dark"] .cl-timeline::before{background:#2b4358}
+html[data-theme="dark"] .cl-timeline li::before{box-shadow:0 0 0 3px #122232}
+html[data-theme="dark"] .door-frame{background:linear-gradient(180deg,#1a344d,#12283e);border-color:#3d607e}
+html[data-theme="dark"] .door-leaf{background:linear-gradient(180deg,#24435f,#18334c)}
+html[data-theme="dark"] .door-leaf::before{background:linear-gradient(180deg,#2d587c,#1e425f);border-color:#3d607e}
 </style>
 <script>
 (function(){try{var t=localStorage.getItem("tm-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();
