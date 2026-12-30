@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>台北捷運報站模擬器</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%230070bd%27%2F%3E%3Cpath%20d%3D%27M8%2025%20Q20%2012%2032%2025%20T56%2025%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M8%2041%20Q20%2028%2032%2041%20T56%2041%27%20stroke%3D%27%237fe3d4%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2718.5%27%20r%3D%274%27%20fill%3D%27%230070bd%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2744%27%20cy%3D%2747.5%27%20r%3D%274%27%20fill%3D%27%230070bd%27%20stroke%3D%27%237fe3d4%27%20stroke-width%3D%273%27%2F%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%230070bd%27%2F%3E%3Cpath%20d%3D%27M8%2025%20Q20%2012%2032%2025%20T56%2025%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M8%2041%20Q20%2028%2032%2041%20T56%2041%27%20stroke%3D%27%237fe3d4%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2718.5%27%20r%3D%274%27%20fill%3D%27%230070bd%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2744%27%20cy%3D%2747.5%27%20r%3D%274%27%20fill%3D%27%230070bd%27%20stroke%3D%27%237fe3d4%27%20stroke-width%3D%273%27%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="台北捷運板南線（藍線）報站模擬器：車廂 LCD 顯示、提示音、六語報站與自動運行。非官方個人作品，語音為合成播報。">
 <style>
 :root{
@@ -12,10 +14,11 @@
   --radius:16px; --shadow:0 10px 30px rgba(0,60,110,.12);
 }
 *{box-sizing:border-box}
+html,body{overflow-x:hidden;max-width:100%}
 body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   background:linear-gradient(180deg,#eaf3fa 0,#f7fafc 260px,#f2f6f9 100%);color:var(--ink);min-height:100vh}
 .topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
-  padding:16px 20px;max-width:1100px;margin:0 auto}
+  padding:16px 24px;width:min(1280px,calc(100% - 32px));margin:0 auto}
 .brand{display:flex;align-items:center;gap:14px}
 .brand h1{margin:0;font-size:1.35rem;letter-spacing:.04em}
 .brand p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
@@ -25,7 +28,8 @@ body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",syst
 .dir-btn{border:0;background:transparent;color:var(--muted);padding:9px 16px;border-radius:999px;
   font-size:.95rem;cursor:pointer;font-family:inherit;transition:all .18s}
 .dir-btn.active{background:var(--blue);color:#fff;font-weight:700}
-main{max-width:1100px;margin:0 auto;padding:0 20px 36px;display:grid;gap:16px}
+main{width:min(1280px,calc(100% - 32px));margin:0 auto;padding:0 8px 36px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+main>*,section.panel,.lcd,.route-board,.controls{min-width:0;max-width:100%}
 
 /* ===== 車廂 LCD ===== */
 .lcd{background:linear-gradient(180deg,#ffffff,#f2f8fc);border:1px solid #bcd6ea;border-radius:20px;
@@ -50,11 +54,15 @@ main{max-width:1100px;margin:0 auto;padding:0 20px 36px;display:grid;gap:16px}
   padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:1.02rem}
 .lcd-next b{color:var(--blue-dark)}
 .next-arrow{color:var(--blue);font-weight:900}
-.marquee-wrap{overflow:hidden;white-space:nowrap;margin:14px 0 0;border-top:1px solid var(--line);
-  border-bottom:1px solid var(--line);background:#fff;padding:8px 0}
-.marquee{display:inline-block;padding-left:100%;color:#8a5a00;font-size:1.05rem;letter-spacing:.06em;
-  animation:marquee 16s linear infinite}
-@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+/* LED 點陣電子顯示屏（北捷橙紅字黑底，canvas 圓點渲染） */
+.marquee-wrap{position:relative;overflow:hidden;margin:14px 0 0;height:64px;max-width:100%;background:#030303;
+  border-top:3px solid #161616;border-bottom:3px solid #161616;
+  box-shadow:inset 0 0 24px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.06)}
+.marquee-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),
+             radial-gradient(120% 160% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
+#marquee{display:block;width:100%;height:100%}
+.marquee-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* 車門示意 */
 .door-zone{display:flex;align-items:center;gap:18px;padding:16px 26px 20px;flex-wrap:wrap}
@@ -93,6 +101,7 @@ section h2{margin:0 0 10px;font-size:1.05rem;letter-spacing:.05em}
   border-radius:12px;padding:13px 14px;font-size:1rem;font-family:inherit;cursor:pointer;transition:all .15s;box-shadow:var(--shadow)}
 .controls button:hover{border-color:var(--blue)}
 .controls button:active{transform:translateY(1px)}
+.controls button:disabled{opacity:.65;cursor:wait;transform:none}
 .controls button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:800}
 .controls button[aria-pressed="true"]{background:var(--blue-soft);border-color:var(--blue);color:var(--blue-dark);font-weight:700}
 
@@ -103,7 +112,7 @@ section h2{margin:0 0 10px;font-size:1.05rem;letter-spacing:.05em}
 .route-head h3{margin:0;font-size:1.7rem;letter-spacing:.22em;line-height:1.15}
 .route-head p{margin:2px 0 0;font-size:.95rem;opacity:.92;letter-spacing:.04em}
 .route-head .route-note{margin-left:auto;font-size:.8rem;opacity:.85;text-align:right}
-.route-scroll{overflow-x:auto;padding:10px 4px 14px;scrollbar-width:thin}
+.route-scroll{overflow-x:auto;max-width:100%;min-width:0;padding:10px 4px 14px;scrollbar-width:thin}
 .route-track{position:relative;display:flex;min-width:max-content;padding:0 26px}
 .route-track::before{content:"";position:absolute;left:26px;right:26px;top:calc(72px + 13px);height:9px;border-radius:5px;background:var(--blue)}
 .route-station{position:relative;flex:none;width:86px;display:flex;flex-direction:column;align-items:center;background:none;border:0;color:var(--ink);cursor:pointer;font-family:inherit;padding:0 2px}
@@ -152,7 +161,7 @@ footer{color:var(--muted);font-size:.82rem;line-height:1.7;text-align:center}
 
 /* ===== 主頁 ===== */
 [hidden]{display:none!important}
-.home{max-width:1100px;margin:0 auto;padding:44px 20px 30px;text-align:center}
+.home{width:min(1280px,calc(100% - 32px));margin:0 auto;padding:44px 8px 30px;text-align:center}
 .home-logo{display:flex;align-items:center;justify-content:center;gap:16px}
 .home-logo svg{flex:none}
 .home h1{margin:0;font-size:clamp(1.9rem,5.5vw,2.9rem);letter-spacing:.06em;color:#10293e}
@@ -193,6 +202,21 @@ footer{color:var(--muted);font-size:.82rem;line-height:1.7;text-align:center}
 .sf-btn svg{flex:none}
 .sf-bottom{margin-top:20px;border-top:1px solid #e6eef4;padding-top:14px}
 .sf-bottom .sf-copy{color:#33536e;font-weight:700}
+.cl-overlay{position:fixed;inset:0;background:rgba(10,30,50,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}
+.cl-overlay[hidden]{display:none}
+.cl-box{background:#fff;border-radius:16px;max-width:640px;width:100%;max-height:82vh;overflow:auto;padding:24px 26px;box-shadow:0 24px 60px rgba(0,30,60,.35);color:#10293e}
+.cl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.cl-head h3{margin:0;font-size:1.25rem}
+.cl-close{border:1px solid var(--line);background:#fff;border-radius:999px;width:34px;height:34px;cursor:pointer;font-size:1rem}
+.cl-ver{border-top:1px solid #e6eef4;padding:12px 0}
+.cl-ver summary{cursor:pointer;font-weight:800;color:#33536e;list-style:none}
+.cl-ver summary::-webkit-details-marker{display:none}
+.cl-ver summary::after{content:" ▾";color:var(--blue)}
+.cl-ver[open] summary::after{content:" ▴"}
+.cl-ver ul{margin:10px 0 4px;padding-left:20px;line-height:1.9;font-size:.92rem}
+.cl-ver h5{margin:12px 0 2px;color:#33536e}
+button.sf-btn{font-family:inherit;cursor:pointer}
+
 @media(max-width:640px){.sf-top{flex-direction:column}.sf-links{gap:22px}}
 .toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#10293e;color:#fff;
   padding:13px 26px;border-radius:999px;font-size:.98rem;font-weight:700;box-shadow:0 14px 34px rgba(0,30,60,.35);
@@ -262,7 +286,7 @@ footer{color:var(--muted);font-size:.82rem;line-height:1.7;text-align:center}
 .entry-title{font-size:1.3rem;font-weight:900;color:#10293e;letter-spacing:.05em}
 .entry-desc{color:var(--muted);font-size:.92rem;line-height:1.65}
 .entry-go{font-weight:800;color:var(--blue);margin-top:4px}
-.page-view{max-width:960px;margin:0 auto;padding:22px 18px 44px}
+.page-view{width:min(1280px,calc(100% - 32px));margin:0 auto;padding:22px 8px 44px;min-width:0}
 .page-view-wide{max-width:1440px}
 .view-section{margin-top:18px;text-align:left}
 .view-section h2{margin:0 0 6px;font-size:1.7rem;letter-spacing:.05em;color:#10293e;text-align:center}
@@ -297,6 +321,12 @@ footer{color:var(--muted);font-size:.82rem;line-height:1.7;text-align:center}
 .lang-menu button .check{width:16px;flex:none;color:#0070bd;font-weight:800;visibility:hidden}
 .lang-menu button.on{background:#e3f0fa;color:#0070bd;font-weight:700}
 .lang-menu button.on .check{visibility:visible}
+@media(min-width:1024px){
+  .line-grid{grid-template-columns:repeat(4,1fr)}
+  .station-grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+  .entry-grid{grid-template-columns:repeat(2,1fr)}
+  .route-scroll{padding:10px 12px 14px}
+}
 </style>
 </head>
 <body>
@@ -403,6 +433,7 @@ footer{color:var(--muted);font-size:.82rem;line-height:1.7;text-align:center}
           <div class="sf-col">
             <h4 data-i18n="footSupport">項目支持</h4>
             <a class="sf-btn" href="feedback.html"><span aria-hidden="true">💬</span><span data-i18n="footFeedback">意見反饋</span></a>
+            <button type="button" class="sf-btn" id="btn-changelog"><span aria-hidden="true">📋</span><span data-i18n="footChangelog">更新日誌</span></button>
           </div>
         </div>
       </div>
@@ -917,7 +948,7 @@ footer{color:var(--muted);font-size:.82rem;line-height:1.7;text-align:center}
       <div class="lcd-code"><span class="code" id="lcd-code">BL12</span><span class="line-name" id="lcd-line-name">板南線</span></div>
     </div>
     <div class="lcd-next" id="lcd-next"></div>
-    <div class="marquee-wrap"><div class="marquee" id="marquee">歡迎搭乘台北捷運</div></div>
+    <div class="marquee-wrap" role="img" aria-label="LED 顯示屏"><canvas id="marquee"></canvas><span class="marquee-sr" id="marquee-text">歡迎搭乘台北捷運</span></div>
     <div class="door-zone">
       <span class="door-side" id="door-left"><span class="lamp"></span>左側開門</span>
       <div>
@@ -1003,7 +1034,7 @@ let STATIONS=[
 {code:"BL01",zh:"頂埔",en:"Dingpu",ja:"頂埔",ko:"딩푸",transfer:"轉乘三鶯線",transferEn:"transfer to the Sanying Line",door:"right"}];
 let TERMINALS={west:{zh:"頂埔",en:"Dingpu"},east:{zh:"南港展覽館",en:"Taipei Nangang Exhibition Center"}};
 const state={index:STATIONS.findIndex(s=>s.code==="BL12"),direction:"west",auto:false,voice:true,
-  six:false,ambient:false,phase:"dwell",seq:0,timers:[]};
+  six:false,ambient:false,phase:"dwell",seq:0,timers:[],nextBusy:false,nextLabel:""};
 const $=id=>document.getElementById(id);
 const els={dirWest:$("dir-west"),dirEast:$("dir-east"),dest:$("lcd-dest"),pill:$("status-pill"),clock:$("lcd-clock"),
   label:$("lcd-label"),zh:$("lcd-zh"),en:$("lcd-en"),code:$("lcd-code"),next:$("lcd-next"),marquee:$("marquee"),
@@ -1015,6 +1046,83 @@ const step=()=>state.direction==="west"?1:-1;
 const cur=()=>STATIONS[state.index];
 const atTerminal=()=>state.direction==="west"?state.index===STATIONS.length-1:state.index===0;
 const nextSt=()=>atTerminal()?null:STATIONS[state.index+step()];
+
+/* ===== LED 點陣屏：離屏 canvas 採樣文字 → 北捷橙紅圓點 + 琥珀輝光，停頓後橫向滾動 ===== */
+const LedMarquee=(()=>{
+  const cv=$("marquee"),sr=$("marquee-text"),ctx=cv&&cv.getContext("2d");
+  const ROWS=16,COLOR="#ff6a00",SPEED=65,PAUSE_MS=1000; // 北捷橙紅；65px/秒；新訊息先停頓1秒再滾動
+  let cols=[],total=0,text="",pos=0,raf=0,last=0,holdUntil=0,visible=true,pitch=3.4,W=0,H=0,bg=null;
+  const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // 輝光精靈（預渲染，避免逐點 shadowBlur）
+  const sprite=document.createElement("canvas");sprite.width=sprite.height=32;
+  (()=>{const g=sprite.getContext("2d"),gr=g.createRadialGradient(16,16,0,16,16,16);
+    gr.addColorStop(0,"rgba(255,196,128,1)");gr.addColorStop(.28,"rgba(255,106,0,.95)");
+    gr.addColorStop(.55,"rgba(255,90,0,.28)");gr.addColorStop(1,"rgba(255,90,0,0)");
+    g.fillStyle=gr;g.fillRect(0,0,32,32);})();
+  function build(t){
+    const off=document.createElement("canvas"),o=off.getContext("2d");
+    const font="700 16px 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+    o.font=font;try{o.letterSpacing="1px";}catch(e){}
+    const w=Math.max(1,Math.ceil(o.measureText(t).width)+2);
+    off.width=w;off.height=ROWS;
+    o.font=font;try{o.letterSpacing="1px";}catch(e){}
+    o.fillStyle="#fff";o.textBaseline="middle";o.fillText(t,1,ROWS/2+0.5);
+    const d=o.getImageData(0,0,w,ROWS).data;cols=new Array(w).fill(0);
+    for(let x=0;x<w;x++){let m=0;for(let y=0;y<ROWS;y++)if(d[(y*w+x)*4+3]>110)m|=1<<y;cols[x]=m;}
+    total=w;
+  }
+  function resize(){
+    if(!ctx)return;
+    const r=cv.getBoundingClientRect();if(r.width<10)return;
+    const dpr=Math.min(2,window.devicePixelRatio||1);
+    W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);pitch=H/(ROWS+7); // 字高約條高70%，上下留白不裁切
+    bg=document.createElement("canvas");bg.width=cv.width;bg.height=cv.height;
+    const b=bg.getContext("2d");b.setTransform(dpr,0,0,dpr,0,0);
+    b.fillStyle="#030303";b.fillRect(0,0,W,H);b.fillStyle="rgba(255,110,20,.07)";
+    const r0=Math.max(.7,pitch*.16),y0=(H-ROWS*pitch)/2+pitch/2;
+    for(let x=pitch/2;x<W;x+=pitch)for(let y=0;y<ROWS;y++){
+      b.beginPath();b.arc(x,y0+y*pitch,r0,0,6.2832);b.fill();}
+  }
+  function draw(){
+    if(!ctx||!W)return;
+    if(bg)ctx.drawImage(bg,0,0,W,H);else{ctx.fillStyle="#030303";ctx.fillRect(0,0,W,H);}
+    const y0=(H-ROWS*pitch)/2+pitch/2;
+    if(!total)return;
+    const visCols=Math.ceil(W/pitch),size=pitch*2.6;
+    for(let i=0;i<visCols;i++){
+      const idx=Math.floor(i+pos-visCols);
+      if(idx<0||idx>=total)continue;
+      const m=cols[idx];if(!m)continue;
+      const x=(i-(pos%1))*pitch+pitch/2;
+      for(let y=0;y<ROWS;y++)if(m>>y&1)
+        ctx.drawImage(sprite,x-size/2,y0+y*pitch-size/2,size,size);
+    }
+  }
+  function frame(ts){
+    raf=0;if(!visible||document.hidden)return;
+    if(last&&ts>=holdUntil)pos+=SPEED/pitch*Math.min(.05,(ts-last)/1000);
+    last=ts;
+    const cycle=total+Math.ceil(W/pitch)+8;
+    if(pos>=cycle){pos=Math.ceil(W/pitch);holdUntil=ts+PAUSE_MS;} // 訊息重播：先停頓再滾動
+    draw();raf=requestAnimationFrame(frame);
+  }
+  function start(){if(!raf&&visible&&!document.hidden&&!reduced){last=0;raf=requestAnimationFrame(frame);}}
+  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;}
+  function setText(t){
+    if(t===text)return;text=t;if(sr)sr.textContent=t;
+    build(t);resize();pos=Math.ceil(W/pitch)||0;holdUntil=performance.now()+PAUSE_MS; // 新訊息從左緣顯示，先停頓1秒
+    if(reduced)draw();else start();
+  }
+  if(ctx){
+    resize();build(sr?sr.textContent:"歡迎搭乘台北捷運");pos=Math.ceil(W/pitch)||0;holdUntil=performance.now()+PAUSE_MS;draw();start();
+    if(window.ResizeObserver)new ResizeObserver(()=>{resize();draw();}).observe(cv);
+    if(window.IntersectionObserver)new IntersectionObserver(es=>{
+      visible=es[0].isIntersecting;visible?start():stop();}).observe(cv);
+    document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
+  }
+  return{setText};
+})();
 
 /* ===== 報站文案（台北捷運廣播語感，繁體） ===== */
 function announcement(kind){ // kind: next | arrive
@@ -1152,8 +1260,7 @@ function render(ann){
     ?`<span>下一站</span><span class="next-arrow">${state.direction==="west"?"◀":"▶"}</span><b>${n.zh} ${n.code}</b><span>${n.en}</span>${n.transfer?`<span>🔀 ${n.transfer}</span>`:""}<span class="note">終點站 ${term.zh}</span>`
     :`<b>終點站 ${c.zh}</b><span>請所有旅客下車</span>`;
   if(ann){
-    els.marquee.textContent=ann.marquee;
-    els.marquee.style.animation="none";void els.marquee.offsetWidth;els.marquee.style.animation="";
+    LedMarquee.setText(ann.marquee);
     const lines=state.six?ann.lines:ann.lines.slice(0,2);
     els.langLines.innerHTML=lines.map(l=>
       `<div class="lang-line ${l.cls}"><span class="tag">${l.tag}</span><span class="txt">${l.text}</span></div>`).join("");
@@ -1183,8 +1290,15 @@ function announce(kind,chimeKind){
 /* ===== 狀態機 ===== */
 function clearTimers(){state.timers.forEach(clearTimeout);state.timers=[];}
 function later(fn,ms,seq){state.timers.push(setTimeout(()=>{if(seq===state.seq)fn();},ms));}
+function setNextBusy(busy){
+  if(busy&&!state.nextBusy)state.nextLabel=els.btnNext.textContent;
+  state.nextBusy=busy;els.btnNext.disabled=busy;
+  if(busy){const t={"zh-Hant":"🚇 行駛中…","zh-Hans":"🚇 行驶中…",en:"🚇 Running…",ja:"🚇 走行中…",ko:"🚇 운행 중…"};
+    els.btnNext.textContent=t[window.I18N?I18N.lang:"zh-Hant"]||t["zh-Hant"];}
+  else if(state.nextLabel)els.btnNext.textContent=state.nextLabel;
+}
 function arriveHere(){
-  state.phase="dwell";
+  state.phase="dwell";setNextBusy(false);
   announce("arrive","arrive");
 }
 function departCycle(seq){ // 自動運行一站：關門→行駛→進站→停靠→循環
@@ -1202,12 +1316,14 @@ function departCycle(seq){ // 自動運行一站：關門→行駛→進站→�
   },1200,seq);
 }
 function goNext(){
+  if(state.nextBusy)return; // 連點/連按方向鍵不疊加
   stopAuto();state.seq++;clearTimers();
   if(atTerminal()){arriveHere();return;}
+  setNextBusy(true); // 立即反饋：按鈕禁用+文案變化，LCD 同步切「下一站/行駛中」
   state.phase="running";announce("next","depart");
   const seq=state.seq;
   later(()=>{state.phase="approaching";render(announcement("next"));
-    later(()=>{state.index+=step();arriveHere();},1400,seq);},2200,seq);
+    later(()=>{state.index+=step();arriveHere();},650,seq);},750,seq); // 總計約1.4秒到站
 }
 function goPrev(){
   stopAuto();state.seq++;clearTimers();
@@ -1218,12 +1334,12 @@ function goPrev(){
 function jumpTo(i){stopAuto();state.seq++;clearTimers();state.index=i;arriveHere();}
 function setDirection(d){
   if(state.direction===d)return;
-  stopAuto();state.seq++;clearTimers();state.direction=d;state.phase="dwell";
+  stopAuto();state.seq++;clearTimers();state.direction=d;state.phase="dwell";setNextBusy(false);
   announce(atTerminal()?"arrive":"next","depart");
 }
 function startAuto(){
   if(atTerminal()){arriveHere();return;}
-  state.auto=true;state.seq++;clearTimers();
+  state.auto=true;state.seq++;clearTimers();setNextBusy(false);
   els.btnAuto.textContent="⏸ 停止自動運行";els.btnAuto.setAttribute("aria-pressed","true");
   ensureAudio();
   departCycle(state.seq);
@@ -1384,7 +1500,7 @@ function mkStations(raw,lineCode){
 function loadLine(code,branchIdx){
   const L=LINES[code];if(!L)return;
   branchIdx=branchIdx||0;
-  stopAuto();state.seq++;clearTimers();
+  stopAuto();state.seq++;clearTimers();setNextBusy(false);
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
   state.lineCode=code;state.branch=branchIdx;state.operator=L.operator;
   if(code==="BL"){STATIONS=BL_STATIONS;TRANSFER_BADGES=BL_BADGES;}
@@ -1430,17 +1546,44 @@ buildRoute();
   const homeView=views.home,simView=views.sim,toast=$("toast");
   let currentView="home";
   function stopSimAudio(){
-    stopAuto();state.seq++;clearTimers();
+    stopAuto();state.seq++;clearTimers();setNextBusy(false);
     if(state.ambient){state.ambient=false;setAmbient(false);
       els.btnAmbient.textContent="🚇 車廂環境音：關";els.btnAmbient.setAttribute("aria-pressed","false");}
     if("speechSynthesis" in window)window.speechSynthesis.cancel();
   }
-  function showView(name){
+  function hashFor(name){
+    if(name==="sim")return "#/line/"+(state.lineCode||"BL");
+    if(name==="map")return "#/map";
+    if(name==="fare")return "#/fare";
+    return "#/";
+  }
+  function showView(name,opts){
     if(currentView==="sim"&&name!=="sim")stopSimAudio();
     Object.entries(views).forEach(([k,el])=>{el.hidden=k!==name;});
     currentView=name;
+    if(!opts||opts.push!==false){
+      const h=hashFor(name);
+      if(location.hash!==h)history.pushState({view:name}, "", h);
+    }
     window.scrollTo({top:0,behavior:"smooth"});
   }
+  /* ===== History 路由：瀏覽器返回 / 滑鼠側鍵 ===== */
+  let lastHash=null;
+  function applyRoute(){
+    const h=location.hash||"#/";
+    if(h===lastHash&&currentView!=="home")return;
+    lastHash=h;
+    const m=h.match(/^#\/line\/([A-Za-z]+)$/);
+    if(m&&LINES[m[1].toUpperCase()]){
+      const code=m[1].toUpperCase();
+      if(state.lineCode!==code)loadLine(code);
+      showView("sim",{push:false});
+    }else if(h==="#/map")showView("map",{push:false});
+    else if(h==="#/fare")showView("fare",{push:false});
+    else showView("home",{push:false});
+  }
+  window.addEventListener("popstate",applyRoute);
+  window.addEventListener("hashchange",applyRoute);
   let toastTimer=null;
   function showToast(msg){
     toast.textContent=msg;toast.classList.add("show");
@@ -1456,6 +1599,7 @@ buildRoute();
   $("btn-home-fare").addEventListener("click",showHome);
   $("entry-map").addEventListener("click",()=>showView("map"));
   $("entry-fare").addEventListener("click",()=>showView("fare"));
+  applyRoute(); /* 首次載入按 hash 開對應視圖 */
   $("nav-about").addEventListener("click",()=>{
     $("about").scrollIntoView({behavior:"smooth",block:"start"});
   });
@@ -1675,11 +1819,11 @@ buildRoute();
 /* ===== i18n 五語切換 ===== */
 (function(){
 var D={
-"zh-Hant":{title:"台北捷運報站模擬器",slogan:"探索台北軌道脈絡，體驗地道廣播",navMap:"路網圖",navFare:"票價計算",navAbout:"關於本站",mapTitle:"捷運路網圖",fareTitle:"票價計算",openMap:"開啟路網圖 →",startFare:"開始計算 →",mapH:"🗺️ 捷運路網圖",fareH:"🎫 票價計算",back:"← 返回主頁",prev:"⏮ 上一站",next:"下一站 ⏭",auto:"▶ 自動運行",voice:"🔊 語音報站",six:"🌐 六語模式",ambient:"🚇 車廂環境音",replay:"🔁 重播報站",zoomOut:"－ 縮小",zoomReset:"還原",zoomIn:"＋ 放大",footSocial:"社交媒体",footSupport:"项目支持",footGithub:"GitHub",footFeedback:"意见反馈",footRun:"本站已稳定运行 {d} 天",footDisclaimer:"声明：本站为捷运爱好者个人非商业作品，与台北大众捷运公司、新北捷运公司、桃园捷运公司无关。站名、标志及相关商标归其权利人所有；提示音与环境音皆为程序合成，语音为浏览器合成播报，非官方录音。站名、转乘与票价仅供模拟体验，实际信息以各捷运公司官方公告为准。如权利人认为本站内容存在侵权，请联系作者处理。"},
-"zh-Hans":{title:"台北捷运报站模拟器",slogan:"探索台北轨道脉络，体验地道广播",navMap:"路网图",navFare:"票价计算",navAbout:"关于本站",mapTitle:"捷运路网图",fareTitle:"票价计算",openMap:"开启路网图 →",startFare:"开始计算 →",mapH:"🗺️ 捷运路网图",fareH:"🎫 票价计算",back:"← 返回主页",prev:"⏮ 上一站",next:"下一站 ⏭",auto:"▶ 自动运行",voice:"🔊 语音报站",six:"🌐 六语模式",ambient:"🚇 车厢环境音",replay:"🔁 重播报站",zoomOut:"－ 缩小",zoomReset:"还原",zoomIn:"＋ 放大",footSocial:"社交媒体",footSupport:"项目支持",footGithub:"GitHub",footFeedback:"意见反馈",footRun:"本站已稳定运行 {d} 天",footDisclaimer:"声明：本站为捷运爱好者个人非商业作品，与台北大众捷运公司、新北捷运公司、桃园捷运公司无关。站名、标志及相关商标归其权利人所有；提示音与环境音皆为程序合成，语音为浏览器合成播报，非官方录音。站名、转乘与票价仅供模拟体验，实际信息以各捷运公司官方公告为准。如权利人认为本站内容存在侵权，请联系作者处理。"},
-en:{title:"Taipei Metro Announcement Simulator",slogan:"Explore Taipei's metro, hear authentic announcements",navMap:"Network Map",navFare:"Fare Calculator",navAbout:"About",mapTitle:"Network Map",fareTitle:"Fare Calculator",openMap:"Open map →",startFare:"Calculate →",mapH:"🗺️ Network Map",fareH:"🎫 Fare Calculator",back:"← Home",prev:"⏮ Previous",next:"Next ⏭",auto:"▶ Auto Run",voice:"🔊 Voice",six:"🌐 Six Languages",ambient:"🚇 Train Ambience",replay:"🔁 Replay",zoomOut:"－ Zoom Out",zoomReset:"Reset",zoomIn:"＋ Zoom In",footSocial:"Social",footSupport:"Support",footGithub:"GitHub",footFeedback:"Feedback",footRun:"Running steadily for {d} day(s)",footDisclaimer:"Disclaimer: a non-commercial fan project, not affiliated with Taipei Metro, New Taipei Metro, or Taoyuan Metro. Station names, logos and trademarks belong to their owners. Chimes and ambience are synthesized; announcements use browser TTS, not official recordings. Station, transfer and fare info is for simulation only — see official announcements. Rights holders: please contact the author about any concern."},
-ja:{title:"台北メトロ案内放送シミュレーター",slogan:"台北の地下鉄を巡り、本格的な放送を体験",navMap:"路線図",navFare:"運賃計算",navAbout:"このサイトについて",mapTitle:"路線図",fareTitle:"運賃計算",openMap:"路線図を開く →",startFare:"計算する →",mapH:"🗺️ 路線図",fareH:"🎫 運賃計算",back:"← ホーム",prev:"⏮ 前の駅",next:"次の駅 ⏭",auto:"▶ 自動運転",voice:"🔊 音声案内",six:"🌐 六言語モード",ambient:"🚇 車内環境音",replay:"🔁 再生",zoomOut:"－ 縮小",zoomReset:"リセット",zoomIn:"＋ 拡大",footSocial:"ソーシャル",footSupport:"サポート",footGithub:"GitHub",footFeedback:"フィードバック",footRun:"安定稼働 {d} 日目",footDisclaimer:"免責：非営利のファン作品であり、台北メトロ・新北メトロ・桃園メトロとは無関係です。駅名・ロゴ・商標は各権利者に帰属します。案内音は合成、放送はブラウザTTSで公式録音ではありません。情報はシミュレーション用です。"},
-ko:{title:"타이베이 MRT 안내방송 시뮬레이터",slogan:"타이베이 지하철을 탐험하고 생생한 안내방송 체험",navMap:"노선도",navFare:"요금 계산",navAbout:"소개",mapTitle:"노선도",fareTitle:"요금 계산",openMap:"노선도 열기 →",startFare:"계산하기 →",mapH:"🗺️ 노선도",fareH:"🎫 요금 계산",back:"← 홈",prev:"⏮ 이전 역",next:"다음 역 ⏭",auto:"▶ 자동 운행",voice:"🔊 음성 안내",six:"🌐 6개 언어 모드",ambient:"🚇 열차 환경음",replay:"🔁 다시 듣기",zoomOut:"－ 축소",zoomReset:"초기화",zoomIn:"＋ 확대",footSocial:"소셜",footSupport:"지원",footGithub:"GitHub",footFeedback:"의견 보내기",footRun:"안정 운영 {d}일째",footDisclaimer:"고지: 비영리 팬 작품으로 타이베이·신베이·타오위안 MRT와 무관합니다. 역명·로고·상표는 각 권리자에게 귀속됩니다. 안내음은 합성, 방송은 브라우저 TTS로 공식 녹음이 아닙니다. 정보는 시뮬레이션용입니다."}};
+"zh-Hant":{title:"台北捷運報站模擬器",slogan:"探索台北軌道脈絡，體驗地道廣播",navMap:"路網圖",navFare:"票價計算",navAbout:"關於本站",mapTitle:"捷運路網圖",fareTitle:"票價計算",openMap:"開啟路網圖 →",startFare:"開始計算 →",mapH:"🗺️ 捷運路網圖",fareH:"🎫 票價計算",back:"← 返回主頁",prev:"⏮ 上一站",next:"下一站 ⏭",auto:"▶ 自動運行",voice:"🔊 語音報站",six:"🌐 六語模式",ambient:"🚇 車廂環境音",replay:"🔁 重播報站",zoomOut:"－ 縮小",zoomReset:"還原",zoomIn:"＋ 放大",footSocial:"社交媒体",footSupport:"项目支持",footGithub:"GitHub",footFeedback:"意见反馈",footChangelog:"更新日誌",footRun:"本站已稳定运行 {d} 天",footDisclaimer:"声明：本站为捷运爱好者个人非商业作品，与台北大众捷运公司、新北捷运公司、桃园捷运公司无关。站名、标志及相关商标归其权利人所有；提示音与环境音皆为程序合成，语音为浏览器合成播报，非官方录音。站名、转乘与票价仅供模拟体验，实际信息以各捷运公司官方公告为准。如权利人认为本站内容存在侵权，请联系作者处理。"},
+"zh-Hans":{title:"台北捷运报站模拟器",slogan:"探索台北轨道脉络，体验地道广播",navMap:"路网图",navFare:"票价计算",navAbout:"关于本站",mapTitle:"捷运路网图",fareTitle:"票价计算",openMap:"开启路网图 →",startFare:"开始计算 →",mapH:"🗺️ 捷运路网图",fareH:"🎫 票价计算",back:"← 返回主页",prev:"⏮ 上一站",next:"下一站 ⏭",auto:"▶ 自动运行",voice:"🔊 语音报站",six:"🌐 六语模式",ambient:"🚇 车厢环境音",replay:"🔁 重播报站",zoomOut:"－ 缩小",zoomReset:"还原",zoomIn:"＋ 放大",footSocial:"社交媒体",footSupport:"项目支持",footGithub:"GitHub",footFeedback:"意见反馈",footChangelog:"更新日志",footRun:"本站已稳定运行 {d} 天",footDisclaimer:"声明：本站为捷运爱好者个人非商业作品，与台北大众捷运公司、新北捷运公司、桃园捷运公司无关。站名、标志及相关商标归其权利人所有；提示音与环境音皆为程序合成，语音为浏览器合成播报，非官方录音。站名、转乘与票价仅供模拟体验，实际信息以各捷运公司官方公告为准。如权利人认为本站内容存在侵权，请联系作者处理。"},
+en:{title:"Taipei Metro Announcement Simulator",slogan:"Explore Taipei's metro, hear authentic announcements",navMap:"Network Map",navFare:"Fare Calculator",navAbout:"About",mapTitle:"Network Map",fareTitle:"Fare Calculator",openMap:"Open map →",startFare:"Calculate →",mapH:"🗺️ Network Map",fareH:"🎫 Fare Calculator",back:"← Home",prev:"⏮ Previous",next:"Next ⏭",auto:"▶ Auto Run",voice:"🔊 Voice",six:"🌐 Six Languages",ambient:"🚇 Train Ambience",replay:"🔁 Replay",zoomOut:"－ Zoom Out",zoomReset:"Reset",zoomIn:"＋ Zoom In",footSocial:"Social",footSupport:"Support",footGithub:"GitHub",footFeedback:"Feedback",footChangelog:"Changelog",footRun:"Running steadily for {d} day(s)",footDisclaimer:"Disclaimer: a non-commercial fan project, not affiliated with Taipei Metro, New Taipei Metro, or Taoyuan Metro. Station names, logos and trademarks belong to their owners. Chimes and ambience are synthesized; announcements use browser TTS, not official recordings. Station, transfer and fare info is for simulation only — see official announcements. Rights holders: please contact the author about any concern."},
+ja:{title:"台北メトロ案内放送シミュレーター",slogan:"台北の地下鉄を巡り、本格的な放送を体験",navMap:"路線図",navFare:"運賃計算",navAbout:"このサイトについて",mapTitle:"路線図",fareTitle:"運賃計算",openMap:"路線図を開く →",startFare:"計算する →",mapH:"🗺️ 路線図",fareH:"🎫 運賃計算",back:"← ホーム",prev:"⏮ 前の駅",next:"次の駅 ⏭",auto:"▶ 自動運転",voice:"🔊 音声案内",six:"🌐 六言語モード",ambient:"🚇 車内環境音",replay:"🔁 再生",zoomOut:"－ 縮小",zoomReset:"リセット",zoomIn:"＋ 拡大",footSocial:"ソーシャル",footSupport:"サポート",footGithub:"GitHub",footFeedback:"フィードバック",footChangelog:"更新履歴",footRun:"安定稼働 {d} 日目",footDisclaimer:"免責：非営利のファン作品であり、台北メトロ・新北メトロ・桃園メトロとは無関係です。駅名・ロゴ・商標は各権利者に帰属します。案内音は合成、放送はブラウザTTSで公式録音ではありません。情報はシミュレーション用です。"},
+ko:{title:"타이베이 MRT 안내방송 시뮬레이터",slogan:"타이베이 지하철을 탐험하고 생생한 안내방송 체험",navMap:"노선도",navFare:"요금 계산",navAbout:"소개",mapTitle:"노선도",fareTitle:"요금 계산",openMap:"노선도 열기 →",startFare:"계산하기 →",mapH:"🗺️ 노선도",fareH:"🎫 요금 계산",back:"← 홈",prev:"⏮ 이전 역",next:"다음 역 ⏭",auto:"▶ 자동 운행",voice:"🔊 음성 안내",six:"🌐 6개 언어 모드",ambient:"🚇 열차 환경음",replay:"🔁 다시 듣기",zoomOut:"－ 축소",zoomReset:"초기화",zoomIn:"＋ 확대",footSocial:"소셜",footSupport:"지원",footGithub:"GitHub",footFeedback:"의견 보내기",footChangelog:"업데이트 기록",footRun:"안정 운영 {d}일째",footDisclaimer:"고지: 비영리 팬 작품으로 타이베이·신베이·타오위안 MRT와 무관합니다. 역명·로고·상표는 각 권리자에게 귀속됩니다. 안내음은 합성, 방송은 브라우저 TTS로 공식 녹음이 아닙니다. 정보는 시뮬레이션용입니다."}};
 var MAP={"捷":"捷","運":"运","報":"报","模":"模","擬":"拟","器":"器","軌":"轨","脈":"脉","絡":"络","體":"体","驗":"验","廣":"广","線":"线","環":"环","狀":"状","機":"机","場":"场","鶯":"莺","蘆":"芦","淡":"淡","義":"义","松":"松","園":"园","覽":"览","館":"馆","車":"车","站":"站","門":"门","龍":"龙","橋":"桥","臺":"台","國":"国","紀":"纪","念":"念","東":"东","區":"区","萬":"万","華":"华","興":"兴","復":"复","忠":"忠","孝":"孝","慶":"庆","陽":"阳","陰":"阴","頂":"顶","埔":"埔","亞":"亚","醫":"医","院":"院","海":"海","寧":"宁","後":"后","埤":"埤","國父":"国父","轉":"转","乘":"乘","開":"开","關":"关","閉":"闭","側":"侧","將":"将","達":"达","終":"终","點":"点","駛":"驶","這":"这","裡":"里","麼":"么","為":"为","與":"与","無":"无","關":"关","圖":"图","標":"标","誌":"志","聲":"声","環":"环","境":"境","計":"计","價":"价","網":"网","頁":"页","返":"返","回":"回","語":"语","還":"还","縮":"缩","裡":"里","雙":"双","連":"连","遠":"远","邊":"边","進":"进","過":"过","時":"时","間":"间","請":"请","讓":"让","給":"给","後":"后","現":"现","實":"实","際":"际","資":"资","訊":"讯","僅":"仅","僅":"仅","愛":"爱","好":"好","獨":"独","開":"开","發":"发","緻":"致","網頁":"网页","還原":"还原","車廂":"车厢","廣播":"广播","顯示":"显示","系統":"系统","支援":"支援","條":"条","點":"点","選":"选","擇":"择","資訊":"资讯"};
 var lang="zh-Hant";try{lang=localStorage.getItem("tm-lang")||lang;}catch(e){}
 if(!D[lang])lang="zh-Hant";
@@ -1704,6 +1848,39 @@ document.addEventListener("click",function(e){if(!langSwitch.contains(e.target))
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeLangMenu();});
 apply(lang);
 })();
+(function(){var ov=document.getElementById("changelog-overlay");if(!ov)return;
+function open(){ov.hidden=false;}function close(){ov.hidden=true;}
+var b=document.getElementById("btn-changelog");if(b)b.addEventListener("click",open);
+var c=document.getElementById("cl-close");if(c)c.addEventListener("click",close);
+ov.addEventListener("click",function(e){if(e.target===ov)close();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ov.hidden)close();});})();
 </script>
+<div class="cl-overlay" id="changelog-overlay" hidden>
+  <div class="cl-box" role="dialog" aria-modal="true" aria-labelledby="cl-title">
+    <div class="cl-head"><h3 id="cl-title" data-i18n="footChangelog">更新日誌</h3><button type="button" class="cl-close" id="cl-close" aria-label="Close">✕</button></div>
+    <details class="cl-ver" open>
+      <summary>v1.0.0 — 2026-12-31 上線版</summary>
+      <p>台北捷運報站模擬器正式上線，部署於 EdgeOne，域名 tpmetro.cc.cd（HTTPS）。</p>
+      <h5>功能</h5>
+      <ul>
+        <li>八線報站模擬器：文湖、淡水信義、松山新店、中和新蘆、板南、環狀、桃園機場捷運、三鶯線（含支線）</li>
+        <li>車廂 LCD 模擬：方向切換、點站跳轉、轉乘徽章、開門動畫、自動運行</li>
+        <li>語音報站：合成提示音 + 台灣語音 TTS 中英播報，六語模式，車廂環境音</li>
+        <li>LED 點陣屏：北捷橙紅像素點陣滾動屏</li>
+        <li>路網圖：2026 路網原創示意圖，可拖拽平移、縮放</li>
+        <li>票價計算：全路網任意兩站查站數、里程、轉乘與票價</li>
+        <li>五語介面：繁體（預設）/簡體/English/日本語/한국어</li>
+        <li>意見反饋頁：五語表單，郵件提交</li>
+      </ul>
+      <h5>體驗與修復</h5>
+      <ul>
+        <li>桌面佈局 1280 居中，修復溢出與截斷</li>
+        <li>「下一站」即時反饋，約 1.4 秒到站</li>
+        <li>歷史路由：返回鍵/滑鼠側鍵可回上一頁，連結直達線路</li>
+        <li>標籤頁圖標 favicon、鍵盤 ←/→/空格控制</li>
+      </ul>
+    </details>
+  </div>
+</div>
 </body>
 </html>
