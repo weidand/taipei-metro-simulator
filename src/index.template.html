@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>台北捷運報站模擬器</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%230070bd%27%2F%3E%3Cpath%20d%3D%27M8%2025%20Q20%2012%2032%2025%20T56%2025%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M8%2041%20Q20%2028%2032%2041%20T56%2041%27%20stroke%3D%27%237fe3d4%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2718.5%27%20r%3D%274%27%20fill%3D%27%230070bd%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2744%27%20cy%3D%2747.5%27%20r%3D%274%27%20fill%3D%27%230070bd%27%20stroke%3D%27%237fe3d4%27%20stroke-width%3D%273%27%2F%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%230070bd%27%2F%3E%3Cpath%20d%3D%27M8%2025%20Q20%2012%2032%2025%20T56%2025%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M8%2041%20Q20%2028%2032%2041%20T56%2041%27%20stroke%3D%27%237fe3d4%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2718.5%27%20r%3D%274%27%20fill%3D%27%230070bd%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2744%27%20cy%3D%2747.5%27%20r%3D%274%27%20fill%3D%27%230070bd%27%20stroke%3D%27%237fe3d4%27%20stroke-width%3D%273%27%2F%3E%3C%2Fsvg%3E">
+<meta name="description" content="八線捷運報站模擬器：車廂 LCD、LED 點陣、六語報站、路網圖、票價計算與時刻表。非官方粉絲作品，語音為合成播報。">
+<link rel="canonical" href="https://tpmetro.cc.cd/">
+<meta name="theme-color" content="#0070bd">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="台北捷運報站模擬器">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="台北捷運報站模擬器">
+<meta property="og:description" content="探索台北軌道脈絡，體驗地道廣播。八線報站、路網圖、票價計算與時刻表。">
+<meta property="og:url" content="https://tpmetro.cc.cd/">
+<meta property="og:image" content="https://tpmetro.cc.cd/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="台北捷運報站模擬器：八線報站、路網圖、票價與時刻表">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="台北捷運報站模擬器">
+<meta name="twitter:description" content="探索台北軌道脈絡，體驗地道廣播。八線報站、路網圖、票價計算與時刻表。">
+<meta name="twitter:image" content="https://tpmetro.cc.cd/og-image.png">
+<meta name="twitter:image:alt" content="台北捷運報站模擬器：八線報站、路網圖、票價與時刻表">
+<style>
+/*__APP_CSS__*/
+</style>
+</head>
+<body>
+<div class="lang-switch" id="lang-switch">
+  <button type="button" class="lang-toggle" id="lang-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span aria-hidden="true">🌐</span><span id="lang-current">繁體中文</span><span class="caret" aria-hidden="true">▾</span></button>
+  <div class="lang-menu" role="menu" aria-label="Language">
+    <button type="button" role="menuitem" data-lang="zh-Hant"><span class="check">✓</span>繁體中文</button>
+    <button type="button" role="menuitem" data-lang="zh-Hans"><span class="check">✓</span>简体中文</button>
+    <button type="button" role="menuitem" data-lang="en"><span class="check">✓</span>English</button>
+    <button type="button" role="menuitem" data-lang="ja"><span class="check">✓</span>日本語</button>
+    <button type="button" role="menuitem" data-lang="ko"><span class="check">✓</span>한국어</button>
+  </div>
+</div>
+
+<div id="home-view">
+  <div class="home">
+    <div class="home-logo"><svg width="58" height="58" viewBox="0 0 64 64" role="img" aria-label="原創軌道波浪圖標">
+<path d="M6 26 Q18 12 32 26 T58 26" stroke="#0070bd" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M6 40 Q18 26 32 40 T58 40" stroke="#00a99d" stroke-width="5" fill="none" stroke-linecap="round"/>
+<circle cx="18" cy="19" r="4.5" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<circle cx="46" cy="47" r="4.5" fill="#fff" stroke="#00a99d" stroke-width="3"/>
+</svg><h1 data-i18n="title">台北捷運報站模擬器</h1></div>
+    <p class="slogan" data-i18n="slogan">探索台北軌道脈絡，體驗地道廣播</p>
+    <div class="home-nav">
+      <button type="button" id="nav-map" data-i18n="navMap">路網圖</button>
+      <button type="button" id="nav-fare" data-i18n="navFare">票價計算</button>
+      <button type="button" id="nav-timetable" data-i18n="navTimetable">時刻表</button>
+      <button type="button" id="nav-about" data-i18n="navAbout">關於本站</button>
+    </div>
+    <div class="line-grid" id="line-grid">
+    <button type="button" class="line-card" style="--c:#c48c31" data-line="文湖線" data-code="BR">
+        <span class="lc-code">BR</span>
+      <span class="lc-zh" data-en="Wenhu Line">文湖線</span>
+    </button>
+    <button type="button" class="line-card" style="--c:#e3002c" data-line="淡水信義線" data-code="R">
+        <span class="lc-code">R</span>
+      <span class="lc-zh" data-en="Tamsui–Xinyi Line">淡水信義線</span>
+    </button>
+    <button type="button" class="line-card" style="--c:#008659" data-line="松山新店線" data-code="G">
+        <span class="lc-code">G</span>
+      <span class="lc-zh" data-en="Songshan–Xindian Line">松山新店線</span>
+    </button>
+    <button type="button" class="line-card" style="--c:#f8b61c" data-line="中和新蘆線" data-code="O">
+        <span class="lc-code">O</span>
+      <span class="lc-zh" data-en="Zhonghe–Xinlu Line">中和新蘆線</span>
+    </button>
+    <button type="button" class="line-card" style="--c:#0070bd" data-line="板南線" data-code="BL">
+        <span class="lc-code">BL</span>
+      <span class="lc-zh" data-en="Bannan Line">板南線</span>
+    </button>
+    <button type="button" class="line-card" style="--c:#ffdb00;color:#4a3d00" data-line="環狀線" data-code="Y">
+        <span class="lc-code">Y</span>
+      <span class="lc-zh" data-en="Circular Line">環狀線</span>
+    </button>
+    <button type="button" class="line-card" style="--c:#8246af" data-line="桃園機場捷運" data-code="A">
+        <span class="lc-code">A</span>
+      <span class="lc-zh" data-en="Taoyuan Airport MRT">桃園機場捷運</span>
+    </button>
+    <button type="button" class="line-card" style="--c:#5ba8cf" data-line="三鶯線" data-code="LB">
+        <span class="lc-code">LB</span>
+      <span class="lc-zh" data-en="Sanying Line">三鶯線</span>
+    </button>
+    </div>
+
+    <section class="intro" data-i18n-html="intro" aria-label="本站介紹">
+      <p>本站由捷運愛好者獨立開發，在瀏覽器中還原台北捷運的車內廣播與 LED 顯示，<b>免下載、免安裝</b>。</p>
+      <p>目前支援<b>全部 8 條路線</b>，可切換方向、選擇車站、查看轉乘資訊，並體驗<b>六語報站</b>。點選任一線路卡即可開始。</p>
+    </section>
+    <div class="home-footer site-footer" id="about">
+      <div class="sf-top">
+        <div>
+          <div class="sf-brand"><svg width="44" height="44" viewBox="0 0 64 64" role="img" aria-label="原創軌道波浪圖標"><path d="M6 26 Q18 12 32 26 T58 26" stroke="#0070bd" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M6 40 Q18 26 32 40 T58 40" stroke="#00a99d" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="18" cy="19" r="4.5" fill="#fff" stroke="#0070bd" stroke-width="3"/><circle cx="46" cy="47" r="4.5" fill="#fff" stroke="#00a99d" stroke-width="3"/></svg><span class="sf-name" data-i18n="title">台北捷運報站模擬器</span></div>
+          <div class="sf-run" id="sf-run">本站已穩定運行 <b>1</b> 天</div>
+        </div>
+        <div class="sf-links">
+          <div class="sf-col">
+            <h4 data-i18n="footSocial">社交媒體</h4>
+            <a class="sf-btn" href="https://github.com/weidand/taipei-metro-simulator" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span data-i18n="footGithub">GitHub</span></a>
+          </div>
+          <div class="sf-col">
+            <h4 data-i18n="footSupport">項目支持</h4>
+            <a class="sf-btn" href="feedback.html"><span aria-hidden="true">💬</span><span data-i18n="footFeedback">意見反饋</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="sf-bottom">
+        <div class="sf-copy">© 2026 weidan</div>
+        <p data-i18n="footDisclaimer">聲明：本站為捷運愛好者個人非商業作品，與台北大眾捷運公司、新北捷運公司、桃園捷運公司無關。站名、標誌及相關商標歸其權利人所有；提示音與環境音皆為程式合成，語音為瀏覽器合成播報，非官方錄音。站名、轉乘、票價、時刻表與開門側僅供模擬體驗，實際資訊以各營運單位官方公告為準。如權利人認為本站內容存在侵權，請聯繫作者處理。</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="map-view" hidden>
+  <div class="page-view page-view-wide">
+    <button type="button" class="back-btn" id="btn-home-map" data-i18n="back">← 返回主頁</button>
+    <section class="view-section" id="network-map">
+      <h2 data-i18n="mapH">🗺️ 捷運路網圖</h2>
+      <p class="sec-sub" data-i18n-html="mapSub">依 2026 年路網繪製：淡水信義線已東延至廣慈／奉天宮，三鶯線已通車並於頂埔轉乘板南線。北捷相關路線（六線＋三鶯線＋機場捷運＋淡海／安坑輕軌＋貓空纜車）走向與轉乘站一覽，<b>板南線</b>已高亮，點擊藍線即可進入報站模擬器。可拖拽平移查看，也可用按鈕放大縮小。</p>
+      <div class="map-toolbar">
+        <button type="button" id="map-zoom-out" data-i18n="zoomOut">－ 縮小</button>
+        <button type="button" id="map-zoom-reset" data-i18n="zoomReset">還原</button>
+        <button type="button" id="map-zoom-in" data-i18n="zoomIn">＋ 放大</button>
+      </div>
+      <div class="map-scroll" id="map-scroll">
+        <div class="map-inner" id="map-inner">
+<svg viewBox="0 0 1780 2560" role="img" aria-label="台北捷運路網示意圖（依2026年路網、參考官方圖排版原創繪製，非官方）">
+<rect x="0" y="0" width="1780" height="2560" fill="#fbfdff"/>
+<polyline points="720,1440 470,1400 200,1300 80,1210 80,1125 80,1040 80,955 80,870 80,785 80,700 80,615 80,500 80,410" fill="none" stroke="#8246af" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="80" cy="1210" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="1216" font-size="16" fill="#445" text-anchor="start">新莊副都心A4</text>
+<circle cx="80" cy="1125" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="1131" font-size="16" fill="#445" text-anchor="start">泰山A5</text>
+<circle cx="80" cy="1040" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="1046" font-size="16" fill="#445" text-anchor="start">泰山貴和A6</text>
+<circle cx="80" cy="955" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="961" font-size="16" fill="#445" text-anchor="start">體育大學A7</text>
+<circle cx="80" cy="870" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="876" font-size="16" fill="#445" text-anchor="start">長庚醫院A8</text>
+<circle cx="80" cy="785" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="791" font-size="16" fill="#445" text-anchor="start">林口A9</text>
+<circle cx="80" cy="700" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="706" font-size="16" fill="#445" text-anchor="start">山鼻A10</text>
+<circle cx="80" cy="615" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="621" font-size="16" fill="#445" text-anchor="start">坑口A11</text>
+<circle cx="80" cy="500" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="506" font-size="16" fill="#445" text-anchor="start">機場第一航廈A12</text>
+<circle cx="80" cy="410" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="416" font-size="16" fill="#445" text-anchor="start">機場第二航廈A13</text>
+<polyline points="220,260 295,215 400,175 510,140 620,110 735,85 855,70 1015,60" fill="none" stroke="#d94f3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="295" cy="215" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="308" y="221" font-size="16" fill="#445" text-anchor="start">竿蓁林V02</text>
+<circle cx="400" cy="175" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="413" y="181" font-size="16" fill="#445" text-anchor="start">淡金鄧公V03</text>
+<circle cx="510" cy="140" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="523" y="146" font-size="16" fill="#445" text-anchor="start">淡江大學V04</text>
+<circle cx="620" cy="110" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="633" y="116" font-size="16" fill="#445" text-anchor="start">淡金北新V05</text>
+<circle cx="735" cy="85" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="748" y="91" font-size="16" fill="#445" text-anchor="start">新市一路V06</text>
+<circle cx="855" cy="70" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="868" y="76" font-size="16" fill="#445" text-anchor="start">淡水行政中心V07</text>
+<circle cx="1015" cy="60" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="1028" y="66" font-size="16" fill="#445" text-anchor="start">濱海義山V08</text>
+<polyline points="1015,60 990,125 990,190 990,255" fill="none" stroke="#d94f3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="990" cy="125" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="1003" y="131" font-size="16" fill="#445" text-anchor="start">濱海沙崙V09</text>
+<circle cx="990" cy="190" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="1003" y="196" font-size="16" fill="#445" text-anchor="start">淡海新市鎮V10</text>
+<circle cx="990" cy="255" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="1003" y="261" font-size="16" fill="#445" text-anchor="start">崁頂V11</text>
+<polyline points="990,125 1085,95 1100,8" fill="none" stroke="#d94f3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1100" cy="8" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="1100" y="38" font-size="16" fill="#445" text-anchor="middle">淡水漁人碼頭V26</text>
+<polyline points="1020,2080 1020,2170 1020,2260 1020,2350 1100,2430 1210,2430 1330,2430 1460,2430 1580,2430" fill="none" stroke="#7ab648" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1020" cy="2170" r="5" fill="#fff" stroke="#7ab648" stroke-width="2.5"/>
+<text x="1007" y="2176" font-size="16" fill="#445" text-anchor="end">新和國小K2</text>
+<circle cx="1020" cy="2260" r="5" fill="#fff" stroke="#7ab648" stroke-width="2.5"/>
+<text x="1007" y="2266" font-size="16" fill="#445" text-anchor="end">陽光運動公園K3</text>
+<circle cx="1020" cy="2350" r="5" fill="#fff" stroke="#7ab648" stroke-width="2.5"/>
+<text x="1007" y="2356" font-size="16" fill="#445" text-anchor="end">安康K4</text>
+<circle cx="1100" cy="2430" r="5" fill="#fff" stroke="#7ab648" stroke-width="2.5"/>
+<text x="1113" y="2436" font-size="16" fill="#445" text-anchor="start">景文科大K5</text>
+<circle cx="1210" cy="2430" r="5" fill="#fff" stroke="#7ab648" stroke-width="2.5"/>
+<text x="1210" y="2460" font-size="16" fill="#445" text-anchor="middle">玫瑰中國城K6</text>
+<circle cx="1330" cy="2430" r="5" fill="#fff" stroke="#7ab648" stroke-width="2.5"/>
+<text x="1330" y="2460" font-size="16" fill="#445" text-anchor="middle">台北小城K7</text>
+<circle cx="1460" cy="2430" r="5" fill="#fff" stroke="#7ab648" stroke-width="2.5"/>
+<text x="1460" y="2460" font-size="16" fill="#445" text-anchor="middle">耕莘安康院區K8</text>
+<circle cx="1580" cy="2430" r="5" fill="#fff" stroke="#7ab648" stroke-width="2.5"/>
+<text x="1580" y="2460" font-size="16" fill="#445" text-anchor="middle">雙城K9</text>
+<polyline points="1610,1950 1610,2050 1610,2140 1610,2230 1610,2320" fill="none" stroke="#5d9c46" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1610" cy="2050" r="5" fill="#fff" stroke="#5d9c46" stroke-width="2.5"/>
+<text x="1623" y="2056" font-size="16" fill="#445" text-anchor="start">動物園站</text>
+<circle cx="1610" cy="2140" r="5" fill="#fff" stroke="#5d9c46" stroke-width="2.5"/>
+<text x="1623" y="2146" font-size="16" fill="#445" text-anchor="start">動物園南站</text>
+<circle cx="1610" cy="2230" r="5" fill="#fff" stroke="#5d9c46" stroke-width="2.5"/>
+<text x="1623" y="2236" font-size="16" fill="#445" text-anchor="start">指南宮站</text>
+<circle cx="1610" cy="2320" r="5" fill="#fff" stroke="#5d9c46" stroke-width="2.5"/>
+<text x="1623" y="2326" font-size="16" fill="#445" text-anchor="start">貓空站</text>
+<text x="80" y="355" font-size="20" font-weight="700" fill="#8246af" text-anchor="middle" data-i18n="toAirport">往桃園機場 ↑</text>
+<text x="600" y="1400" font-size="17" fill="#8246af" text-anchor="middle" data-i18n="airportA">機場捷運 A</text>
+<polyline points="220,180 220,260 220,340 220,420 310,500 400,500 490,500 570,570 630,640 690,710 720,790 720,870 720,950 720,1030 720,1110 720,1190 720,1270 720,1350 720,1440 720,1520 720,1600 830,1600 940,1600 1040,1600 1150,1600 1280,1600 1400,1600 1540,1600" fill="none" stroke="#e3002c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="490,500 580,420" fill="none" stroke="#f2a7bb" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1340,1350 1240,1350 1140,1350 1040,1350 920,1350 720,1350 600,1350 630,1440 660,1520 720,1600 830,1680 910,1760 990,1840 1070,1920 1150,2000 1230,2080 1230,2170 1230,2260 1230,2350" fill="none" stroke="#008659" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1230,2170 1120,2170" fill="none" stroke="#008659" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70,1910 100,1820 150,1730 200,1640 200,1550 270,1480 340,1410 410,1340 480,1270 560,1190 720,1190 830,1190 920,1260 920,1350 910,1440 830,1600 830,1680 700,1840 700,1920 700,2000 700,2090" fill="none" stroke="#f8b61c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="560,1190 480,1110 410,1040 340,970 270,900 200,830" fill="none" stroke="#f8b61c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1650,1180 1650,1090 1650,1000 1590,920 1510,850 1410,790 1310,790 1210,790 1110,790 1010,790 920,870 920,960 1000,1080 1040,1350 1040,1440 1040,1600 1040,1690 1130,1770 1240,1770 1330,1860 1330,1950 1430,1950 1520,1950 1610,1950" fill="none" stroke="#c48c31" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="200,1300 200,1400 200,1550 265,1615 300,1680 390,1760 480,1840 570,1920 650,2000 700,2000 800,2080 900,2080 1020,2080 1230,2080" fill="none" stroke="#e6c200" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="260,2220 180,2300 110,2380 200,2460 300,2460 400,2460 510,2460 630,2460 750,2460 860,2460 960,2460 1080,2460" fill="none" stroke="#5ba8cf" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="260,2220 260,2130 260,2040 260,1950 260,1860 260,1770 300,1680 370,1600 450,1520 540,1440 630,1440 720,1440 810,1440 910,1440 1040,1440 1120,1440 1220,1440 1320,1440 1400,1440 1470,1370 1530,1300 1590,1240 1650,1180" fill="none" stroke="#bfe0f5" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="260,2220 260,2130 260,2040 260,1950 260,1860 260,1770 300,1680 370,1600 450,1520 540,1440 630,1440 720,1440 810,1440 910,1440 1040,1440 1120,1440 1220,1440 1320,1440 1400,1440 1470,1370 1530,1300 1590,1240 1650,1180" fill="none" stroke="#0070bd" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline id="map-bl-hit" points="260,2220 260,2130 260,2040 260,1950 260,1860 260,1770 300,1680 370,1600 450,1520 540,1440 630,1440 720,1440 810,1440 910,1440 1040,1440 1120,1440 1220,1440 1320,1440 1400,1440 1470,1370 1530,1300 1590,1240 1650,1180" fill="none" stroke="rgba(0,112,189,0)" stroke-width="38" stroke-linejoin="round" stroke-linecap="round"><title data-i18n="mapBlTitle">板南線 — 點擊進入報站模擬器</title></polyline>
+<rect x="1180" y="60" width="540" height="620" rx="18" fill="#e8f0f4"/>
+<text x="1208" y="108" font-size="30" font-weight="700" fill="#234" data-i18n="legend">圖例 Legend</text>
+<rect x="1208" y="138" width="52" height="34" rx="8" fill="#c48c31"/>
+<text x="1234" y="162" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">BR</text>
+<text x="1278" y="155" font-size="21" font-weight="700" fill="#234" data-i18n="lnBR">文湖線</text>
+<text x="1278" y="175" font-size="15" fill="#567">Wenhu Line</text>
+<rect x="1208" y="186" width="52" height="34" rx="8" fill="#e3002c"/>
+<text x="1234" y="210" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<text x="1278" y="203" font-size="21" font-weight="700" fill="#234" data-i18n="lnR">淡水信義線</text>
+<text x="1278" y="223" font-size="15" fill="#567">Tamsui-Xinyi Line</text>
+<rect x="1208" y="234" width="52" height="34" rx="8" fill="#008659"/>
+<text x="1234" y="258" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">G</text>
+<text x="1278" y="251" font-size="21" font-weight="700" fill="#234" data-i18n="lnG">松山新店線</text>
+<text x="1278" y="271" font-size="15" fill="#567">Songshan-Xindian Line</text>
+<rect x="1208" y="282" width="52" height="34" rx="8" fill="#f8b61c"/>
+<text x="1234" y="306" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">O</text>
+<text x="1278" y="299" font-size="21" font-weight="700" fill="#234" data-i18n="lnO">中和新蘆線</text>
+<text x="1278" y="319" font-size="15" fill="#567">Zhonghe-Xinlu Line</text>
+<rect x="1208" y="330" width="52" height="34" rx="8" fill="#0070bd"/>
+<text x="1234" y="354" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">BL</text>
+<text x="1278" y="347" font-size="21" font-weight="700" fill="#234" data-i18n="lnBL">板南線</text>
+<text x="1278" y="367" font-size="15" fill="#567">Bannan Line</text>
+<rect x="1208" y="378" width="52" height="34" rx="8" fill="#e6c200"/>
+<text x="1234" y="402" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">Y</text>
+<text x="1278" y="395" font-size="21" font-weight="700" fill="#234" data-i18n="lnY">環狀線</text>
+<text x="1278" y="415" font-size="15" fill="#567">Circular Line</text>
+<rect x="1208" y="426" width="52" height="34" rx="8" fill="#5ba8cf"/>
+<text x="1234" y="450" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">LB</text>
+<text x="1278" y="443" font-size="21" font-weight="700" fill="#234" data-i18n="lnLB">三鶯線</text>
+<text x="1278" y="463" font-size="15" fill="#567">Sanying Line</text>
+<rect x="1208" y="474" width="52" height="34" rx="8" fill="#8246af"/>
+<text x="1234" y="498" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">A</text>
+<text x="1278" y="491" font-size="21" font-weight="700" fill="#234" data-i18n="lnA">桃園機場捷運</text>
+<text x="1278" y="511" font-size="15" fill="#567">Taoyuan Airport MRT</text>
+<rect x="1208" y="522" width="52" height="34" rx="8" fill="#d94f3d"/>
+<text x="1234" y="546" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">V</text>
+<text x="1278" y="539" font-size="21" font-weight="700" fill="#234" data-i18n="lnV">淡海輕軌</text>
+<text x="1278" y="559" font-size="15" fill="#567">Danhai LRT</text>
+<rect x="1208" y="570" width="52" height="34" rx="8" fill="#7ab648"/>
+<text x="1234" y="594" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">K</text>
+<text x="1278" y="587" font-size="21" font-weight="700" fill="#234" data-i18n="lnK">安坑輕軌</text>
+<text x="1278" y="607" font-size="15" fill="#567">Ankeng LRT</text>
+<rect x="1208" y="618" width="52" height="34" rx="8" fill="#5d9c46"/>
+<text x="1234" y="642" font-size="19" font-weight="700" fill="#fff" text-anchor="middle" data-i18n="lnMaokong">貓空</text>
+<text x="1278" y="635" font-size="21" font-weight="700" fill="#234" data-i18n="lnGondola">貓空纜車</text>
+<text x="1278" y="655" font-size="15" fill="#567">Maokong Gondola</text>
+<text x="1510" y="225" font-size="18" fill="#456" data-i18n="legendTransfer">大白圈：轉乘站</text>
+<text x="1510" y="265" font-size="18" fill="#456" data-i18n="legend2026">依2026年路網繪製</text>
+<text x="1510" y="292" font-size="18" fill="#456" data-i18n="legendUnofficial">示意圖，非官方</text>
+<circle cx="880" cy="180" r="42" fill="none" stroke="#89a" stroke-width="3"/><path d="M880 150 L898 205 L880 192 L862 205 Z" fill="#567"/><text x="880" y="140" font-size="24" font-weight="700" fill="#456" text-anchor="middle">N</text>
+<rect x="194" y="100" width="52" height="36" rx="9" fill="#e3002c"/><text x="220" y="125" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="234" y="2270" width="52" height="36" rx="9" fill="#0070bd"/><text x="260" y="2295" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">BL</text>
+<rect x="1204" y="2400" width="52" height="36" rx="9" fill="#008659"/><text x="1230" y="2425" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">G</text>
+<rect x="44" y="1960" width="52" height="36" rx="9" fill="#f8b61c"/><text x="70" y="1985" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">O</text>
+<rect x="1584" y="1990" width="52" height="36" rx="9" fill="#c48c31"/><text x="1610" y="2015" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">BR</text>
+<circle cx="220" cy="180" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="204" y="187" font-size="20" font-weight="400" fill="#223" text-anchor="end">淡水</text>
+<circle cx="220" cy="260" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="236" y="267" font-size="20" font-weight="400" fill="#223" text-anchor="start">紅樹林</text>
+<circle cx="220" cy="340" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="236" y="347" font-size="20" font-weight="400" fill="#223" text-anchor="start">竹圍</text>
+<circle cx="220" cy="420" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="236" y="427" font-size="20" font-weight="400" fill="#223" text-anchor="start">關渡</text>
+<circle cx="310" cy="500" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="310" y="534" font-size="20" font-weight="400" fill="#223" text-anchor="middle">忠義</text>
+<circle cx="400" cy="500" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="400" y="534" font-size="20" font-weight="400" fill="#223" text-anchor="middle">復興崗</text>
+<circle cx="490" cy="500" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="490" y="534" font-size="20" font-weight="400" fill="#223" text-anchor="middle">北投</text>
+<circle cx="570" cy="570" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="586" y="577" font-size="20" font-weight="400" fill="#223" text-anchor="start">奇岩</text>
+<circle cx="630" cy="640" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="646" y="647" font-size="20" font-weight="400" fill="#223" text-anchor="start">唭哩岸</text>
+<circle cx="690" cy="710" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="706" y="717" font-size="20" font-weight="400" fill="#223" text-anchor="start">石牌</text>
+<circle cx="720" cy="790" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="736" y="797" font-size="20" font-weight="400" fill="#223" text-anchor="start">明德</text>
+<circle cx="720" cy="870" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="736" y="877" font-size="20" font-weight="400" fill="#223" text-anchor="start">芝山</text>
+<circle cx="720" cy="950" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="736" y="957" font-size="20" font-weight="400" fill="#223" text-anchor="start">士林</text>
+<circle cx="720" cy="1030" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="736" y="1037" font-size="20" font-weight="400" fill="#223" text-anchor="start">劍潭</text>
+<circle cx="720" cy="1110" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="736" y="1117" font-size="20" font-weight="400" fill="#223" text-anchor="start">圓山</text>
+<rect x="703" y="1178" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="704" y="1197" font-size="20" font-weight="700" fill="#223" text-anchor="end">民權西路</text>
+<circle cx="720" cy="1270" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="736" y="1277" font-size="20" font-weight="400" fill="#223" text-anchor="start">雙連</text>
+<rect x="703" y="1338" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="704" y="1357" font-size="20" font-weight="700" fill="#223" text-anchor="end">中山</text>
+<rect x="703" y="1428" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="720" y="1422" font-size="20" font-weight="700" fill="#223" text-anchor="middle">台北車站</text>
+<circle cx="720" cy="1520" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="704" y="1527" font-size="20" font-weight="400" fill="#223" text-anchor="end">台大醫院</text>
+<rect x="703" y="1588" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="704" y="1607" font-size="20" font-weight="700" fill="#223" text-anchor="end">中正紀念堂</text>
+<rect x="813" y="1588" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="830" y="1634" font-size="20" font-weight="700" fill="#223" text-anchor="middle">東門</text>
+<circle cx="940" cy="1600" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="940" y="1634" font-size="20" font-weight="400" fill="#223" text-anchor="middle">大安森林公園</text>
+<circle cx="1150" cy="1600" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="1150" y="1634" font-size="20" font-weight="400" fill="#223" text-anchor="middle">信義安和</text>
+<circle cx="1280" cy="1600" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="1280" y="1634" font-size="20" font-weight="400" fill="#223" text-anchor="middle">台北101/世貿</text>
+<circle cx="1400" cy="1600" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="1400" y="1582" font-size="20" font-weight="400" fill="#223" text-anchor="middle">象山</text>
+<circle cx="1540" cy="1600" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="1540" y="1582" font-size="20" font-weight="400" fill="#223" text-anchor="middle">廣慈／奉天宮</text>
+<circle cx="580" cy="420" r="6" fill="#fff" stroke="#f2a7bb" stroke-width="3"/>
+<text x="596" y="427" font-size="20" font-weight="400" fill="#223" text-anchor="start">新北投</text>
+<rect x="1023" y="1588" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="1040" y="1634" font-size="20" font-weight="700" fill="#223" text-anchor="middle">大安</text>
+<circle cx="1340" cy="1350" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1340" y="1332" font-size="20" font-weight="400" fill="#223" text-anchor="middle">松山</text>
+<circle cx="1240" cy="1350" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1240" y="1332" font-size="20" font-weight="400" fill="#223" text-anchor="middle">南京三民</text>
+<circle cx="1140" cy="1350" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1140" y="1332" font-size="20" font-weight="400" fill="#223" text-anchor="middle">台北小巨蛋</text>
+<rect x="903" y="1338" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="920" y="1332" font-size="20" font-weight="700" fill="#223" text-anchor="middle">松江南京</text>
+<rect x="583" y="1338" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="584" y="1357" font-size="20" font-weight="700" fill="#223" text-anchor="end">北門</text>
+<circle cx="660" cy="1520" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="660" y="1554" font-size="20" font-weight="400" fill="#223" text-anchor="middle">小南門</text>
+<rect x="813" y="1668" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="846" y="1687" font-size="20" font-weight="700" fill="#223" text-anchor="start">古亭</text>
+<circle cx="910" cy="1760" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="926" y="1767" font-size="20" font-weight="400" fill="#223" text-anchor="start">台電大樓</text>
+<circle cx="990" cy="1840" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1006" y="1847" font-size="20" font-weight="400" fill="#223" text-anchor="start">公館</text>
+<circle cx="1070" cy="1920" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1086" y="1927" font-size="20" font-weight="400" fill="#223" text-anchor="start">萬隆</text>
+<circle cx="1150" cy="2000" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1166" y="2007" font-size="20" font-weight="400" fill="#223" text-anchor="start">景美</text>
+<circle cx="1230" cy="2170" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1246" y="2177" font-size="20" font-weight="400" fill="#223" text-anchor="start">七張</text>
+<circle cx="1230" cy="2260" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1246" y="2267" font-size="20" font-weight="400" fill="#223" text-anchor="start">新店區公所</text>
+<circle cx="1230" cy="2350" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1246" y="2357" font-size="20" font-weight="400" fill="#223" text-anchor="start">新店</text>
+<circle cx="1120" cy="2170" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1104" y="2177" font-size="20" font-weight="400" fill="#223" text-anchor="end">小碧潭</text>
+<rect x="1023" y="1338" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="1040" y="1332" font-size="20" font-weight="700" fill="#223" text-anchor="middle">南京復興</text>
+<rect x="613" y="1428" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="614" y="1447" font-size="20" font-weight="700" fill="#223" text-anchor="end">西門</text>
+<rect x="1213" y="2068" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="1246" y="2087" font-size="20" font-weight="700" fill="#223" text-anchor="start">大坪林</text>
+<circle cx="700" cy="2090" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="684" y="2097" font-size="20" font-weight="400" fill="#223" text-anchor="end">南勢角</text>
+<circle cx="700" cy="1920" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="684" y="1927" font-size="20" font-weight="400" fill="#223" text-anchor="end">永安市場</text>
+<circle cx="700" cy="1840" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="684" y="1847" font-size="20" font-weight="400" fill="#223" text-anchor="end">頂溪</text>
+<rect x="893" y="1428" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="910" y="1474" font-size="20" font-weight="700" fill="#223" text-anchor="middle">忠孝新生</text>
+<circle cx="920" cy="1260" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="936" y="1267" font-size="20" font-weight="400" fill="#223" text-anchor="start">行天宮</text>
+<circle cx="830" cy="1190" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="830" y="1172" font-size="20" font-weight="400" fill="#223" text-anchor="middle">中山國小</text>
+<circle cx="560" cy="1190" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="560" y="1224" font-size="20" font-weight="400" fill="#223" text-anchor="middle">大橋頭</text>
+<circle cx="480" cy="1270" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="464" y="1277" font-size="20" font-weight="400" fill="#223" text-anchor="end">台北橋</text>
+<circle cx="410" cy="1340" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="394" y="1347" font-size="20" font-weight="400" fill="#223" text-anchor="end">菜寮</text>
+<circle cx="340" cy="1410" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="324" y="1417" font-size="20" font-weight="400" fill="#223" text-anchor="end">三重</text>
+<circle cx="270" cy="1480" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="254" y="1487" font-size="20" font-weight="400" fill="#223" text-anchor="end">先嗇宮</text>
+<circle cx="200" cy="1640" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="216" y="1647" font-size="20" font-weight="400" fill="#223" text-anchor="start">新莊</text>
+<circle cx="150" cy="1730" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="166" y="1737" font-size="20" font-weight="400" fill="#223" text-anchor="start">輔大</text>
+<circle cx="100" cy="1820" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="116" y="1827" font-size="20" font-weight="400" fill="#223" text-anchor="start">丹鳳</text>
+<circle cx="70" cy="1910" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="86" y="1917" font-size="20" font-weight="400" fill="#223" text-anchor="start">迴龍</text>
+<circle cx="480" cy="1110" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="464" y="1117" font-size="20" font-weight="400" fill="#223" text-anchor="end">三重國小</text>
+<circle cx="410" cy="1040" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="394" y="1047" font-size="20" font-weight="400" fill="#223" text-anchor="end">三和國中</text>
+<circle cx="340" cy="970" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="324" y="977" font-size="20" font-weight="400" fill="#223" text-anchor="end">徐匯中學</text>
+<circle cx="270" cy="900" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="254" y="907" font-size="20" font-weight="400" fill="#223" text-anchor="end">三民高中</text>
+<circle cx="200" cy="830" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="184" y="837" font-size="20" font-weight="400" fill="#223" text-anchor="end">蘆洲</text>
+<rect x="683" y="1988" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="684" y="2007" font-size="20" font-weight="700" fill="#223" text-anchor="end">景安</text>
+<rect x="183" y="1538" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="216" y="1557" font-size="20" font-weight="700" fill="#223" text-anchor="start">頭前庄</text>
+<rect x="243" y="2208" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="244" y="2227" font-size="20" font-weight="700" fill="#223" text-anchor="end">頂埔</text>
+<circle cx="260" cy="2130" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="244" y="2137" font-size="20" font-weight="700" fill="#223" text-anchor="end">永寧</text>
+<circle cx="260" cy="2040" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="244" y="2047" font-size="20" font-weight="700" fill="#223" text-anchor="end">土城</text>
+<circle cx="260" cy="1950" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="244" y="1957" font-size="20" font-weight="700" fill="#223" text-anchor="end">海山</text>
+<circle cx="260" cy="1860" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="244" y="1867" font-size="20" font-weight="700" fill="#223" text-anchor="end">亞東醫院</text>
+<circle cx="260" cy="1770" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="244" y="1777" font-size="20" font-weight="700" fill="#223" text-anchor="end">府中</text>
+<circle cx="370" cy="1600" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="354" y="1607" font-size="20" font-weight="700" fill="#223" text-anchor="end">新埔</text>
+<circle cx="450" cy="1520" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="434" y="1527" font-size="20" font-weight="700" fill="#223" text-anchor="end">江子翠</text>
+<circle cx="540" cy="1440" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="540" y="1474" font-size="20" font-weight="700" fill="#223" text-anchor="middle">龍山寺</text>
+<circle cx="810" cy="1440" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="810" y="1474" font-size="20" font-weight="700" fill="#223" text-anchor="middle">善導寺</text>
+<circle cx="1120" cy="1440" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="1120" y="1474" font-size="20" font-weight="700" fill="#223" text-anchor="middle">忠孝敦化</text>
+<circle cx="1220" cy="1440" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="1220" y="1474" font-size="20" font-weight="700" fill="#223" text-anchor="middle">國父紀念館</text>
+<circle cx="1320" cy="1440" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="1320" y="1474" font-size="20" font-weight="700" fill="#223" text-anchor="middle">市政府</text>
+<circle cx="1400" cy="1440" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="1400" y="1474" font-size="20" font-weight="700" fill="#223" text-anchor="middle">永春</text>
+<circle cx="1470" cy="1370" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="1486" y="1377" font-size="20" font-weight="700" fill="#223" text-anchor="start">後山埤</text>
+<circle cx="1530" cy="1300" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="1546" y="1307" font-size="20" font-weight="700" fill="#223" text-anchor="start">昆陽</text>
+<circle cx="1590" cy="1240" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="1606" y="1247" font-size="20" font-weight="700" fill="#223" text-anchor="start">南港</text>
+<rect x="283" y="1668" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="284" y="1687" font-size="20" font-weight="700" fill="#223" text-anchor="end">板橋</text>
+<rect x="1023" y="1428" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="1040" y="1474" font-size="20" font-weight="700" fill="#223" text-anchor="middle">忠孝復興</text>
+<rect x="1633" y="1168" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="1666" y="1187" font-size="20" font-weight="700" fill="#223" text-anchor="start">南港展覽館</text>
+<circle cx="1650" cy="1090" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1634" y="1097" font-size="20" font-weight="400" fill="#223" text-anchor="end">南港軟體園區</text>
+<circle cx="1650" cy="1000" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1634" y="1007" font-size="20" font-weight="400" fill="#223" text-anchor="end">東湖</text>
+<circle cx="1590" cy="920" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1606" y="927" font-size="20" font-weight="400" fill="#223" text-anchor="start">葫洲</text>
+<circle cx="1510" cy="850" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1526" y="857" font-size="20" font-weight="400" fill="#223" text-anchor="start">大湖公園</text>
+<circle cx="1410" cy="790" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1410" y="772" font-size="20" font-weight="400" fill="#223" text-anchor="middle">內湖</text>
+<circle cx="1310" cy="790" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1310" y="772" font-size="20" font-weight="400" fill="#223" text-anchor="middle">文德</text>
+<circle cx="1210" cy="790" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1210" y="772" font-size="20" font-weight="400" fill="#223" text-anchor="middle">港墘</text>
+<circle cx="1110" cy="790" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1110" y="772" font-size="20" font-weight="400" fill="#223" text-anchor="middle">西湖</text>
+<circle cx="1010" cy="790" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1010" y="772" font-size="20" font-weight="400" fill="#223" text-anchor="middle">劍南路</text>
+<circle cx="920" cy="870" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="904" y="877" font-size="20" font-weight="400" fill="#223" text-anchor="end">大直</text>
+<circle cx="920" cy="960" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="904" y="967" font-size="20" font-weight="400" fill="#223" text-anchor="end">松山機場</text>
+<circle cx="1000" cy="1080" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1016" y="1087" font-size="20" font-weight="400" fill="#223" text-anchor="start">中山國中</text>
+<circle cx="1040" cy="1690" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1024" y="1697" font-size="20" font-weight="400" fill="#223" text-anchor="end">科技大樓</text>
+<circle cx="1130" cy="1770" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1130" y="1804" font-size="20" font-weight="400" fill="#223" text-anchor="middle">六張犁</text>
+<circle cx="1240" cy="1770" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1240" y="1752" font-size="20" font-weight="400" fill="#223" text-anchor="middle">麟光</text>
+<circle cx="1330" cy="1860" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1346" y="1867" font-size="20" font-weight="400" fill="#223" text-anchor="start">辛亥</text>
+<circle cx="1330" cy="1950" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1314" y="1957" font-size="20" font-weight="400" fill="#223" text-anchor="end">萬芳醫院</text>
+<circle cx="1430" cy="1950" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1430" y="1984" font-size="20" font-weight="400" fill="#223" text-anchor="middle">萬芳社區</text>
+<circle cx="1520" cy="1950" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1520" y="1984" font-size="20" font-weight="400" fill="#223" text-anchor="middle">木柵</text>
+<circle cx="1610" cy="1950" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1610" y="1984" font-size="20" font-weight="400" fill="#223" text-anchor="middle">動物園</text>
+<circle cx="200" cy="1300" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="184" y="1307" font-size="20" font-weight="400" fill="#223" text-anchor="end">新北產業園區</text>
+<circle cx="200" cy="1400" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="216" y="1407" font-size="20" font-weight="400" fill="#223" text-anchor="start">幸福</text>
+<circle cx="265" cy="1615" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="265" y="1597" font-size="20" font-weight="400" fill="#223" text-anchor="middle">新埔民生</text>
+<circle cx="390" cy="1760" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="406" y="1767" font-size="20" font-weight="400" fill="#223" text-anchor="start">板新</text>
+<circle cx="480" cy="1840" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="496" y="1847" font-size="20" font-weight="400" fill="#223" text-anchor="start">中原</text>
+<circle cx="570" cy="1920" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="554" y="1927" font-size="20" font-weight="400" fill="#223" text-anchor="end">橋和</text>
+<circle cx="650" cy="2000" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="650" y="2034" font-size="20" font-weight="400" fill="#223" text-anchor="middle">中和</text>
+<circle cx="800" cy="2080" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="800" y="2114" font-size="20" font-weight="400" fill="#223" text-anchor="middle">景平</text>
+<circle cx="900" cy="2080" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="900" y="2114" font-size="20" font-weight="400" fill="#223" text-anchor="middle">秀朗橋</text>
+<circle cx="1020" cy="2080" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="1020" y="2114" font-size="20" font-weight="400" fill="#223" text-anchor="middle">十四張</text>
+<circle cx="180" cy="2300" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="164" y="2307" font-size="20" font-weight="400" fill="#223" text-anchor="end">媽祖田</text>
+<circle cx="110" cy="2380" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="126" y="2387" font-size="20" font-weight="400" fill="#223" text-anchor="start">長壽山</text>
+<circle cx="200" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="200" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">橫溪</text>
+<circle cx="300" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="300" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">龍埔</text>
+<circle cx="400" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="400" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">三峽</text>
+<circle cx="510" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="510" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">臺北大學</text>
+<circle cx="630" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="630" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">鶯歌車站</text>
+<circle cx="750" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="750" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">陶瓷老街</text>
+<circle cx="860" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="860" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">國華</text>
+<circle cx="960" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="960" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">永吉公園</text>
+<circle cx="1080" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="1080" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">鶯桃福德</text>
+</svg>
+        </div>
+      </div>
+      <div class="map-legend">
+        <span><i style="background:#c48c31"></i><span data-i18n="lnBR">文湖線</span> BR</span>
+        <span><i style="background:#e3002c"></i><span data-i18n="lnR">淡水信義線</span> R</span>
+        <span><i style="background:#008659"></i><span data-i18n="lnG">松山新店線</span> G</span>
+        <span><i style="background:#f8b61c"></i><span data-i18n="lnO">中和新蘆線</span> O</span>
+        <span><i style="background:#0070bd"></i><span data-i18n="lnBL">板南線</span> BL</span>
+        <span><i style="background:#e6c200"></i><span data-i18n="lnY">環狀線</span> Y</span>
+        <span><i style="background:#5ba8cf"></i><span data-i18n="lnLB">三鶯線</span> LB</span>
+        <span><i style="background:#8246af"></i><span data-i18n="lnA">桃園機場捷運</span> A</span>
+        <span><i style="background:#d94f3d"></i><span data-i18n="lnV">淡海輕軌</span> V</span>
+        <span><i style="background:#7ab648"></i><span data-i18n="lnK">安坑輕軌</span> K</span>
+        <span><i style="background:#5d9c46"></i><span data-i18n="lnGondola">貓空纜車</span></span>
+      </div>
+      <p class="map-note" data-i18n="mapNote">示意圖，非官方路網圖：本站依 2026 年路網原創繪製（含淡水信義線東延廣慈／奉天宮站、三鶯線、機場捷運、淡海／安坑輕軌、貓空纜車），僅表示路線走向與轉乘關係，站距與位置經簡化，實際路網以台北捷運官方公告為準。</p>
+    </section>
+  </div>
+</div>
+<div id="fare-view" hidden>
+  <div class="page-view">
+    <button type="button" class="back-btn" id="btn-home-fare" data-i18n="back">← 返回主頁</button>
+    <section class="view-section" id="fare-calc">
+      <h2 data-i18n="fareH">🎫 票價計算</h2>
+      <p class="sec-sub" data-i18n-html="fareSub">支援<b>全路網</b>任意兩站：北捷六線＋三鶯線＋桃園機場捷運，搜尋站名即可估算票價（淡海／安坑輕軌暫不納入）。</p>
+      <div class="fare-card">
+        <div class="fare-form">
+          <div class="fare-field fare-search">
+            <label for="fare-from" data-i18n="fromLabel">出發站</label>
+            <input id="fare-from" type="text" placeholder="搜尋站名／英文／站號" data-i18n-ph="searchPh" autocomplete="off">
+            <div class="fare-drop" id="fare-from-drop" hidden></div>
+          </div>
+          <button type="button" class="fare-swap" id="fare-swap" title="交換出發站與到達站" data-i18n-title="swapTitle" data-i18n="swap">⇄ 交換</button>
+          <div class="fare-field fare-search">
+            <label for="fare-to" data-i18n="toLabel">到達站</label>
+            <input id="fare-to" type="text" placeholder="搜尋站名／英文／站號" data-i18n-ph="searchPh" autocomplete="off">
+            <div class="fare-drop" id="fare-to-drop" hidden></div>
+          </div>
+        </div>
+        <div class="fare-chips" id="fare-chips"></div>
+        <div class="fare-route" id="fare-route"></div>
+        <div class="fare-result">
+          <div class="fr-box"><div class="fr-label" data-i18n="stopsLabel">站數</div><div class="fr-value" id="fare-stops">—</div></div>
+          <div class="fr-box"><div class="fr-label" data-i18n="kmLabel">預估里程</div><div class="fr-value" id="fare-km">—</div></div>
+          <div class="fr-box"><div class="fr-label" data-i18n="transfersLabel">轉乘</div><div class="fr-value" id="fare-transfers">—</div></div>
+          <div class="fr-box"><div class="fr-label" data-i18n="priceLabel">單程票價</div><div class="fr-value" id="fare-price">—</div></div>
+        </div>
+        <p class="fare-note" data-i18n="fareNote">估算票價，以各營運單位官網公告為準。台北捷運依里程分級：5 公里內 20 元，其後每約 3 公里加 5 元，31 公里以上 65 元（新台幣）；桃園機場捷運區段另依其票價估算，跨系統行程可能分段計費。淡海輕軌、安坑輕軌暫不納入票價計算。</p>
+      </div>
+    </section>
+  </div>
+</div>
+<div id="timetable-view" hidden>
+  <div class="page-view">
+    <button type="button" class="back-btn" id="btn-home-timetable" data-i18n="back">← 返回主頁</button>
+    <section class="view-section" id="timetable-sec">
+      <h2 data-i18n="ttH">🕐 時刻表</h2>
+      <p class="sec-sub" data-i18n="ttSub">選路線、方向與車站，查看推算發車時刻。尖峰班距較密、離峰與深夜較疏，下一班會依台北時間自動高亮。</p>
+      <div class="tt-card" id="tt-card">
+        <div class="tt-lines" id="tt-lines"></div>
+        <div class="tt-controls">
+          <div class="tt-field"><span data-i18n="ttDir">方向</span><div class="tt-seg" id="tt-dir"></div></div>
+          <div class="tt-field tt-station"><span data-i18n="ttStation">車站</span>
+            <input id="tt-station" type="text" placeholder="搜尋站名／英文／站號" data-i18n-ph="searchPh" autocomplete="off">
+            <div class="fare-drop" id="tt-drop" hidden></div>
+          </div>
+          <div class="tt-field"><span data-i18n="ttDayType">平日／假日</span><div class="tt-seg" id="tt-day">
+            <button type="button" data-day="weekday" data-i18n="ttWeekday">平日</button><button type="button" data-day="holiday" data-i18n="ttHoliday">假日</button>
+          </div></div>
+        </div>
+        <div class="tt-summary">
+          <div class="fr-box"><div class="fr-label" data-i18n="ttFirst">首班車</div><div class="fr-value" id="tt-first">—</div></div>
+          <div class="fr-box"><div class="fr-label" data-i18n="ttLast">末班車</div><div class="fr-value" id="tt-last">—</div></div>
+          <div class="fr-box"><div class="fr-label"><span data-i18n="ttNextLabel">下一班（台北時間 </span><span id="tt-now">—</span>）</div><div class="fr-value" id="tt-next">—</div></div>
+        </div>
+        <p class="tt-head" id="tt-head"></p>
+        <div class="tt-grid" id="tt-grid"></div>
+        <p class="tt-note" data-i18n="ttNote">推算時刻表，僅供參考，實際以各捷運公司公告為準。班距依尖峰／離峰／深夜時段推算，實際發車時刻可能因調度、天候與活動調整；跨午夜班次以 24 時制顯示（如 24:05）。</p>
+      </div>
+    </section>
+  </div>
+</div>
+<div id="about-view" hidden>
+  <div class="page-view">
+    <button type="button" class="back-btn" id="btn-home-about" data-i18n="back">← 返回主頁</button>
+    <div class="about-wrap">
+      <div class="about-hero">
+        <div class="ab-logo"><svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="原創軌道波浪圖標"><path d="M6 26 Q18 12 32 26 T58 26" stroke="#0070bd" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M6 40 Q18 26 32 40 T58 40" stroke="#00a99d" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="18" cy="19" r="4.5" fill="#fff" stroke="#0070bd" stroke-width="3"/><circle cx="46" cy="47" r="4.5" fill="#fff" stroke="#00a99d" stroke-width="3"/></svg></div>
+        <h2 data-i18n="navAbout">關於本站</h2>
+        <p class="ab-sub" data-i18n="aboutSub">台北捷運報站模擬器 · 探索台北軌道脈絡，體驗地道廣播</p>
+        <div class="about-meta"><span class="on" data-i18n="aboutRunning">● v1.1.0 運行中</span><span data-i18n="aboutUpdated">最後更新：2026-12-31</span><span>tpmetro.cc.cd</span></div>
+      </div>
+      <div class="about-card">
+        <h3 data-i18n="aboutIntroH">🚇 本站介紹</h3>
+        <p data-i18n-html="aboutIntro1">這是一個在瀏覽器裡就能玩的台北捷運報站模擬器，免下載、免安裝。從板南線開始，一路做到<b>全部八條路線</b>：文湖線、淡水信義線、松山新店線、中和新蘆線、板南線、環狀線、桃園機場捷運與三鶯線，支線也一併收錄。</p>
+        <p data-i18n-html="aboutIntro2">每一條線都有車廂 LCD 顯示、北捷橙紅 <b>LED 像素點陣滾動屏</b>、開門動畫與轉乘資訊；廣播採合成提示音加上台灣語音播報，支援<b>六語報站</b>（國語、英語、日語、韓語、台語、客語）與車廂環境音。站外還有 2026 年最新<b>路網圖</b>與全路網<b>票價計算</b>，查站、查轉乘、查票價一站搞定。</p>
+      </div>
+      <div class="about-grid" style="margin-top:16px">
+        <div class="about-card">
+          <h3 data-i18n="techH">✨ 技術亮點</h3>
+          <ul>
+            <li data-i18n="tech1">純前端單檔架構（HTML / CSS / JavaScript），開啟即玩</li>
+            <li data-i18n="tech2">LED 點陣屏以 Canvas 逐像素採樣成點，帶輝光與暗點底紋</li>
+            <li data-i18n="tech3">WebAudio 合成提示音與車廂環境音，無官方錄音</li>
+            <li data-i18n="tech4">五語介面（繁體預設），手機與桌面自適應</li>
+            <li data-i18n="tech5">歷史路由，返回鍵與滑鼠側鍵都能回上一頁</li>
+          </ul>
+        </div>
+        <div class="about-card">
+          <h3 data-i18n="coreH">🎛️ 核心模擬</h3>
+          <ul>
+            <li data-i18n="core1">方向切換、點站跳轉、上一站／下一站、自動運行</li>
+            <li data-i18n="core2">到站、離站、轉乘、終點站等完整廣播流程</li>
+            <li data-i18n="core3">站名條依各線配色，轉乘徽章與開門側指示</li>
+            <li data-i18n="core4">鍵盤 ← / → / 空格也能操作</li>
+          </ul>
+        </div>
+      </div>
+      <div class="about-card">
+        <h3 data-i18n="authorH">👋 關於作者</h3>
+        <div class="about-author">
+          <img class="about-avatar" src="avatar.jpg" alt="微淡." width="72" height="72">
+          <div>
+            <p style="margin:0" data-i18n-html="authorBio"><b>微淡.</b>，松山工農電子科畢業，大二在讀。</p>
+          </div>
+        </div>
+      </div>
+      <div class="about-card">
+        <h3 data-i18n="contactH">📬 聯繫與支持</h3>
+        <p data-i18n="contactP">發現 Bug、站名或票價有誤，或有想加的功能，歡迎透過意見反饋頁告訴我；程式碼也公開在 GitHub。本站不接受捐贈，如果你喜歡，給專案點一顆 Star 就是最好的支持。</p>
+        <div class="about-links">
+          <a href="feedback.html" data-i18n="contactFeedback">💬 意見反饋</a>
+          <a href="https://github.com/weidand/taipei-metro-simulator" target="_blank" rel="noopener noreferrer" data-i18n="contactStar">⭐ GitHub · 點 Star 支持</a>
+        </div>
+      </div>
+      <div class="about-card">
+        <h3 data-i18n="footChangelog">📋 更新日誌</h3>
+        <p data-i18n-html="clSummary"><b>v1.1.0（2026-12-31）</b>：新增時刻表（八線推算發車時刻、下一班高亮）。<b>v1.0.0</b>：八線模擬器、路網圖、票價計算、五語介面與 LED 點陣屏正式上線。</p>
+        <div class="about-links"><button type="button" id="btn-changelog-about" data-i18n="clFull">查看完整更新日誌 →</button></div>
+      </div>
+      <div class="about-card">
+        <h3 data-i18n="thanksH">🙏 致謝</h3>
+        <p data-i18n-html="thanksP">時刻表的形式參考了 Eric Yu 的<a href="https://ericyu.org/TaipeiMetroTime/" target="_blank" rel="noopener noreferrer">台北捷運時刻表</a>（ericyu.org/TaipeiMetroTime），本站的時刻為自行依班距推算，感謝前輩的作品給了靈感。</p>
+      </div>
+      <div class="about-card">
+        <h3 data-i18n="sourcesH">🗂️ 資料來源與計算方式</h3>
+        <p data-i18n="sourcesP1">路線、站名、站號與轉乘關係依 2026 年公開路網整理；路網圖為原創示意圖，站距與位置經簡化。票價依本站估算站距與公開票價級距推算，時刻表依首末班與班距模型生成，兩者都不是即時或官方資料。</p>
+        <p data-i18n="sourcesP2">機場捷運目前收錄 A1–A13 各站停靠模式，未區分直達車／普通車；淡海、安坑輕軌僅出現在路網圖，未納入票價計算。開門側、轉乘步行時間與營運異動亦未即時同步。</p>
+        <div class="about-links" data-i18n-html="sourcesLinks"><a href="https://www.metro.taipei/" target="_blank" rel="noopener noreferrer">台北捷運</a><a href="https://www.ntmetro.com.tw/" target="_blank" rel="noopener noreferrer">新北捷運</a><a href="https://www.tymetro.com.tw/" target="_blank" rel="noopener noreferrer">桃園捷運</a><a href="https://www.trc.com.tw/tra-tip-web/tip" target="_blank" rel="noopener noreferrer">臺鐵</a><a href="https://www.thsrc.com.tw/" target="_blank" rel="noopener noreferrer">台灣高鐵</a></div>
+      </div>
+      <div class="about-card">
+        <h3 data-i18n="disclaimerH">⚠️ 免責聲明</h3>
+        <p data-i18n="footDisclaimer">本站為捷運愛好者個人非商業作品，與台北大眾捷運公司、新北捷運公司、桃園捷運公司無關。站名、標誌及相關商標歸其權利人所有；提示音與環境音皆為程式合成，語音為瀏覽器合成播報，非官方錄音。站名、轉乘、票價、時刻表與開門側僅供模擬體驗，實際資訊以各營運單位官方公告為準。如權利人認為本站內容存在侵權，請聯繫作者處理。</p>
+        <p data-i18n="disclaimerP">本站內容僅供模擬、學習與娛樂，不構成乘車、購票、轉乘或趕車建議。資料可能因估算誤差、更新延遲或營運調整而不準確；實際班次、票價、首末班與異動，請以各營運單位公告及現場資訊為準。外部連結內容由其網站負責。</p>
+      </div>
+      <p class="about-sign" data-i18n="aboutSign">© 2026 weidan · 台北捷運報站模擬器</p>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="sim-view" hidden>
+<header class="topbar">
+  <div class="brand">
+    <span class="line-badge" id="brand-badge" aria-hidden="true">BL</span>
+    <div>
+      <h1 data-i18n="title">台北捷運報站模擬器</h1>
+      <p id="brand-sub">板南線 Bannan Line · 車廂 LCD 版</p>
+    </div>
+  </div>
+  <button type="button" id="btn-home" data-i18n="back" class="back-btn">← 返回主頁</button>
+  <div class="direction-switch" role="group" aria-label="行車方向">
+    <button id="dir-west" class="dir-btn" type="button">往頂埔</button>
+    <button id="dir-east" class="dir-btn" type="button">往南港展覽館</button>
+  </div>
+  <div class="direction-switch" id="branch-switch" role="group" aria-label="支線選擇" hidden></div>
+</header>
+
+<main>
+  <!-- 車廂 LCD -->
+  <section class="lcd" aria-label="車廂顯示屏">
+    <div class="lcd-topbar">
+      <span class="lcd-dest" id="lcd-dest">往 頂埔<small>To Dingpu</small></span>
+      <span class="status-pill" id="status-pill">停靠中</span>
+      <span class="lcd-clock" id="lcd-clock">--:--</span>
+    </div>
+    <div class="lcd-main">
+      <div>
+        <div class="lcd-label" id="lcd-label">本站</div>
+        <div class="lcd-zh" id="lcd-zh">台北車站</div>
+        <div class="lcd-en" id="lcd-en">Taipei Main Station</div>
+      </div>
+      <div class="lcd-code"><span class="code" id="lcd-code">BL12</span><span class="line-name" id="lcd-line-name">板南線</span></div>
+    </div>
+    <div class="lcd-next" id="lcd-next"></div>
+    <div class="marquee-wrap" role="img" aria-label="LED 顯示屏"><canvas id="marquee"></canvas><span class="marquee-sr" id="marquee-text">歡迎搭乘台北捷運</span></div>
+    <div class="door-zone">
+      <span class="door-side" id="door-left"><span class="lamp"></span><span data-i18n="doorLeft">左側開門</span></span>
+      <div>
+        <div class="door-frame open" id="door-frame">
+          <div class="door-leaf left"></div><div class="door-leaf right"></div>
+        </div>
+        <div class="door-caption" id="door-caption">車門開啟</div>
+      </div>
+      <span class="door-side" id="door-right"><span class="lamp"></span><span data-i18n="doorRight">右側開門</span></span>
+    </div>
+  </section>
+
+  <!-- 報站文字 -->
+  <section class="panel" aria-label="報站廣播">
+    <h2 data-i18n-html="broadcastH">📢 報站廣播 <span class="note">合成提示音 + 語音播報，非官方錄音</span></h2>
+    <div class="lang-lines" id="lang-lines"></div>
+  </section>
+
+  <!-- 控制 -->
+  <section class="controls" aria-label="控制">
+    <button id="btn-prev" data-i18n="prev" type="button">⏮ 上一站</button>
+    <button id="btn-next" data-i18n="next" type="button" class="primary">下一站 ⏭</button>
+    <button id="btn-auto" data-i18n="auto" type="button" aria-pressed="false">▶ 自動運行</button>
+    <button id="btn-voice" data-i18n="voice" type="button" aria-pressed="true">🔊 語音報站：開</button>
+    <button id="btn-six" data-i18n="six" type="button" aria-pressed="false">🌐 六語模式：關</button>
+    <button id="btn-ambient" data-i18n="ambient" type="button" aria-pressed="false">🚇 車廂環境音：關</button>
+    <button id="btn-replay" data-i18n="replay" type="button">🔁 重播報站</button>
+  </section>
+
+  <!-- 線路圖 -->
+  <section class="panel" aria-label="線路圖">
+    <div class="route-board">
+      <div class="route-head">
+        <span class="bl-badge" id="route-badge" aria-hidden="true">BL</span>
+        <div><h3 id="route-title">板南線</h3><p id="route-sub">Bannan Line</p></div>
+        <span class="route-note" data-i18n-html="routeNote">點站名可直接跳站<br>彩色徽章為轉乘路線</span>
+      </div>
+      <div class="route-scroll" id="route-scroll"><div class="route-track" id="route-track"></div></div>
+      <div class="route-dir west" id="route-dir"></div>
+    </div>
+  </section>
+
+  <!-- 站名列表 -->
+  <section class="panel" aria-label="全部車站">
+    <h2 id="station-count">全部車站（23 站）</h2>
+    <div class="station-grid" id="station-grid"></div>
+  </section>
+
+  <footer>
+    <p data-i18n="simFooter">個人非商業作品，與台北大眾捷運股份有限公司無關；提示音與環境音皆為程式合成，語音為瀏覽器合成播報，非官方錄音。站名、站號與轉乘資訊僅供模擬體驗，實際資訊以台北捷運公告為準。開門側為示意。</p>
+  </footer>
+</main>
+</div>
+
+<script>
+/*__APP_JS__*/
+</script>
+<div class="cl-overlay" id="changelog-overlay" hidden>
+  <div class="cl-box" role="dialog" aria-modal="true" aria-labelledby="cl-title">
+    <div class="cl-head"><h3 id="cl-title" data-i18n="footChangelog">更新日誌</h3><button type="button" class="cl-close" id="cl-close" aria-label="Close">✕</button></div>
+    <ul class="cl-timeline">
+      <li><span class="cl-date">2026-12-31</span> <span class="cl-ver-num">v1.1.1</span> - <span data-i18n="cl0">文件與閱讀體驗：完善 README、資料來源與免責聲明，主頁介紹改為易讀排版。</span></li>
+      <li><span class="cl-date">2026-12-31</span> <span class="cl-ver-num">v1.1.0</span> - <span data-i18n="cl1">時刻表上線：八線推算時刻表、下一班高亮。</span></li>
+      <li><span class="cl-date">2026-12-31</span> <span class="cl-ver-num">v1.0.1</span> - <span data-i18n="cl2">介面修訂：手機排版、簡約化、作者頁。</span></li>
+      <li><span class="cl-date">2026-12-31</span> <span class="cl-ver-num">v1.0.0</span> - <span data-i18n="cl3">正式上線 tpmetro.cc.cd：八線報站、LED 點陣、路網圖、票價。</span></li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>
