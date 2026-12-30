@@ -28,8 +28,12 @@
 <style>
 /*__APP_CSS__*/
 </style>
+<script>
+(function(){try{var t=localStorage.getItem("tm-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
 </head>
 <body>
+<button type="button" class="theme-toggle" id="theme-toggle" aria-label="切換黑夜模式" aria-pressed="false">🌙</button>
 <div class="lang-switch" id="lang-switch">
   <button type="button" class="lang-toggle" id="lang-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span aria-hidden="true">🌐</span><span id="lang-current">繁體中文</span><span class="caret" aria-hidden="true">▾</span></button>
   <div class="lang-menu" role="menu" aria-label="Language">
