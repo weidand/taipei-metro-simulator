@@ -223,13 +223,22 @@ button.sf-btn{font-family:inherit;cursor:pointer}
   border-radius:999px;padding:10px 20px;cursor:pointer;box-shadow:var(--shadow);transition:all .15s}
 .back-btn:hover{border-color:var(--blue);background:var(--blue-soft)}
 @media(max-width:640px){
-  .home{padding:30px 14px 24px}
+  /* 語言切換器獨佔頂部一行，內容下移避開，不與標題重疊 */
+  .lang-switch{top:8px;right:12px}
+  .home{padding:58px 14px 24px}
+  .page-view{padding-top:58px}
+  .home-logo{gap:10px;justify-content:center}
+  .home-logo svg{width:40px;height:40px}
+  .home h1{font-size:1.6rem;letter-spacing:.03em;line-height:1.3;text-align:center}
+  .home .slogan{margin:16px 0 10px;font-size:1.15rem;text-align:center;line-height:1.5}
+  .home .intro{font-size:.94rem;line-height:1.85}
+  .home-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:420px;margin:18px auto 24px}
+  .home-nav button{padding:12px 8px;width:100%}
   .line-grid{grid-template-columns:repeat(2,1fr);gap:10px}
   .line-card{min-height:92px;padding:16px 14px 14px}
   .line-card .lc-code{font-size:1.55rem}
   .line-card .lc-zh{font-size:1.05rem}
   .line-card .lc-en{font-size:.72rem}
-  .home-nav button{padding:11px 24px}
 }
 
 /* ===== 路網圖 + 票價計算 ===== */
@@ -309,9 +318,11 @@ button.sf-btn{font-family:inherit;cursor:pointer}
 
 /* ===== 時刻表 ===== */
 .tt-card{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(20,50,80,.08);padding:24px;max-width:920px;margin:0 auto}
-.tt-lines{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.tt-lines button{border:1.5px solid var(--line);background:#fbfdff;color:#33536e;font-family:inherit;font-weight:800;font-size:.92rem;border-radius:999px;padding:8px 14px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
-.tt-lines button .line-badge{font-size:.72rem}
+.tt-lines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tt-lines button{border:1.5px solid var(--line);background:#fbfdff;color:#33536e;font-family:inherit;font-weight:800;font-size:.95rem;border-radius:16px;padding:9px 12px;cursor:pointer;display:flex;gap:9px;align-items:center;justify-content:flex-start;width:100%;min-width:0;box-sizing:border-box;text-align:left;white-space:nowrap;overflow:hidden}
+.tt-lines button .line-badge{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border-radius:11px;padding:0;font-size:.8rem;box-shadow:none}
+.tt-lines button .tt-line-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:721px){.tt-lines{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tt-lines button.active{border-color:var(--ttc,#0070bd);background:var(--tts,#e8f3fb);color:#10293e;box-shadow:0 4px 12px rgba(20,50,80,.12)}
 .tt-controls{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-end;margin-top:18px}
 .tt-field{display:flex;flex-direction:column;gap:7px}
@@ -337,7 +348,7 @@ button.sf-btn{font-family:inherit;cursor:pointer}
 .tt-min.past{opacity:.38}
 .tt-min.next{background:var(--ttc,#0070bd);color:#fff;border-color:var(--ttc,#0070bd);box-shadow:0 4px 12px rgba(20,50,80,.25);transform:scale(1.08)}
 .tt-note{text-align:center;color:var(--muted);font-size:.85rem;margin-top:14px;line-height:1.7}
-@media(max-width:640px){.tt-card{padding:18px 14px}.tt-hour{flex-basis:46px;font-size:1rem}.tt-min{padding:3px 6px;min-width:30px}}
+@media(max-width:640px){.tt-card{padding:18px 14px}.tt-hour{flex-basis:46px;font-size:1rem}.tt-min{padding:3px 6px;min-width:30px}.tt-lines{gap:8px}.tt-lines button{padding:8px 9px;gap:8px;font-size:.86rem}.tt-lines button .line-badge{flex-basis:38px;width:38px;height:38px}}
 
 .about-wrap{max-width:920px;margin:0 auto;text-align:left}
 .about-hero{text-align:center;padding:26px 18px 8px}
@@ -481,7 +492,6 @@ button.sf-btn{font-family:inherit;cursor:pointer}
           <div class="sf-col">
             <h4 data-i18n="footSupport">項目支持</h4>
             <a class="sf-btn" href="feedback.html"><span aria-hidden="true">💬</span><span data-i18n="footFeedback">意見反饋</span></a>
-            <button type="button" class="sf-btn" id="btn-changelog"><span aria-hidden="true">📋</span><span data-i18n="footChangelog">更新日誌</span></button>
           </div>
         </div>
       </div>
@@ -1030,9 +1040,9 @@ button.sf-btn{font-family:inherit;cursor:pointer}
       <div class="about-card">
         <h3>👋 關於作者</h3>
         <div class="about-author">
-          <img class="about-avatar" src="avatar.jpg" alt="【微淡.】" width="72" height="72">
+          <img class="about-avatar" src="avatar.jpg" alt="微淡." width="72" height="72">
           <div>
-            <p style="margin:0"><b>【微淡.】</b>，松山工農畢業，大二在讀。</p>
+            <p style="margin:0"><b>微淡.</b>，松山工農畢業，大二在讀。</p>
           </div>
         </div>
       </div>
@@ -2056,7 +2066,7 @@ buildRoute();
   const linesEl=$("tt-lines"),dirEl=$("tt-dir"),dayEl=$("tt-day"),
         input=$("tt-station"),drop=$("tt-drop"),card=$("tt-card");
   linesEl.innerHTML=ORDER.map(c=>'<button type="button" data-code="'+c+'">'+
-    '<span class="line-badge" style="background:'+LINES[c].color+'">'+c+'</span>'+LINES[c].zh+'</button>').join("");
+    '<span class="line-badge" style="background:'+LINES[c].color+'">'+c+'</span><span class="tt-line-name">'+LINES[c].zh+'</span></button>').join("");
   linesEl.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
     state.code=b.dataset.code;state.dir=1;
     state.station=LINES[state.code].start;render();
@@ -2157,7 +2167,6 @@ apply(lang);
 })();
 (function(){var ov=document.getElementById("changelog-overlay");if(!ov)return;
 function open(){ov.hidden=false;}function close(){ov.hidden=true;}
-var b=document.getElementById("btn-changelog");if(b)b.addEventListener("click",open);
 var b2=document.getElementById("btn-changelog-about");if(b2)b2.addEventListener("click",open);
 var c=document.getElementById("cl-close");if(c)c.addEventListener("click",close);
 ov.addEventListener("click",function(e){if(e.target===ov)close();});
