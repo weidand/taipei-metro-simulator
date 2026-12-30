@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台北捷運報站模擬器</title>
+<meta name="description" content="台北捷運板南線（藍線）報站模擬器：車廂 LCD 顯示、提示音、六語報站與自動運行。非官方個人作品，語音為合成播報。">
+<style>
+:root{
+  --blue:#0070bd; --blue-dark:#00558f; --blue-soft:#e8f3fb; --ink:#17242f;
+  --muted:#5d7183; --line:#d7e5f0; --amber:#e8890c; --green:#1d9e57;
+  --radius:16px; --shadow:0 10px 30px rgba(0,60,110,.12);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  background:linear-gradient(180deg,#eaf3fa 0,#f7fafc 260px,#f2f6f9 100%);color:var(--ink);min-height:100vh}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  padding:16px 20px;max-width:1100px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:14px}
+.brand h1{margin:0;font-size:1.35rem;letter-spacing:.04em}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
+.line-badge{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--blue);
+  color:#fff;font-weight:800;font-size:1.15rem;border:3px solid #fff;box-shadow:0 4px 16px rgba(0,112,189,.4)}
+.direction-switch{display:flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;box-shadow:var(--shadow)}
+.dir-btn{border:0;background:transparent;color:var(--muted);padding:9px 16px;border-radius:999px;
+  font-size:.95rem;cursor:pointer;font-family:inherit;transition:all .18s}
+.dir-btn.active{background:var(--blue);color:#fff;font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:0 20px 36px;display:grid;gap:16px}
+
+/* ===== 車廂 LCD ===== */
+.lcd{background:linear-gradient(180deg,#ffffff,#f2f8fc);border:1px solid #bcd6ea;border-radius:20px;
+  overflow:hidden;box-shadow:var(--shadow)}
+.lcd-topbar{background:linear-gradient(90deg,var(--blue-dark),var(--blue) 55%,#1293d8);color:#fff;
+  display:flex;align-items:center;gap:14px;padding:12px 20px;flex-wrap:wrap}
+.lcd-dest{font-size:1.15rem;font-weight:800;letter-spacing:.08em}
+.lcd-dest small{font-weight:500;opacity:.85;letter-spacing:.02em;margin-left:8px}
+.status-pill{margin-left:auto;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.55);
+  padding:4px 14px;border-radius:999px;font-size:.9rem;font-weight:700;letter-spacing:.15em}
+.status-pill.dwell{background:#ffb340;border-color:#ffb340;color:#5b3a00}
+.lcd-clock{font-variant-numeric:tabular-nums;opacity:.92}
+.lcd-main{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 26px 6px}
+.lcd-label{color:var(--blue);font-weight:800;letter-spacing:.3em;font-size:.85rem}
+.lcd-zh{font-size:clamp(2.6rem,8vw,4.4rem);font-weight:900;line-height:1.12;letter-spacing:.05em;color:#0d2c44}
+.lcd-en{font-size:clamp(1.05rem,3.6vw,1.55rem);color:var(--blue-dark);letter-spacing:.03em}
+.lcd-code{flex:none;text-align:center}
+.lcd-code .code{display:block;font-size:clamp(1.6rem,5vw,2.4rem);font-weight:900;color:#fff;background:var(--blue);
+  border-radius:14px;padding:10px 18px;box-shadow:0 6px 18px rgba(0,112,189,.35)}
+.lcd-code .line-name{display:block;margin-top:6px;color:var(--muted);font-size:.82rem;letter-spacing:.2em}
+.lcd-next{margin:10px 26px 0;background:var(--blue-soft);border:1px solid var(--line);border-radius:12px;
+  padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:1.02rem}
+.lcd-next b{color:var(--blue-dark)}
+.next-arrow{color:var(--blue);font-weight:900}
+.marquee-wrap{overflow:hidden;white-space:nowrap;margin:14px 0 0;border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);background:#fff;padding:8px 0}
+.marquee{display:inline-block;padding-left:100%;color:#8a5a00;font-size:1.05rem;letter-spacing:.06em;
+  animation:marquee 16s linear infinite}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+
+/* 車門示意 */
+.door-zone{display:flex;align-items:center;gap:18px;padding:16px 26px 20px;flex-wrap:wrap}
+.door-side{font-weight:800;font-size:1.05rem;color:var(--muted);display:flex;align-items:center;gap:8px}
+.door-side .lamp{width:14px;height:14px;border-radius:50%;background:#c9d8e4;transition:all .3s}
+.door-side.on{color:var(--green)} .door-side.on .lamp{background:var(--green);box-shadow:0 0 12px rgba(29,158,87,.8)}
+.door-frame{position:relative;width:230px;height:118px;margin:0 auto;background:linear-gradient(180deg,#dcebf6,#b9d4ea);
+  border:4px solid #8fb6d4;border-radius:10px;overflow:hidden;flex:none}
+.door-frame::after{content:"";position:absolute;inset:auto 0 0 0;height:14px;background:#7fa8c7}
+.door-leaf{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(180deg,#f4f9fd,#d7e7f3);
+  transition:transform 1.1s cubic-bezier(.6,.05,.3,1);z-index:2}
+.door-leaf::before{content:"";position:absolute;top:16px;bottom:34px;width:62%;background:linear-gradient(180deg,#a9cbe4,#cfe3f2);
+  border:2px solid #8fb6d4;border-radius:8px}
+.door-leaf.left{left:0;border-right:2px solid #8fb6d4}.door-leaf.left::before{right:12%}
+.door-leaf.right{right:0;border-left:2px solid #8fb6d4}.door-leaf.right::before{left:12%}
+.door-frame.open .door-leaf.left{transform:translateX(-92%)}
+.door-frame.open .door-leaf.right{transform:translateX(92%)}
+.door-caption{text-align:center;color:var(--muted);font-size:.85rem;letter-spacing:.25em;margin-top:2px;width:100%}
+
+/* ===== 面板 ===== */
+section.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow)}
+section h2{margin:0 0 10px;font-size:1.05rem;letter-spacing:.05em}
+.note{color:var(--muted);font-size:.82rem;font-weight:400}
+.lang-lines{display:grid;gap:6px}
+.lang-line{display:flex;gap:12px;align-items:baseline;padding:7px 12px;border-radius:10px;background:#f6fafc;
+  border:1px solid transparent;transition:all .25s;line-height:1.55}
+.lang-line .tag{flex:none;font-size:.75rem;font-weight:800;color:#fff;background:var(--blue);
+  border-radius:6px;padding:2px 8px;letter-spacing:.1em}
+.lang-line.speaking{border-color:var(--amber);background:#fff6e8;box-shadow:0 0 0 3px rgba(232,137,12,.15)}
+.lang-line .txt{font-size:1.06rem}
+.lang-line.en .txt{color:#33536e}
+
+/* ===== 控制 ===== */
+.controls{display:flex;flex-wrap:wrap;gap:10px}
+.controls button{flex:1 1 auto;min-width:128px;border:1px solid var(--line);background:#fff;color:var(--ink);
+  border-radius:12px;padding:13px 14px;font-size:1rem;font-family:inherit;cursor:pointer;transition:all .15s;box-shadow:var(--shadow)}
+.controls button:hover{border-color:var(--blue)}
+.controls button:active{transform:translateY(1px)}
+.controls button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:800}
+.controls button[aria-pressed="true"]{background:var(--blue-soft);border-color:var(--blue);color:var(--blue-dark);font-weight:700}
+
+/* ===== 線路圖（官方線路條風格，原創實作） ===== */
+.route-board{background:#f8f6ef;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.route-head{display:flex;align-items:center;gap:14px;background:linear-gradient(90deg,var(--blue-dark),var(--blue));color:#fff;padding:14px 20px}
+.route-head .bl-badge{display:grid;place-items:center;width:52px;height:52px;flex:none;border:3px solid #fff;border-radius:10px;font-size:1.35rem;font-weight:900;letter-spacing:.04em}
+.route-head h3{margin:0;font-size:1.7rem;letter-spacing:.22em;line-height:1.15}
+.route-head p{margin:2px 0 0;font-size:.95rem;opacity:.92;letter-spacing:.04em}
+.route-head .route-note{margin-left:auto;font-size:.8rem;opacity:.85;text-align:right}
+.route-scroll{overflow-x:auto;padding:10px 4px 14px;scrollbar-width:thin}
+.route-track{position:relative;display:flex;min-width:max-content;padding:0 26px}
+.route-track::before{content:"";position:absolute;left:26px;right:26px;top:calc(72px + 13px);height:9px;border-radius:5px;background:var(--blue)}
+.route-station{position:relative;flex:none;width:86px;display:flex;flex-direction:column;align-items:center;background:none;border:0;color:var(--ink);cursor:pointer;font-family:inherit;padding:0 2px}
+.route-en{height:72px;display:flex;align-items:flex-end;justify-content:center;font-size:.66rem;color:#5b6b78;white-space:nowrap;transform:rotate(-38deg);transform-origin:bottom center;letter-spacing:.02em}
+.route-dot{width:26px;height:26px;border-radius:50%;z-index:1;background:#fff;border:6px solid var(--blue);transition:all .2s;box-sizing:border-box}
+.route-station.transfer .route-dot{width:30px;height:30px;margin:-2px 0;border-width:7px;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--blue)}
+.route-name{writing-mode:vertical-rl;font-size:1.02rem;font-weight:700;letter-spacing:.16em;height:118px;margin-top:8px;text-align:start}
+.route-code{font-size:.72rem;font-weight:800;color:var(--blue-dark);background:var(--blue-soft);border-radius:5px;padding:1px 6px;margin-top:4px}
+.route-badges{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:7px;min-height:26px}
+.t-badge{display:inline-flex;align-items:center;gap:4px;font-size:.66rem;font-weight:800;color:#fff;border-radius:6px;padding:2px 7px;white-space:nowrap;line-height:1.5}
+.t-badge .t-code{background:rgba(255,255,255,.28);border-radius:4px;padding:0 4px}
+.t-badge.out{background:#fff!important;color:#8a6d00;border:1.5px dashed #d9b400}
+.t-badge.out .t-code{background:#fdf3c4}
+.route-station:hover .route-name{color:var(--blue)}
+.route-station.current .route-dot{background:var(--amber);border-color:#fff;transform:scale(1.35);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(232,137,12,.35)}50%{box-shadow:0 0 0 12px rgba(232,137,12,.08)}}
+.route-station.current .route-name{color:var(--blue-dark);font-weight:900}
+.route-station.passed .route-dot{background:var(--blue)}
+.route-station.passed .route-name{color:#9db4c4}
+.route-dir{display:flex;align-items:center;gap:16px;background:var(--blue-dark);color:#fff;padding:14px 24px;font-size:1.5rem;font-weight:900;letter-spacing:.18em}
+.route-dir small{font-size:.9rem;font-weight:600;letter-spacing:.05em;opacity:.9}
+.route-dir .dir-arrow{font-size:2rem;line-height:1}
+.route-dir.west{flex-direction:row}
+.route-dir.east{flex-direction:row-reverse;text-align:right}
+@media (max-width:640px){.route-station{width:74px}.route-head h3{font-size:1.3rem}.route-head .route-note{display:none}.route-dir{font-size:1.15rem}}
+
+/* ===== 站名卡片 ===== */
+.station-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(152px,1fr))}
+.station-card{text-align:left;border:1px solid var(--line);background:#fbfdff;color:var(--ink);border-radius:12px;
+  padding:10px 12px;cursor:pointer;font-family:inherit;transition:all .15s}
+.station-card:hover{border-color:var(--blue);transform:translateY(-1px)}
+.station-card.current{background:var(--blue);border-color:var(--blue-dark);color:#fff}
+.station-card .s-code{font-size:.75rem;color:var(--blue);font-weight:800}
+.station-card.current .s-code{color:#cfe9fa}
+.station-card .s-zh{display:block;font-size:1.05rem;font-weight:800;margin:2px 0}
+.station-card .s-en{display:block;font-size:.78rem;color:var(--muted)}
+.station-card.current .s-en{color:#dceefb}
+.station-card .s-transfer{display:block;font-size:.75rem;color:var(--amber);margin-top:4px;font-weight:700}
+footer{color:var(--muted);font-size:.82rem;line-height:1.7;text-align:center}
+@media(max-width:560px){
+  .topbar{padding:14px} main{padding:0 12px 26px}
+  .controls button{min-width:calc(50% - 5px)}
+  .lcd-main{padding:16px 16px 4px}.lcd-next{margin:10px 16px 0}
+  .door-zone{padding:14px 16px 18px}.door-frame{width:200px;height:104px}
+}
+
+/* ===== 主頁 ===== */
+[hidden]{display:none!important}
+.home{max-width:1100px;margin:0 auto;padding:44px 20px 30px;text-align:center}
+.home-logo{display:flex;align-items:center;justify-content:center;gap:16px}
+.home-logo svg{flex:none}
+.home h1{margin:0;font-size:clamp(1.9rem,5.5vw,2.9rem);letter-spacing:.06em;color:#10293e}
+.home .slogan{margin:34px 0 14px;font-size:clamp(1.25rem,3.6vw,1.7rem);font-weight:800;letter-spacing:.05em}
+.home .intro{max-width:760px;margin:0 auto;color:#43586a;line-height:1.9;font-size:1rem}
+.home .intro b{color:var(--blue-dark)}
+.feature-pills{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px auto 8px;max-width:820px}
+.feature-pills span{background:#eef3f7;border:1px solid #dde7ef;color:#33536e;border-radius:999px;
+  padding:8px 18px;font-size:.92rem;font-weight:600}
+.home-nav{display:flex;gap:12px;justify-content:center;margin:22px 0 30px;flex-wrap:wrap}
+.home-nav button{border:0;background:var(--blue);color:#fff;font-family:inherit;font-weight:800;
+  font-size:1rem;border-radius:999px;padding:12px 34px;cursor:pointer;box-shadow:0 8px 20px rgba(0,112,189,.3);transition:all .15s}
+.home-nav button:hover{background:var(--blue-dark);transform:translateY(-1px)}
+.line-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;text-align:left}
+.line-card{position:relative;border:0;border-radius:14px;background:var(--c);color:#fff;font-family:inherit;
+  padding:22px 20px 18px;cursor:pointer;min-height:104px;display:flex;flex-direction:column;justify-content:center;
+  box-shadow:0 8px 22px rgba(20,50,80,.16);transition:all .16s;overflow:hidden}
+.line-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(20,50,80,.24)}
+.line-card .lc-code{font-size:2rem;font-weight:900;line-height:1;letter-spacing:.02em}
+.line-card .lc-zh{font-size:1.28rem;font-weight:900;letter-spacing:.06em;margin-top:4px}
+.line-card .lc-en{font-size:.85rem;opacity:.92;margin-top:2px}
+.home-footer{margin-top:44px;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);
+  font-size:.84rem;line-height:1.85;text-align:left}
+.home-footer .hf-title{font-weight:800;color:#33536e;font-size:.95rem}
+
+/* ===== 升級頁腳 ===== */
+.site-footer{margin-top:44px;border-top:1px solid var(--line);padding-top:24px;text-align:left;color:var(--muted);font-size:.84rem;line-height:1.8}
+.sf-top{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap}
+.sf-brand{display:flex;align-items:center;gap:12px}
+.sf-brand .sf-name{font-weight:900;color:#10293e;font-size:1.15rem;letter-spacing:.04em}
+.sf-run{margin-top:4px}
+.sf-run b{color:var(--blue-dark)}
+.sf-links{display:flex;gap:36px;flex-wrap:wrap}
+.sf-col h4{margin:0 0 10px;color:#33536e;font-size:.9rem;letter-spacing:.08em}
+.sf-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #cfdde8;background:#fff;color:#10293e;
+  border-radius:10px;padding:9px 16px;font-weight:700;text-decoration:none;font-size:.92rem;transition:all .15s}
+.sf-btn:hover{border-color:var(--blue);background:var(--blue-soft);transform:translateY(-1px)}
+.sf-btn svg{flex:none}
+.sf-bottom{margin-top:20px;border-top:1px solid #e6eef4;padding-top:14px}
+.sf-bottom .sf-copy{color:#33536e;font-weight:700}
+@media(max-width:640px){.sf-top{flex-direction:column}.sf-links{gap:22px}}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#10293e;color:#fff;
+  padding:13px 26px;border-radius:999px;font-size:.98rem;font-weight:700;box-shadow:0 14px 34px rgba(0,30,60,.35);
+  opacity:0;pointer-events:none;transition:all .28s;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.back-btn{border:1px solid var(--line);background:#fff;color:var(--blue-dark);font-family:inherit;font-weight:800;
+  border-radius:999px;padding:10px 20px;cursor:pointer;box-shadow:var(--shadow);transition:all .15s}
+.back-btn:hover{border-color:var(--blue);background:var(--blue-soft)}
+@media(max-width:640px){
+  .home{padding:30px 14px 24px}
+  .line-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .line-card{min-height:92px;padding:16px 14px 14px}
+  .line-card .lc-code{font-size:1.55rem}
+  .line-card .lc-zh{font-size:1.05rem}
+  .line-card .lc-en{font-size:.72rem}
+  .home-nav button{padding:11px 24px}
+}
+
+/* ===== 路網圖 + 票價計算 ===== */
+.home-section{margin-top:48px;text-align:left}
+.home-section h2{margin:0 0 6px;font-size:1.55rem;letter-spacing:.05em;color:#10293e;text-align:center}
+.home-section .sec-sub{margin:0 auto 18px;color:var(--muted);font-size:.92rem;line-height:1.7;text-align:center;max-width:760px}
+.map-toolbar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:10px;flex-wrap:wrap}
+.map-toolbar button{border:1px solid var(--line);background:#fff;color:var(--blue-dark);font-family:inherit;
+  font-weight:800;border-radius:999px;padding:7px 16px;cursor:pointer;transition:all .15s}
+.map-toolbar button:hover{border-color:var(--blue);background:var(--blue-soft)}
+.map-scroll{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fbfdff;
+  box-shadow:0 8px 24px rgba(20,50,80,.08);-webkit-overflow-scrolling:touch}
+.map-inner{width:100%;min-width:760px;transition:width .25s}
+.map-inner svg{display:block;width:100%;height:auto}
+.map-legend{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:14px;font-size:.88rem;font-weight:700;color:#33536e}
+.map-legend span{display:inline-flex;align-items:center;gap:7px}
+.map-legend i{width:26px;height:6px;border-radius:3px;display:inline-block}
+.map-note{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px;line-height:1.7}
+#map-bl-hit{cursor:pointer}
+.fare-card{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(20,50,80,.08);
+  padding:24px;max-width:820px;margin:0 auto}
+.fare-form{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;justify-content:center}
+.fare-field{display:flex;flex-direction:column;gap:7px;flex:1 1 220px;max-width:300px}
+.fare-field label{font-weight:800;color:#33536e;font-size:.92rem}
+.fare-field select,.fare-field input{font-family:inherit;font-size:1.02rem;font-weight:700;color:#10293e;padding:12px 14px;
+  border:1.5px solid var(--line);border-radius:12px;background:#fbfdff;cursor:pointer}
+.fare-field select:focus,.fare-field input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.fare-swap{border:0;background:var(--blue);color:#fff;font-family:inherit;font-weight:800;font-size:1rem;
+  border-radius:999px;padding:12px 20px;cursor:pointer;box-shadow:0 8px 20px rgba(0,112,189,.28);transition:all .15s}
+.fare-swap:hover{background:var(--blue-dark);transform:translateY(-1px)}
+.fare-result{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:22px;text-align:center}
+.fare-result .fr-box{background:var(--blue-soft);border:1px solid #d7e9f6;border-radius:14px;padding:16px 8px}
+.fare-result .fr-label{font-size:.82rem;font-weight:800;color:#5b7a94;letter-spacing:.08em}
+.fare-result .fr-value{font-size:1.7rem;font-weight:900;color:var(--blue-dark);margin-top:4px;line-height:1.15}
+.fare-result .fr-value small{font-size:.85rem;font-weight:800}
+.fare-route{text-align:center;margin-top:16px;font-weight:800;color:#33536e;line-height:1.7}
+.fare-note{text-align:center;color:var(--muted);font-size:.82rem;margin-top:8px;line-height:1.7}
+@media(max-width:640px){
+  .map-inner{min-width:680px}
+  .fare-card{padding:18px 14px}
+  .fare-swap{order:3}
+  .fare-result .fr-value{font-size:1.35rem}
+}
+
+/* ===== 入口卡片 + 獨立視圖 ===== */
+.entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:28px;text-align:left}
+.entry-card{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:22px;font-family:inherit;
+  cursor:pointer;display:flex;flex-direction:column;gap:7px;box-shadow:0 8px 22px rgba(20,50,80,.08);transition:all .16s;text-align:left}
+.entry-card:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 14px 30px rgba(20,50,80,.16)}
+.entry-icon{font-size:2rem;line-height:1}
+.entry-title{font-size:1.3rem;font-weight:900;color:#10293e;letter-spacing:.05em}
+.entry-desc{color:var(--muted);font-size:.92rem;line-height:1.65}
+.entry-go{font-weight:800;color:var(--blue);margin-top:4px}
+.page-view{max-width:960px;margin:0 auto;padding:22px 18px 44px}
+.page-view-wide{max-width:1440px}
+.view-section{margin-top:18px;text-align:left}
+.view-section h2{margin:0 0 6px;font-size:1.7rem;letter-spacing:.05em;color:#10293e;text-align:center}
+.view-section .sec-sub{margin:0 auto 16px;color:var(--muted);font-size:.95rem;line-height:1.7;text-align:center;max-width:820px}
+#map-view .map-scroll{height:calc(100vh - 250px);min-height:420px;cursor:grab;touch-action:none;user-select:none}
+#map-view .map-scroll.dragging{cursor:grabbing}
+#map-view .map-inner{min-width:1050px}
+@media(max-width:640px){
+  .page-view{padding:16px 10px 36px}
+  #map-view .map-scroll{height:calc(100vh - 230px);min-height:360px}
+  #map-view .map-inner{min-width:900px}
+}
+
+.fare-search{position:relative}
+.fare-drop{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(20,50,80,.18);max-height:300px;overflow:auto;z-index:30;text-align:left}
+.fare-drop button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:#fff;font-family:inherit;font-size:.98rem;font-weight:700;color:#10293e;padding:10px 12px;cursor:pointer;text-align:left}
+.fare-drop button:hover{background:var(--blue-soft)}
+.fare-drop .fd-en{color:var(--muted);font-size:.8rem;font-weight:600}
+.line-badge{display:inline-block;color:#fff;font-size:.72rem;font-weight:900;border-radius:6px;padding:2px 6px;line-height:1.3}
+.fare-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.fare-chips button{border:1px solid #cfe3f2;background:#f4faff;color:#33536e;font-family:inherit;font-weight:800;font-size:.85rem;border-radius:999px;padding:6px 12px;cursor:pointer}
+.fare-chips button:hover{background:var(--blue-soft)}
+.lang-switch{position:fixed;top:10px;right:10px;z-index:999}
+.lang-toggle{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);border:1px solid #d5dee8;border-radius:999px;padding:7px 14px;box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:pointer;font-size:13px;font-weight:700;color:#335;font-family:inherit}
+.lang-toggle:hover{border-color:#0070bd;color:#0070bd}
+.lang-toggle .caret{font-size:10px;transition:transform .18s}
+.lang-switch.open .lang-toggle .caret{transform:rotate(180deg)}
+.lang-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:168px;background:#fff;border:1px solid #d5dee8;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.16);padding:6px}
+.lang-switch.open .lang-menu{display:block}
+.lang-menu button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;padding:9px 12px;border-radius:9px;cursor:pointer;font-size:14px;color:#335;font-family:inherit;text-align:left}
+.lang-menu button:hover{background:#eef6fc}
+.lang-menu button .check{width:16px;flex:none;color:#0070bd;font-weight:800;visibility:hidden}
+.lang-menu button.on{background:#e3f0fa;color:#0070bd;font-weight:700}
+.lang-menu button.on .check{visibility:visible}
+</style>
+</head>
+<body>
+<div class="lang-switch" id="lang-switch">
+  <button type="button" class="lang-toggle" id="lang-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span aria-hidden="true">🌐</span><span id="lang-current">繁體中文</span><span class="caret" aria-hidden="true">▾</span></button>
+  <div class="lang-menu" role="menu" aria-label="Language">
+    <button type="button" role="menuitem" data-lang="zh-Hant"><span class="check">✓</span>繁體中文</button>
+    <button type="button" role="menuitem" data-lang="zh-Hans"><span class="check">✓</span>简体中文</button>
+    <button type="button" role="menuitem" data-lang="en"><span class="check">✓</span>English</button>
+    <button type="button" role="menuitem" data-lang="ja"><span class="check">✓</span>日本語</button>
+    <button type="button" role="menuitem" data-lang="ko"><span class="check">✓</span>한국어</button>
+  </div>
+</div>
+
+<div id="home-view">
+  <div class="home">
+    <div class="home-logo"><svg width="58" height="58" viewBox="0 0 64 64" role="img" aria-label="原創軌道波浪圖標">
+<path d="M6 26 Q18 12 32 26 T58 26" stroke="#0070bd" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M6 40 Q18 26 32 40 T58 40" stroke="#00a99d" stroke-width="5" fill="none" stroke-linecap="round"/>
+<circle cx="18" cy="19" r="4.5" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<circle cx="46" cy="47" r="4.5" fill="#fff" stroke="#00a99d" stroke-width="3"/>
+</svg><h1 data-i18n="title">台北捷運報站模擬器</h1></div>
+    <p class="slogan" data-i18n="slogan">探索台北軌道脈絡，體驗地道廣播</p>
+    <p class="intro">本站由捷運愛好者獨立開發，致力於在網頁端提供真實、沉浸的台北捷運廣播體驗。<br>
+    專案採用純前端技術（HTML5 / CSS3 / JavaScript），<b>完全免下載</b>，還原列車行駛時的車內廣播與 LED 顯示系統。<br>
+    目前已支援<b>全部 8 條路線</b>（文湖、淡水信義、松山新店、中和新蘆、板南、環狀、機場捷運、三鶯線），支援運行方向切換、站點選擇、轉乘資訊顯示與<b>六語報站</b>，點任一線路卡即可體驗。</p>
+    <div class="feature-pills">
+      <span>🌐 六語報站</span><span>📢 廣播模擬</span><span>📺 LED 顯示</span>
+      <span>🗺️ 路網圖</span><span>🎫 票價計算</span><span>📱 手機自適應</span><span>⚡ 免下載</span>
+    </div>
+    <div class="home-nav">
+      <button type="button" id="nav-map" data-i18n="navMap">路網圖</button>
+      <button type="button" id="nav-fare" data-i18n="navFare">票價計算</button>
+      <button type="button" id="nav-about" data-i18n="navAbout">關於本站</button>
+    </div>
+    <div class="line-grid" id="line-grid">
+    <button type="button" class="line-card" style="--c:#c48c31" data-line="文湖線" data-code="BR">
+        <span class="lc-code">BR</span>
+      <span class="lc-zh">文湖線</span>
+      <span class="lc-en">Wenhu Line</span>
+    </button>
+    <button type="button" class="line-card" style="--c:#e3002c" data-line="淡水信義線" data-code="R">
+        <span class="lc-code">R</span>
+      <span class="lc-zh">淡水信義線</span>
+      <span class="lc-en">Tamsui–Xinyi Line</span>
+    </button>
+    <button type="button" class="line-card" style="--c:#008659" data-line="松山新店線" data-code="G">
+        <span class="lc-code">G</span>
+      <span class="lc-zh">松山新店線</span>
+      <span class="lc-en">Songshan–Xindian Line</span>
+    </button>
+    <button type="button" class="line-card" style="--c:#f8b61c" data-line="中和新蘆線" data-code="O">
+        <span class="lc-code">O</span>
+      <span class="lc-zh">中和新蘆線</span>
+      <span class="lc-en">Zhonghe–Xinlu Line</span>
+    </button>
+    <button type="button" class="line-card" style="--c:#0070bd" data-line="板南線" data-code="BL">
+        <span class="lc-code">BL</span>
+      <span class="lc-zh">板南線</span>
+      <span class="lc-en">Bannan Line</span>
+    </button>
+    <button type="button" class="line-card" style="--c:#ffdb00;color:#4a3d00" data-line="環狀線" data-code="Y">
+        <span class="lc-code">Y</span>
+      <span class="lc-zh">環狀線</span>
+      <span class="lc-en">Circular Line</span>
+    </button>
+    <button type="button" class="line-card" style="--c:#8246af" data-line="桃園機場捷運" data-code="A">
+        <span class="lc-code">A</span>
+      <span class="lc-zh">桃園機場捷運</span>
+      <span class="lc-en">Taoyuan Airport MRT</span>
+    </button>
+    <button type="button" class="line-card" style="--c:#5ba8cf" data-line="三鶯線" data-code="LB">
+        <span class="lc-code">LB</span>
+      <span class="lc-zh">三鶯線</span>
+      <span class="lc-en">Sanying Line</span>
+    </button>
+    </div>
+
+    <div class="entry-grid">
+      <button type="button" class="entry-card" id="entry-map">
+        <span class="entry-icon">🗺️</span>
+        <span class="entry-title" data-i18n="mapTitle">捷運路網圖</span>
+        <span class="entry-desc">2026 最新路網全覽：六線＋三鶯線＋機場捷運＋輕軌，點藍線直接進板南線模擬器</span>
+        <span class="entry-go" data-i18n="openMap">開啟路網圖 →</span>
+      </button>
+      <button type="button" class="entry-card" id="entry-fare">
+        <span class="entry-icon">🎫</span>
+        <span class="entry-title" data-i18n="fareTitle">票價計算</span>
+        <span class="entry-desc">全路網任意兩站查站數、里程、轉乘與單程票價</span>
+        <span class="entry-go" data-i18n="startFare">開始計算 →</span>
+      </button>
+    </div>
+    <div class="home-footer site-footer" id="about">
+      <div class="sf-top">
+        <div>
+          <div class="sf-brand"><svg width="44" height="44" viewBox="0 0 64 64" role="img" aria-label="原創軌道波浪圖標"><path d="M6 26 Q18 12 32 26 T58 26" stroke="#0070bd" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M6 40 Q18 26 32 40 T58 40" stroke="#00a99d" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="18" cy="19" r="4.5" fill="#fff" stroke="#0070bd" stroke-width="3"/><circle cx="46" cy="47" r="4.5" fill="#fff" stroke="#00a99d" stroke-width="3"/></svg><span class="sf-name" data-i18n="title">台北捷運報站模擬器</span></div>
+          <div class="sf-run" id="sf-run">本站已穩定運行 <b>1</b> 天</div>
+        </div>
+        <div class="sf-links">
+          <div class="sf-col">
+            <h4 data-i18n="footSocial">社交媒體</h4>
+            <a class="sf-btn" href="https://github.com/weidand/taipei-metro-simulator" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span data-i18n="footGithub">GitHub</span></a>
+          </div>
+          <div class="sf-col">
+            <h4 data-i18n="footSupport">項目支持</h4>
+            <a class="sf-btn" href="feedback.html"><span aria-hidden="true">💬</span><span data-i18n="footFeedback">意見反饋</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="sf-bottom">
+        <div class="sf-copy">© 2026 weidand</div>
+        <p data-i18n="footDisclaimer">聲明：本站為捷運愛好者個人非商業作品，與台北大眾捷運公司、新北捷運公司、桃園捷運公司無關。站名、標誌及相關商標歸其權利人所有；提示音與環境音皆為程式合成，語音為瀏覽器合成播報，非官方錄音。站名、轉乘與票價僅供模擬體驗，實際資訊以各捷運公司官方公告為準。如權利人認為本站內容存在侵權，請聯繫作者處理。</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="map-view" hidden>
+  <div class="page-view page-view-wide">
+    <button type="button" class="back-btn" id="btn-home-map" data-i18n="back">← 返回主頁</button>
+    <section class="view-section" id="network-map">
+      <h2 data-i18n="mapH">🗺️ 捷運路網圖</h2>
+      <p class="sec-sub">依 2026 年路網繪製：淡水信義線已東延至廣慈／奉天宮，三鶯線已通車並於頂埔轉乘板南線。北捷相關路線（六線＋三鶯線＋機場捷運＋淡海／安坑輕軌＋貓空纜車）走向與轉乘站一覽，<b>板南線</b>已高亮，點擊藍線即可進入報站模擬器。可拖拽平移查看，也可用按鈕放大縮小。</p>
+      <div class="map-toolbar">
+        <button type="button" id="map-zoom-out" data-i18n="zoomOut">－ 縮小</button>
+        <button type="button" id="map-zoom-reset" data-i18n="zoomReset">還原</button>
+        <button type="button" id="map-zoom-in" data-i18n="zoomIn">＋ 放大</button>
+      </div>
+      <div class="map-scroll" id="map-scroll">
+        <div class="map-inner" id="map-inner">
+<svg viewBox="0 0 1780 2560" role="img" aria-label="台北捷運路網示意圖（依2026年路網、參考官方圖排版原創繪製，非官方）">
+<rect x="0" y="0" width="1780" height="2560" fill="#fbfdff"/>
+<polyline points="720,1440 470,1400 200,1300 80,1210 80,1125 80,1040 80,955 80,870 80,785 80,700 80,615 80,500 80,410" fill="none" stroke="#8246af" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="80" cy="1210" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="1216" font-size="16" fill="#445" text-anchor="start">新莊副都心A4</text>
+<circle cx="80" cy="1125" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="1131" font-size="16" fill="#445" text-anchor="start">泰山A5</text>
+<circle cx="80" cy="1040" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="1046" font-size="16" fill="#445" text-anchor="start">泰山貴和A6</text>
+<circle cx="80" cy="955" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="961" font-size="16" fill="#445" text-anchor="start">體育大學A7</text>
+<circle cx="80" cy="870" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="876" font-size="16" fill="#445" text-anchor="start">長庚醫院A8</text>
+<circle cx="80" cy="785" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="791" font-size="16" fill="#445" text-anchor="start">林口A9</text>
+<circle cx="80" cy="700" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="706" font-size="16" fill="#445" text-anchor="start">山鼻A10</text>
+<circle cx="80" cy="615" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="621" font-size="16" fill="#445" text-anchor="start">坑口A11</text>
+<circle cx="80" cy="500" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="506" font-size="16" fill="#445" text-anchor="start">機場第一航廈A12</text>
+<circle cx="80" cy="410" r="5" fill="#fff" stroke="#8246af" stroke-width="2.5"/>
+<text x="93" y="416" font-size="16" fill="#445" text-anchor="start">機場第二航廈A13</text>
+<polyline points="220,260 295,215 400,175 510,140 620,110 735,85 855,70 1015,60" fill="none" stroke="#d94f3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="295" cy="215" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="308" y="221" font-size="16" fill="#445" text-anchor="start">竿蓁林V02</text>
+<circle cx="400" cy="175" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="413" y="181" font-size="16" fill="#445" text-anchor="start">淡金鄧公V03</text>
+<circle cx="510" cy="140" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="523" y="146" font-size="16" fill="#445" text-anchor="start">淡江大學V04</text>
+<circle cx="620" cy="110" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="633" y="116" font-size="16" fill="#445" text-anchor="start">淡金北新V05</text>
+<circle cx="735" cy="85" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="748" y="91" font-size="16" fill="#445" text-anchor="start">新市一路V06</text>
+<circle cx="855" cy="70" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="868" y="76" font-size="16" fill="#445" text-anchor="start">淡水行政中心V07</text>
+<circle cx="1015" cy="60" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="1028" y="66" font-size="16" fill="#445" text-anchor="start">濱海義山V08</text>
+<polyline points="1015,60 990,125 990,190 990,255" fill="none" stroke="#d94f3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="990" cy="125" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="1003" y="131" font-size="16" fill="#445" text-anchor="start">濱海沙崙V09</text>
+<circle cx="990" cy="190" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="1003" y="196" font-size="16" fill="#445" text-anchor="start">淡海新市鎮V10</text>
+<circle cx="990" cy="255" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="1003" y="261" font-size="16" fill="#445" text-anchor="start">崁頂V11</text>
+<polyline points="990,125 1085,95 1100,8" fill="none" stroke="#d94f3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1100" cy="8" r="5" fill="#fff" stroke="#d94f3d" stroke-width="2.5"/>
+<text x="1100" y="38" font-size="16" fill="#445" text-anchor="middle">淡水漁人碼頭V26</text>
+<polyline points="1020,2080 1020,2170 1020,2260 1020,2350 1100,2430 1210,2430 1330,2430 1460,2430 1580,2430" fill="none" stroke="#7ab648" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1020" cy="2170" r="5" fill="#fff" stroke="#7ab648" stroke-width="2.5"/>
+<text x="1007" y="2176" font-size="16" fill="#445" text-anchor="end">新和國小K2</text>
+<circle cx="1020" cy="2260" r="5" fill="#fff" stroke="#7ab648" stroke-width="2.5"/>
+<text x="1007" y="2266" font-size="16" fill="#445" text-anchor="end">陽光運動公園K3</text>
+<circle cx="1020" cy="2350" r="5" fill="#fff" stroke="#7ab648" stroke-width="2.5"/>
+<text x="1007" y="2356" font-size="16" fill="#445" text-anchor="end">安康K4</text>
+<circle cx="1100" cy="2430" r="5" fill="#fff" stroke="#7ab648" stroke-width="2.5"/>
+<text x="1113" y="2436" font-size="16" fill="#445" text-anchor="start">景文科大K5</text>
+<circle cx="1210" cy="2430" r="5" fill="#fff" stroke="#7ab648" stroke-width="2.5"/>
+<text x="1210" y="2460" font-size="16" fill="#445" text-anchor="middle">玫瑰中國城K6</text>
+<circle cx="1330" cy="2430" r="5" fill="#fff" stroke="#7ab648" stroke-width="2.5"/>
+<text x="1330" y="2460" font-size="16" fill="#445" text-anchor="middle">台北小城K7</text>
+<circle cx="1460" cy="2430" r="5" fill="#fff" stroke="#7ab648" stroke-width="2.5"/>
+<text x="1460" y="2460" font-size="16" fill="#445" text-anchor="middle">耕莘安康院區K8</text>
+<circle cx="1580" cy="2430" r="5" fill="#fff" stroke="#7ab648" stroke-width="2.5"/>
+<text x="1580" y="2460" font-size="16" fill="#445" text-anchor="middle">雙城K9</text>
+<polyline points="1610,1950 1610,2050 1610,2140 1610,2230 1610,2320" fill="none" stroke="#5d9c46" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1610" cy="2050" r="5" fill="#fff" stroke="#5d9c46" stroke-width="2.5"/>
+<text x="1623" y="2056" font-size="16" fill="#445" text-anchor="start">動物園站</text>
+<circle cx="1610" cy="2140" r="5" fill="#fff" stroke="#5d9c46" stroke-width="2.5"/>
+<text x="1623" y="2146" font-size="16" fill="#445" text-anchor="start">動物園南站</text>
+<circle cx="1610" cy="2230" r="5" fill="#fff" stroke="#5d9c46" stroke-width="2.5"/>
+<text x="1623" y="2236" font-size="16" fill="#445" text-anchor="start">指南宮站</text>
+<circle cx="1610" cy="2320" r="5" fill="#fff" stroke="#5d9c46" stroke-width="2.5"/>
+<text x="1623" y="2326" font-size="16" fill="#445" text-anchor="start">貓空站</text>
+<text x="80" y="355" font-size="20" font-weight="700" fill="#8246af" text-anchor="middle">往桃園機場 ↑</text>
+<text x="600" y="1400" font-size="17" fill="#8246af" text-anchor="middle">機場捷運 A</text>
+<polyline points="220,180 220,260 220,340 220,420 310,500 400,500 490,500 570,570 630,640 690,710 720,790 720,870 720,950 720,1030 720,1110 720,1190 720,1270 720,1350 720,1440 720,1520 720,1600 830,1600 940,1600 1040,1600 1150,1600 1280,1600 1400,1600 1540,1600" fill="none" stroke="#e3002c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="490,500 580,420" fill="none" stroke="#f2a7bb" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1340,1350 1240,1350 1140,1350 1040,1350 920,1350 720,1350 600,1350 630,1440 660,1520 720,1600 830,1680 910,1760 990,1840 1070,1920 1150,2000 1230,2080 1230,2170 1230,2260 1230,2350" fill="none" stroke="#008659" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1230,2170 1120,2170" fill="none" stroke="#008659" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70,1910 100,1820 150,1730 200,1640 200,1550 270,1480 340,1410 410,1340 480,1270 560,1190 720,1190 830,1190 920,1260 920,1350 910,1440 830,1600 830,1680 700,1840 700,1920 700,2000 700,2090" fill="none" stroke="#f8b61c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="560,1190 480,1110 410,1040 340,970 270,900 200,830" fill="none" stroke="#f8b61c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1650,1180 1650,1090 1650,1000 1590,920 1510,850 1410,790 1310,790 1210,790 1110,790 1010,790 920,870 920,960 1000,1080 1040,1350 1040,1440 1040,1600 1040,1690 1130,1770 1240,1770 1330,1860 1330,1950 1430,1950 1520,1950 1610,1950" fill="none" stroke="#c48c31" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="200,1300 200,1400 200,1550 265,1615 300,1680 390,1760 480,1840 570,1920 650,2000 700,2000 800,2080 900,2080 1020,2080 1230,2080" fill="none" stroke="#e6c200" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="260,2220 180,2300 110,2380 200,2460 300,2460 400,2460 510,2460 630,2460 750,2460 860,2460 960,2460 1080,2460" fill="none" stroke="#5ba8cf" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="260,2220 260,2130 260,2040 260,1950 260,1860 260,1770 300,1680 370,1600 450,1520 540,1440 630,1440 720,1440 810,1440 910,1440 1040,1440 1120,1440 1220,1440 1320,1440 1400,1440 1470,1370 1530,1300 1590,1240 1650,1180" fill="none" stroke="#bfe0f5" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="260,2220 260,2130 260,2040 260,1950 260,1860 260,1770 300,1680 370,1600 450,1520 540,1440 630,1440 720,1440 810,1440 910,1440 1040,1440 1120,1440 1220,1440 1320,1440 1400,1440 1470,1370 1530,1300 1590,1240 1650,1180" fill="none" stroke="#0070bd" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline id="map-bl-hit" points="260,2220 260,2130 260,2040 260,1950 260,1860 260,1770 300,1680 370,1600 450,1520 540,1440 630,1440 720,1440 810,1440 910,1440 1040,1440 1120,1440 1220,1440 1320,1440 1400,1440 1470,1370 1530,1300 1590,1240 1650,1180" fill="none" stroke="rgba(0,112,189,0)" stroke-width="38" stroke-linejoin="round" stroke-linecap="round"><title>板南線 — 點擊進入報站模擬器</title></polyline>
+<rect x="1180" y="60" width="540" height="620" rx="18" fill="#e8f0f4"/>
+<text x="1208" y="108" font-size="30" font-weight="700" fill="#234">圖例 Legend</text>
+<rect x="1208" y="138" width="52" height="34" rx="8" fill="#c48c31"/>
+<text x="1234" y="162" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">BR</text>
+<text x="1278" y="155" font-size="21" font-weight="700" fill="#234">文湖線</text>
+<text x="1278" y="175" font-size="15" fill="#567">Wenhu Line</text>
+<rect x="1208" y="186" width="52" height="34" rx="8" fill="#e3002c"/>
+<text x="1234" y="210" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<text x="1278" y="203" font-size="21" font-weight="700" fill="#234">淡水信義線</text>
+<text x="1278" y="223" font-size="15" fill="#567">Tamsui-Xinyi Line</text>
+<rect x="1208" y="234" width="52" height="34" rx="8" fill="#008659"/>
+<text x="1234" y="258" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">G</text>
+<text x="1278" y="251" font-size="21" font-weight="700" fill="#234">松山新店線</text>
+<text x="1278" y="271" font-size="15" fill="#567">Songshan-Xindian Line</text>
+<rect x="1208" y="282" width="52" height="34" rx="8" fill="#f8b61c"/>
+<text x="1234" y="306" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">O</text>
+<text x="1278" y="299" font-size="21" font-weight="700" fill="#234">中和新蘆線</text>
+<text x="1278" y="319" font-size="15" fill="#567">Zhonghe-Xinlu Line</text>
+<rect x="1208" y="330" width="52" height="34" rx="8" fill="#0070bd"/>
+<text x="1234" y="354" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">BL</text>
+<text x="1278" y="347" font-size="21" font-weight="700" fill="#234">板南線</text>
+<text x="1278" y="367" font-size="15" fill="#567">Bannan Line</text>
+<rect x="1208" y="378" width="52" height="34" rx="8" fill="#e6c200"/>
+<text x="1234" y="402" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">Y</text>
+<text x="1278" y="395" font-size="21" font-weight="700" fill="#234">環狀線</text>
+<text x="1278" y="415" font-size="15" fill="#567">Circular Line</text>
+<rect x="1208" y="426" width="52" height="34" rx="8" fill="#5ba8cf"/>
+<text x="1234" y="450" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">LB</text>
+<text x="1278" y="443" font-size="21" font-weight="700" fill="#234">三鶯線</text>
+<text x="1278" y="463" font-size="15" fill="#567">Sanying Line</text>
+<rect x="1208" y="474" width="52" height="34" rx="8" fill="#8246af"/>
+<text x="1234" y="498" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">A</text>
+<text x="1278" y="491" font-size="21" font-weight="700" fill="#234">桃園機場捷運</text>
+<text x="1278" y="511" font-size="15" fill="#567">Taoyuan Airport MRT</text>
+<rect x="1208" y="522" width="52" height="34" rx="8" fill="#d94f3d"/>
+<text x="1234" y="546" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">V</text>
+<text x="1278" y="539" font-size="21" font-weight="700" fill="#234">淡海輕軌</text>
+<text x="1278" y="559" font-size="15" fill="#567">Danhai LRT</text>
+<rect x="1208" y="570" width="52" height="34" rx="8" fill="#7ab648"/>
+<text x="1234" y="594" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">K</text>
+<text x="1278" y="587" font-size="21" font-weight="700" fill="#234">安坑輕軌</text>
+<text x="1278" y="607" font-size="15" fill="#567">Ankeng LRT</text>
+<rect x="1208" y="618" width="52" height="34" rx="8" fill="#5d9c46"/>
+<text x="1234" y="642" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">貓空</text>
+<text x="1278" y="635" font-size="21" font-weight="700" fill="#234">貓空纜車</text>
+<text x="1278" y="655" font-size="15" fill="#567">Maokong Gondola</text>
+<text x="1510" y="225" font-size="18" fill="#456">大白圈：轉乘站</text>
+<text x="1510" y="265" font-size="18" fill="#456">依2026年路網繪製</text>
+<text x="1510" y="292" font-size="18" fill="#456">示意圖，非官方</text>
+<circle cx="880" cy="180" r="42" fill="none" stroke="#89a" stroke-width="3"/><path d="M880 150 L898 205 L880 192 L862 205 Z" fill="#567"/><text x="880" y="140" font-size="24" font-weight="700" fill="#456" text-anchor="middle">N</text>
+<rect x="194" y="100" width="52" height="36" rx="9" fill="#e3002c"/><text x="220" y="125" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="234" y="2270" width="52" height="36" rx="9" fill="#0070bd"/><text x="260" y="2295" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">BL</text>
+<rect x="1204" y="2400" width="52" height="36" rx="9" fill="#008659"/><text x="1230" y="2425" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">G</text>
+<rect x="44" y="1960" width="52" height="36" rx="9" fill="#f8b61c"/><text x="70" y="1985" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">O</text>
+<rect x="1584" y="1990" width="52" height="36" rx="9" fill="#c48c31"/><text x="1610" y="2015" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">BR</text>
+<circle cx="220" cy="180" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="204" y="187" font-size="20" font-weight="400" fill="#223" text-anchor="end">淡水</text>
+<circle cx="220" cy="260" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="236" y="267" font-size="20" font-weight="400" fill="#223" text-anchor="start">紅樹林</text>
+<circle cx="220" cy="340" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="236" y="347" font-size="20" font-weight="400" fill="#223" text-anchor="start">竹圍</text>
+<circle cx="220" cy="420" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="236" y="427" font-size="20" font-weight="400" fill="#223" text-anchor="start">關渡</text>
+<circle cx="310" cy="500" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="310" y="534" font-size="20" font-weight="400" fill="#223" text-anchor="middle">忠義</text>
+<circle cx="400" cy="500" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="400" y="534" font-size="20" font-weight="400" fill="#223" text-anchor="middle">復興崗</text>
+<circle cx="490" cy="500" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="490" y="534" font-size="20" font-weight="400" fill="#223" text-anchor="middle">北投</text>
+<circle cx="570" cy="570" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="586" y="577" font-size="20" font-weight="400" fill="#223" text-anchor="start">奇岩</text>
+<circle cx="630" cy="640" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="646" y="647" font-size="20" font-weight="400" fill="#223" text-anchor="start">唭哩岸</text>
+<circle cx="690" cy="710" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="706" y="717" font-size="20" font-weight="400" fill="#223" text-anchor="start">石牌</text>
+<circle cx="720" cy="790" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="736" y="797" font-size="20" font-weight="400" fill="#223" text-anchor="start">明德</text>
+<circle cx="720" cy="870" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="736" y="877" font-size="20" font-weight="400" fill="#223" text-anchor="start">芝山</text>
+<circle cx="720" cy="950" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="736" y="957" font-size="20" font-weight="400" fill="#223" text-anchor="start">士林</text>
+<circle cx="720" cy="1030" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="736" y="1037" font-size="20" font-weight="400" fill="#223" text-anchor="start">劍潭</text>
+<circle cx="720" cy="1110" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="736" y="1117" font-size="20" font-weight="400" fill="#223" text-anchor="start">圓山</text>
+<rect x="703" y="1178" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="704" y="1197" font-size="20" font-weight="700" fill="#223" text-anchor="end">民權西路</text>
+<circle cx="720" cy="1270" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="736" y="1277" font-size="20" font-weight="400" fill="#223" text-anchor="start">雙連</text>
+<rect x="703" y="1338" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="704" y="1357" font-size="20" font-weight="700" fill="#223" text-anchor="end">中山</text>
+<rect x="703" y="1428" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="720" y="1422" font-size="20" font-weight="700" fill="#223" text-anchor="middle">台北車站</text>
+<circle cx="720" cy="1520" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="704" y="1527" font-size="20" font-weight="400" fill="#223" text-anchor="end">台大醫院</text>
+<rect x="703" y="1588" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="704" y="1607" font-size="20" font-weight="700" fill="#223" text-anchor="end">中正紀念堂</text>
+<rect x="813" y="1588" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="830" y="1634" font-size="20" font-weight="700" fill="#223" text-anchor="middle">東門</text>
+<circle cx="940" cy="1600" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="940" y="1634" font-size="20" font-weight="400" fill="#223" text-anchor="middle">大安森林公園</text>
+<circle cx="1150" cy="1600" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="1150" y="1634" font-size="20" font-weight="400" fill="#223" text-anchor="middle">信義安和</text>
+<circle cx="1280" cy="1600" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="1280" y="1634" font-size="20" font-weight="400" fill="#223" text-anchor="middle">台北101/世貿</text>
+<circle cx="1400" cy="1600" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="1400" y="1582" font-size="20" font-weight="400" fill="#223" text-anchor="middle">象山</text>
+<circle cx="1540" cy="1600" r="6" fill="#fff" stroke="#e3002c" stroke-width="3"/>
+<text x="1540" y="1582" font-size="20" font-weight="400" fill="#223" text-anchor="middle">廣慈／奉天宮</text>
+<circle cx="580" cy="420" r="6" fill="#fff" stroke="#f2a7bb" stroke-width="3"/>
+<text x="596" y="427" font-size="20" font-weight="400" fill="#223" text-anchor="start">新北投</text>
+<rect x="1023" y="1588" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="1040" y="1634" font-size="20" font-weight="700" fill="#223" text-anchor="middle">大安</text>
+<circle cx="1340" cy="1350" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1340" y="1332" font-size="20" font-weight="400" fill="#223" text-anchor="middle">松山</text>
+<circle cx="1240" cy="1350" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1240" y="1332" font-size="20" font-weight="400" fill="#223" text-anchor="middle">南京三民</text>
+<circle cx="1140" cy="1350" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1140" y="1332" font-size="20" font-weight="400" fill="#223" text-anchor="middle">台北小巨蛋</text>
+<rect x="903" y="1338" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="920" y="1332" font-size="20" font-weight="700" fill="#223" text-anchor="middle">松江南京</text>
+<rect x="583" y="1338" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="584" y="1357" font-size="20" font-weight="700" fill="#223" text-anchor="end">北門</text>
+<circle cx="660" cy="1520" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="660" y="1554" font-size="20" font-weight="400" fill="#223" text-anchor="middle">小南門</text>
+<rect x="813" y="1668" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="846" y="1687" font-size="20" font-weight="700" fill="#223" text-anchor="start">古亭</text>
+<circle cx="910" cy="1760" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="926" y="1767" font-size="20" font-weight="400" fill="#223" text-anchor="start">台電大樓</text>
+<circle cx="990" cy="1840" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1006" y="1847" font-size="20" font-weight="400" fill="#223" text-anchor="start">公館</text>
+<circle cx="1070" cy="1920" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1086" y="1927" font-size="20" font-weight="400" fill="#223" text-anchor="start">萬隆</text>
+<circle cx="1150" cy="2000" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1166" y="2007" font-size="20" font-weight="400" fill="#223" text-anchor="start">景美</text>
+<circle cx="1230" cy="2170" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1246" y="2177" font-size="20" font-weight="400" fill="#223" text-anchor="start">七張</text>
+<circle cx="1230" cy="2260" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1246" y="2267" font-size="20" font-weight="400" fill="#223" text-anchor="start">新店區公所</text>
+<circle cx="1230" cy="2350" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1246" y="2357" font-size="20" font-weight="400" fill="#223" text-anchor="start">新店</text>
+<circle cx="1120" cy="2170" r="6" fill="#fff" stroke="#008659" stroke-width="3"/>
+<text x="1104" y="2177" font-size="20" font-weight="400" fill="#223" text-anchor="end">小碧潭</text>
+<rect x="1023" y="1338" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="1040" y="1332" font-size="20" font-weight="700" fill="#223" text-anchor="middle">南京復興</text>
+<rect x="613" y="1428" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="614" y="1447" font-size="20" font-weight="700" fill="#223" text-anchor="end">西門</text>
+<rect x="1213" y="2068" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="1246" y="2087" font-size="20" font-weight="700" fill="#223" text-anchor="start">大坪林</text>
+<circle cx="700" cy="2090" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="684" y="2097" font-size="20" font-weight="400" fill="#223" text-anchor="end">南勢角</text>
+<circle cx="700" cy="1920" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="684" y="1927" font-size="20" font-weight="400" fill="#223" text-anchor="end">永安市場</text>
+<circle cx="700" cy="1840" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="684" y="1847" font-size="20" font-weight="400" fill="#223" text-anchor="end">頂溪</text>
+<rect x="893" y="1428" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="910" y="1474" font-size="20" font-weight="700" fill="#223" text-anchor="middle">忠孝新生</text>
+<circle cx="920" cy="1260" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="936" y="1267" font-size="20" font-weight="400" fill="#223" text-anchor="start">行天宮</text>
+<circle cx="830" cy="1190" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="830" y="1172" font-size="20" font-weight="400" fill="#223" text-anchor="middle">中山國小</text>
+<circle cx="560" cy="1190" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="560" y="1224" font-size="20" font-weight="400" fill="#223" text-anchor="middle">大橋頭</text>
+<circle cx="480" cy="1270" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="464" y="1277" font-size="20" font-weight="400" fill="#223" text-anchor="end">台北橋</text>
+<circle cx="410" cy="1340" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="394" y="1347" font-size="20" font-weight="400" fill="#223" text-anchor="end">菜寮</text>
+<circle cx="340" cy="1410" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="324" y="1417" font-size="20" font-weight="400" fill="#223" text-anchor="end">三重</text>
+<circle cx="270" cy="1480" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="254" y="1487" font-size="20" font-weight="400" fill="#223" text-anchor="end">先嗇宮</text>
+<circle cx="200" cy="1640" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="216" y="1647" font-size="20" font-weight="400" fill="#223" text-anchor="start">新莊</text>
+<circle cx="150" cy="1730" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="166" y="1737" font-size="20" font-weight="400" fill="#223" text-anchor="start">輔大</text>
+<circle cx="100" cy="1820" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="116" y="1827" font-size="20" font-weight="400" fill="#223" text-anchor="start">丹鳳</text>
+<circle cx="70" cy="1910" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="86" y="1917" font-size="20" font-weight="400" fill="#223" text-anchor="start">迴龍</text>
+<circle cx="480" cy="1110" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="464" y="1117" font-size="20" font-weight="400" fill="#223" text-anchor="end">三重國小</text>
+<circle cx="410" cy="1040" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="394" y="1047" font-size="20" font-weight="400" fill="#223" text-anchor="end">三和國中</text>
+<circle cx="340" cy="970" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="324" y="977" font-size="20" font-weight="400" fill="#223" text-anchor="end">徐匯中學</text>
+<circle cx="270" cy="900" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="254" y="907" font-size="20" font-weight="400" fill="#223" text-anchor="end">三民高中</text>
+<circle cx="200" cy="830" r="6" fill="#fff" stroke="#f8b61c" stroke-width="3"/>
+<text x="184" y="837" font-size="20" font-weight="400" fill="#223" text-anchor="end">蘆洲</text>
+<rect x="683" y="1988" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="684" y="2007" font-size="20" font-weight="700" fill="#223" text-anchor="end">景安</text>
+<rect x="183" y="1538" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="216" y="1557" font-size="20" font-weight="700" fill="#223" text-anchor="start">頭前庄</text>
+<rect x="243" y="2208" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="244" y="2227" font-size="20" font-weight="700" fill="#223" text-anchor="end">頂埔</text>
+<circle cx="260" cy="2130" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="244" y="2137" font-size="20" font-weight="700" fill="#223" text-anchor="end">永寧</text>
+<circle cx="260" cy="2040" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="244" y="2047" font-size="20" font-weight="700" fill="#223" text-anchor="end">土城</text>
+<circle cx="260" cy="1950" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="244" y="1957" font-size="20" font-weight="700" fill="#223" text-anchor="end">海山</text>
+<circle cx="260" cy="1860" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="244" y="1867" font-size="20" font-weight="700" fill="#223" text-anchor="end">亞東醫院</text>
+<circle cx="260" cy="1770" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="244" y="1777" font-size="20" font-weight="700" fill="#223" text-anchor="end">府中</text>
+<circle cx="370" cy="1600" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="354" y="1607" font-size="20" font-weight="700" fill="#223" text-anchor="end">新埔</text>
+<circle cx="450" cy="1520" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="434" y="1527" font-size="20" font-weight="700" fill="#223" text-anchor="end">江子翠</text>
+<circle cx="540" cy="1440" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="540" y="1474" font-size="20" font-weight="700" fill="#223" text-anchor="middle">龍山寺</text>
+<circle cx="810" cy="1440" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="810" y="1474" font-size="20" font-weight="700" fill="#223" text-anchor="middle">善導寺</text>
+<circle cx="1120" cy="1440" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="1120" y="1474" font-size="20" font-weight="700" fill="#223" text-anchor="middle">忠孝敦化</text>
+<circle cx="1220" cy="1440" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="1220" y="1474" font-size="20" font-weight="700" fill="#223" text-anchor="middle">國父紀念館</text>
+<circle cx="1320" cy="1440" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="1320" y="1474" font-size="20" font-weight="700" fill="#223" text-anchor="middle">市政府</text>
+<circle cx="1400" cy="1440" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="1400" y="1474" font-size="20" font-weight="700" fill="#223" text-anchor="middle">永春</text>
+<circle cx="1470" cy="1370" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="1486" y="1377" font-size="20" font-weight="700" fill="#223" text-anchor="start">後山埤</text>
+<circle cx="1530" cy="1300" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="1546" y="1307" font-size="20" font-weight="700" fill="#223" text-anchor="start">昆陽</text>
+<circle cx="1590" cy="1240" r="6" fill="#fff" stroke="#0070bd" stroke-width="3"/>
+<text x="1606" y="1247" font-size="20" font-weight="700" fill="#223" text-anchor="start">南港</text>
+<rect x="283" y="1668" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="284" y="1687" font-size="20" font-weight="700" fill="#223" text-anchor="end">板橋</text>
+<rect x="1023" y="1428" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="1040" y="1474" font-size="20" font-weight="700" fill="#223" text-anchor="middle">忠孝復興</text>
+<rect x="1633" y="1168" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="1666" y="1187" font-size="20" font-weight="700" fill="#223" text-anchor="start">南港展覽館</text>
+<circle cx="1650" cy="1090" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1634" y="1097" font-size="20" font-weight="400" fill="#223" text-anchor="end">南港軟體園區</text>
+<circle cx="1650" cy="1000" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1634" y="1007" font-size="20" font-weight="400" fill="#223" text-anchor="end">東湖</text>
+<circle cx="1590" cy="920" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1606" y="927" font-size="20" font-weight="400" fill="#223" text-anchor="start">葫洲</text>
+<circle cx="1510" cy="850" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1526" y="857" font-size="20" font-weight="400" fill="#223" text-anchor="start">大湖公園</text>
+<circle cx="1410" cy="790" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1410" y="772" font-size="20" font-weight="400" fill="#223" text-anchor="middle">內湖</text>
+<circle cx="1310" cy="790" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1310" y="772" font-size="20" font-weight="400" fill="#223" text-anchor="middle">文德</text>
+<circle cx="1210" cy="790" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1210" y="772" font-size="20" font-weight="400" fill="#223" text-anchor="middle">港墘</text>
+<circle cx="1110" cy="790" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1110" y="772" font-size="20" font-weight="400" fill="#223" text-anchor="middle">西湖</text>
+<circle cx="1010" cy="790" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1010" y="772" font-size="20" font-weight="400" fill="#223" text-anchor="middle">劍南路</text>
+<circle cx="920" cy="870" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="904" y="877" font-size="20" font-weight="400" fill="#223" text-anchor="end">大直</text>
+<circle cx="920" cy="960" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="904" y="967" font-size="20" font-weight="400" fill="#223" text-anchor="end">松山機場</text>
+<circle cx="1000" cy="1080" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1016" y="1087" font-size="20" font-weight="400" fill="#223" text-anchor="start">中山國中</text>
+<circle cx="1040" cy="1690" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1024" y="1697" font-size="20" font-weight="400" fill="#223" text-anchor="end">科技大樓</text>
+<circle cx="1130" cy="1770" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1130" y="1804" font-size="20" font-weight="400" fill="#223" text-anchor="middle">六張犁</text>
+<circle cx="1240" cy="1770" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1240" y="1752" font-size="20" font-weight="400" fill="#223" text-anchor="middle">麟光</text>
+<circle cx="1330" cy="1860" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1346" y="1867" font-size="20" font-weight="400" fill="#223" text-anchor="start">辛亥</text>
+<circle cx="1330" cy="1950" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1314" y="1957" font-size="20" font-weight="400" fill="#223" text-anchor="end">萬芳醫院</text>
+<circle cx="1430" cy="1950" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1430" y="1984" font-size="20" font-weight="400" fill="#223" text-anchor="middle">萬芳社區</text>
+<circle cx="1520" cy="1950" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1520" y="1984" font-size="20" font-weight="400" fill="#223" text-anchor="middle">木柵</text>
+<circle cx="1610" cy="1950" r="6" fill="#fff" stroke="#c48c31" stroke-width="3"/>
+<text x="1610" y="1984" font-size="20" font-weight="400" fill="#223" text-anchor="middle">動物園</text>
+<circle cx="200" cy="1300" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="184" y="1307" font-size="20" font-weight="400" fill="#223" text-anchor="end">新北產業園區</text>
+<circle cx="200" cy="1400" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="216" y="1407" font-size="20" font-weight="400" fill="#223" text-anchor="start">幸福</text>
+<circle cx="265" cy="1615" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="265" y="1597" font-size="20" font-weight="400" fill="#223" text-anchor="middle">新埔民生</text>
+<circle cx="390" cy="1760" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="406" y="1767" font-size="20" font-weight="400" fill="#223" text-anchor="start">板新</text>
+<circle cx="480" cy="1840" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="496" y="1847" font-size="20" font-weight="400" fill="#223" text-anchor="start">中原</text>
+<circle cx="570" cy="1920" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="554" y="1927" font-size="20" font-weight="400" fill="#223" text-anchor="end">橋和</text>
+<circle cx="650" cy="2000" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="650" y="2034" font-size="20" font-weight="400" fill="#223" text-anchor="middle">中和</text>
+<circle cx="800" cy="2080" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="800" y="2114" font-size="20" font-weight="400" fill="#223" text-anchor="middle">景平</text>
+<circle cx="900" cy="2080" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="900" y="2114" font-size="20" font-weight="400" fill="#223" text-anchor="middle">秀朗橋</text>
+<circle cx="1020" cy="2080" r="6" fill="#fff" stroke="#e6c200" stroke-width="3"/>
+<text x="1020" y="2114" font-size="20" font-weight="400" fill="#223" text-anchor="middle">十四張</text>
+<circle cx="180" cy="2300" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="164" y="2307" font-size="20" font-weight="400" fill="#223" text-anchor="end">媽祖田</text>
+<circle cx="110" cy="2380" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="126" y="2387" font-size="20" font-weight="400" fill="#223" text-anchor="start">長壽山</text>
+<circle cx="200" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="200" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">橫溪</text>
+<circle cx="300" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="300" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">龍埔</text>
+<circle cx="400" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="400" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">三峽</text>
+<circle cx="510" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="510" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">臺北大學</text>
+<circle cx="630" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="630" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">鶯歌車站</text>
+<circle cx="750" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="750" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">陶瓷老街</text>
+<circle cx="860" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="860" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">國華</text>
+<circle cx="960" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="960" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">永吉公園</text>
+<circle cx="1080" cy="2460" r="6" fill="#fff" stroke="#5ba8cf" stroke-width="3"/>
+<text x="1080" y="2494" font-size="20" font-weight="400" fill="#223" text-anchor="middle">鶯桃福德</text>
+</svg>
+        </div>
+      </div>
+      <div class="map-legend">
+        <span><i style="background:#c48c31"></i>文湖線 BR</span>
+        <span><i style="background:#e3002c"></i>淡水信義線 R</span>
+        <span><i style="background:#008659"></i>松山新店線 G</span>
+        <span><i style="background:#f8b61c"></i>中和新蘆線 O</span>
+        <span><i style="background:#0070bd"></i>板南線 BL</span>
+        <span><i style="background:#e6c200"></i>環狀線 Y</span>
+        <span><i style="background:#5ba8cf"></i>三鶯線 LB</span>
+        <span><i style="background:#8246af"></i>桃園機場捷運 A</span>
+        <span><i style="background:#d94f3d"></i>淡海輕軌 V</span>
+        <span><i style="background:#7ab648"></i>安坑輕軌 K</span>
+        <span><i style="background:#5d9c46"></i>貓空纜車</span>
+      </div>
+      <p class="map-note">示意圖，非官方路網圖：本站依 2026 年路網原創繪製（含淡水信義線東延廣慈／奉天宮站、三鶯線、機場捷運、淡海／安坑輕軌、貓空纜車），僅表示路線走向與轉乘關係，站距與位置經簡化，實際路網以台北捷運官方公告為準。</p>
+    </section>
+  </div>
+</div>
+<div id="fare-view" hidden>
+  <div class="page-view">
+    <button type="button" class="back-btn" id="btn-home-fare" data-i18n="back">← 返回主頁</button>
+    <section class="view-section" id="fare-calc">
+      <h2 data-i18n="fareH">🎫 票價計算</h2>
+      <p class="sec-sub">支援<b>全路網</b>任意兩站：北捷六線＋三鶯線＋桃園機場捷運，搜尋站名即可估算票價（淡海／安坑輕軌暫不納入）。</p>
+      <div class="fare-card">
+        <div class="fare-form">
+          <div class="fare-field fare-search">
+            <label for="fare-from">出發站</label>
+            <input id="fare-from" type="text" placeholder="搜尋站名／英文／站號" autocomplete="off">
+            <div class="fare-drop" id="fare-from-drop" hidden></div>
+          </div>
+          <button type="button" class="fare-swap" id="fare-swap" title="交換出發站與到達站">⇄ 交換</button>
+          <div class="fare-field fare-search">
+            <label for="fare-to">到達站</label>
+            <input id="fare-to" type="text" placeholder="搜尋站名／英文／站號" autocomplete="off">
+            <div class="fare-drop" id="fare-to-drop" hidden></div>
+          </div>
+        </div>
+        <div class="fare-chips" id="fare-chips"></div>
+        <div class="fare-route" id="fare-route"></div>
+        <div class="fare-result">
+          <div class="fr-box"><div class="fr-label">站數</div><div class="fr-value" id="fare-stops">—</div></div>
+          <div class="fr-box"><div class="fr-label">預估里程</div><div class="fr-value" id="fare-km">—</div></div>
+          <div class="fr-box"><div class="fr-label">轉乘</div><div class="fr-value" id="fare-transfers">—</div></div>
+          <div class="fr-box"><div class="fr-label">單程票價</div><div class="fr-value" id="fare-price">—</div></div>
+        </div>
+        <p class="fare-note">估算票價，以各營運單位官網公告為準。台北捷運依里程分級：5 公里內 20 元，其後每約 3 公里加 5 元，31 公里以上 65 元（新台幣）；桃園機場捷運區段另依其票價估算，跨系統行程可能分段計費。淡海輕軌、安坑輕軌暫不納入票價計算。</p>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="sim-view" hidden>
+<header class="topbar">
+  <div class="brand">
+    <span class="line-badge" id="brand-badge" aria-hidden="true">BL</span>
+    <div>
+      <h1 data-i18n="title">台北捷運報站模擬器</h1>
+      <p id="brand-sub">板南線 Bannan Line · 車廂 LCD 版</p>
+    </div>
+  </div>
+  <button type="button" id="btn-home" data-i18n="back" class="back-btn">← 返回主頁</button>
+  <div class="direction-switch" role="group" aria-label="行車方向">
+    <button id="dir-west" class="dir-btn" type="button">往頂埔</button>
+    <button id="dir-east" class="dir-btn" type="button">往南港展覽館</button>
+  </div>
+  <div class="direction-switch" id="branch-switch" role="group" aria-label="支線選擇" hidden></div>
+</header>
+
+<main>
+  <!-- 車廂 LCD -->
+  <section class="lcd" aria-label="車廂顯示屏">
+    <div class="lcd-topbar">
+      <span class="lcd-dest" id="lcd-dest">往 頂埔<small>To Dingpu</small></span>
+      <span class="status-pill" id="status-pill">停靠中</span>
+      <span class="lcd-clock" id="lcd-clock">--:--</span>
+    </div>
+    <div class="lcd-main">
+      <div>
+        <div class="lcd-label" id="lcd-label">本站</div>
+        <div class="lcd-zh" id="lcd-zh">台北車站</div>
+        <div class="lcd-en" id="lcd-en">Taipei Main Station</div>
+      </div>
+      <div class="lcd-code"><span class="code" id="lcd-code">BL12</span><span class="line-name" id="lcd-line-name">板南線</span></div>
+    </div>
+    <div class="lcd-next" id="lcd-next"></div>
+    <div class="marquee-wrap"><div class="marquee" id="marquee">歡迎搭乘台北捷運</div></div>
+    <div class="door-zone">
+      <span class="door-side" id="door-left"><span class="lamp"></span>左側開門</span>
+      <div>
+        <div class="door-frame open" id="door-frame">
+          <div class="door-leaf left"></div><div class="door-leaf right"></div>
+        </div>
+        <div class="door-caption" id="door-caption">車門開啟</div>
+      </div>
+      <span class="door-side" id="door-right"><span class="lamp"></span>右側開門</span>
+    </div>
+  </section>
+
+  <!-- 報站文字 -->
+  <section class="panel" aria-label="報站廣播">
+    <h2>📢 報站廣播 <span class="note">合成提示音 + 語音播報，非官方錄音</span></h2>
+    <div class="lang-lines" id="lang-lines"></div>
+  </section>
+
+  <!-- 控制 -->
+  <section class="controls" aria-label="控制">
+    <button id="btn-prev" data-i18n="prev" type="button">⏮ 上一站</button>
+    <button id="btn-next" data-i18n="next" type="button" class="primary">下一站 ⏭</button>
+    <button id="btn-auto" data-i18n="auto" type="button" aria-pressed="false">▶ 自動運行</button>
+    <button id="btn-voice" data-i18n="voice" type="button" aria-pressed="true">🔊 語音報站：開</button>
+    <button id="btn-six" data-i18n="six" type="button" aria-pressed="false">🌐 六語模式：關</button>
+    <button id="btn-ambient" data-i18n="ambient" type="button" aria-pressed="false">🚇 車廂環境音：關</button>
+    <button id="btn-replay" data-i18n="replay" type="button">🔁 重播報站</button>
+  </section>
+
+  <!-- 線路圖 -->
+  <section class="panel" aria-label="線路圖">
+    <div class="route-board">
+      <div class="route-head">
+        <span class="bl-badge" id="route-badge" aria-hidden="true">BL</span>
+        <div><h3 id="route-title">板南線</h3><p id="route-sub">Bannan Line</p></div>
+        <span class="route-note">點站名可直接跳站<br>彩色徽章為轉乘路線</span>
+      </div>
+      <div class="route-scroll" id="route-scroll"><div class="route-track" id="route-track"></div></div>
+      <div class="route-dir west" id="route-dir"></div>
+    </div>
+  </section>
+
+  <!-- 站名列表 -->
+  <section class="panel" aria-label="全部車站">
+    <h2 id="station-count">全部車站（23 站）</h2>
+    <div class="station-grid" id="station-grid"></div>
+  </section>
+
+  <footer>
+    <p>個人非商業作品，與台北大眾捷運股份有限公司無關；提示音與環境音皆為程式合成，語音為瀏覽器合成播報，非官方錄音。站名、站號與轉乘資訊僅供模擬體驗，實際資訊以台北捷運公告為準。開門側為示意。</p>
+  </footer>
+</main>
+</div>
+
+<script>
+"use strict";
+/* 台北捷運板南線報站模擬器 v2 — 全部原創實現
+   提示音/環境音：WebAudio 合成；語音：瀏覽器 TTS。無任何官方錄音或第三方素材。
+   站序：南港展覽館 BL23 → 頂埔 BL01。door 為開門側示意。 */
+let STATIONS=[
+{code:"BL23",zh:"南港展覽館",en:"Taipei Nangang Exhibition Center",ja:"南港展覧館",ko:"난강전람관",transfer:"轉乘文湖線",transferEn:"transfer to the Wenhu Line",door:"right"},
+{code:"BL22",zh:"南港",en:"Nangang",ja:"南港",ko:"난강",transfer:"轉乘台鐵、高鐵",transferEn:"transfer to Taiwan Railways and High Speed Rail",door:"left"},
+{code:"BL21",zh:"昆陽",en:"Kunyang",ja:"昆陽",ko:"쿤양",transfer:"",transferEn:"",door:"left"},
+{code:"BL20",zh:"後山埤",en:"Houshanpi",ja:"後山埤",ko:"허우산피",transfer:"",transferEn:"",door:"right"},
+{code:"BL19",zh:"永春",en:"Yongchun",ja:"永春",ko:"융춘",transfer:"",transferEn:"",door:"left"},
+{code:"BL18",zh:"市政府",en:"Taipei City Hall",ja:"市政府",ko:"타이베이 시청",transfer:"市府轉運站",transferEn:"Taipei City Hall Bus Station",door:"left"},
+{code:"BL17",zh:"國父紀念館",en:"Sun Yat-Sen Memorial Hall",ja:"国父紀念館",ko:"국부기념관",transfer:"",transferEn:"",door:"left"},
+{code:"BL16",zh:"忠孝敦化",en:"Zhongxiao Dunhua",ja:"忠孝敦化",ko:"중샤오둔화",transfer:"",transferEn:"",door:"left"},
+{code:"BL15",zh:"忠孝復興",en:"Zhongxiao Fuxing",ja:"忠孝復興",ko:"중샤오푸싱",transfer:"轉乘文湖線",transferEn:"transfer to the Wenhu Line",door:"left"},
+{code:"BL14",zh:"忠孝新生",en:"Zhongxiao Xinsheng",ja:"忠孝新生",ko:"중샤오신성",transfer:"轉乘中和新蘆線",transferEn:"transfer to the Zhonghe-Xinlu Line",door:"left"},
+{code:"BL13",zh:"善導寺",en:"Shandao Temple",ja:"善導寺",ko:"선도사",transfer:"",transferEn:"",door:"left"},
+{code:"BL12",zh:"台北車站",en:"Taipei Main Station",ja:"台北駅",ko:"타이베이역",transfer:"轉乘淡水信義線、台鐵、高鐵、桃園機場捷運",transferEn:"transfer to the Tamsui-Xinyi Line, Taiwan Railways, High Speed Rail and Taoyuan Airport MRT",door:"left"},
+{code:"BL11",zh:"西門",en:"Ximen",ja:"西門",ko:"시먼",transfer:"轉乘松山新店線",transferEn:"transfer to the Songshan-Xindian Line",door:"left"},
+{code:"BL10",zh:"龍山寺",en:"Longshan Temple",ja:"龍山寺",ko:"용산사",transfer:"",transferEn:"",door:"left"},
+{code:"BL09",zh:"江子翠",en:"Jiangzicui",ja:"江子翠",ko:"장쯔추이",transfer:"",transferEn:"",door:"left"},
+{code:"BL08",zh:"新埔",en:"Xinpu",ja:"新埔",ko:"신푸",transfer:"步行轉乘環狀線新埔民生站",transferEn:"walk to Xinpu Minsheng Station for the Circular Line",door:"left"},
+{code:"BL07",zh:"板橋",en:"Banqiao",ja:"板橋",ko:"반차오",transfer:"轉乘環狀線、台鐵、高鐵",transferEn:"transfer to the Circular Line, Taiwan Railways and High Speed Rail",door:"left"},
+{code:"BL06",zh:"府中",en:"Fuzhong",ja:"府中",ko:"푸중",transfer:"",transferEn:"",door:"left"},
+{code:"BL05",zh:"亞東醫院",en:"Far Eastern Hospital",ja:"亜東医院",ko:"아동병원",transfer:"",transferEn:"",door:"left"},
+{code:"BL04",zh:"海山",en:"Haishan",ja:"海山",ko:"하이산",transfer:"",transferEn:"",door:"left"},
+{code:"BL03",zh:"土城",en:"Tucheng",ja:"土城",ko:"투청",transfer:"",transferEn:"",door:"left"},
+{code:"BL02",zh:"永寧",en:"Yongning",ja:"永寧",ko:"융닝",transfer:"",transferEn:"",door:"left"},
+{code:"BL01",zh:"頂埔",en:"Dingpu",ja:"頂埔",ko:"딩푸",transfer:"轉乘三鶯線",transferEn:"transfer to the Sanying Line",door:"right"}];
+let TERMINALS={west:{zh:"頂埔",en:"Dingpu"},east:{zh:"南港展覽館",en:"Taipei Nangang Exhibition Center"}};
+const state={index:STATIONS.findIndex(s=>s.code==="BL12"),direction:"west",auto:false,voice:true,
+  six:false,ambient:false,phase:"dwell",seq:0,timers:[]};
+const $=id=>document.getElementById(id);
+const els={dirWest:$("dir-west"),dirEast:$("dir-east"),dest:$("lcd-dest"),pill:$("status-pill"),clock:$("lcd-clock"),
+  label:$("lcd-label"),zh:$("lcd-zh"),en:$("lcd-en"),code:$("lcd-code"),next:$("lcd-next"),marquee:$("marquee"),
+  doorFrame:$("door-frame"),doorCaption:$("door-caption"),doorLeft:$("door-left"),doorRight:$("door-right"),
+  langLines:$("lang-lines"),btnPrev:$("btn-prev"),btnNext:$("btn-next"),btnAuto:$("btn-auto"),
+  btnVoice:$("btn-voice"),btnSix:$("btn-six"),btnAmbient:$("btn-ambient"),btnReplay:$("btn-replay"),
+  routeTrack:$("route-track"),stationGrid:$("station-grid"),routeDir:$("route-dir")};
+const step=()=>state.direction==="west"?1:-1;
+const cur=()=>STATIONS[state.index];
+const atTerminal=()=>state.direction==="west"?state.index===STATIONS.length-1:state.index===0;
+const nextSt=()=>atTerminal()?null:STATIONS[state.index+step()];
+
+/* ===== 報站文案（台北捷運廣播語感，繁體） ===== */
+function announcement(kind){ // kind: next | arrive
+  const c=cur(),n=nextSt(),term=TERMINALS[state.direction];
+  if(kind==="arrive"&&atTerminal()){
+    return{marquee:`終點站 ${c.zh} · 請所有旅客下車 · Terminal station ${c.en}`,lines:[
+      {tag:"中文",cls:"",lang:"zh-TW",text:`終點站，${c.zh}到了，請所有旅客下車。謝謝您搭乘${state.operator||"台北捷運"}。`},
+      {tag:"English",cls:"en",lang:"en-US",text:`This is the terminal station, ${c.en}. All passengers, please exit the train. Thank you for traveling with us.`},
+      {tag:"日本語",cls:"",lang:"ja-JP",text:`終点、${c.ja}です。すべてのお客様はお降りください。`},
+      {tag:"한국어",cls:"",lang:"ko-KR",text:`종착역 ${c.ko}입니다. 모든 승객께서는 내려 주시기 바랍니다.`},
+      {tag:"台語",cls:"",lang:"nan-Hant-TW",text:`終點站，${c.zh}到矣，請所有旅客落車。多謝你坐台北捷運。`},
+      {tag:"客語",cls:"",lang:"hak-TW",text:`終點站，${c.zh}到了，請所有旅客下車。承蒙你坐台北捷運。`}]};
+  }
+  if(kind==="next"&&n){
+    const tr=n.transfer?`，${n.transfer}的旅客，請在本站換車`:"";
+    const trEn=n.transferEn?` Passengers ${n.transferEn}, please change trains at this station.`:"";
+    return{marquee:`下一站 ${n.zh} ${n.code}${n.transfer?" · "+n.transfer:""} · Next station ${n.en}`,lines:[
+      {tag:"中文",cls:"",lang:"zh-TW",text:`往${term.zh}的列車，下一站，${n.zh}${tr}。`},
+      {tag:"English",cls:"en",lang:"en-US",text:`The train bound for ${term.en}. Next station, ${n.en}.${trEn}`},
+      {tag:"日本語",cls:"",lang:"ja-JP",text:`次は、${n.ja}です。`},
+      {tag:"한국어",cls:"",lang:"ko-KR",text:`다음 역은 ${n.ko}입니다.`},
+      {tag:"台語",cls:"",lang:"nan-Hant-TW",text:`後一站，${n.zh}。`},
+      {tag:"客語",cls:"",lang:"hak-TW",text:`下一站，${n.zh}。`}]};
+  }
+  const tr=c.transfer?`，${c.transfer}的旅客，請在本站換車`:"";
+  const trEn=c.transferEn?` Passengers ${c.transferEn}, please change trains at this station.`:"";
+  return{marquee:`${c.zh} 到了${c.transfer?" · "+c.transfer:""} · ${c.en}`,lines:[
+    {tag:"中文",cls:"",lang:"zh-TW",text:`${c.zh}到了${tr}。下車時請注意月台與列車之間的間隙。`},
+    {tag:"English",cls:"en",lang:"en-US",text:`We have arrived at ${c.en}.${trEn} Please mind the gap between the train and the platform.`},
+    {tag:"日本語",cls:"",lang:"ja-JP",text:`${c.ja}に到着しました。お降りの際は、ホームと列車の間にお気をつけください。`},
+    {tag:"한국어",cls:"",lang:"ko-KR",text:`${c.ko}에 도착했습니다. 내리실 때 승강장과 열차 사이를 조심해 주십시오.`},
+    {tag:"台語",cls:"",lang:"nan-Hant-TW",text:`${c.zh}到矣。落車的時陣，請注意月台佮列車中間的空縫。`},
+    {tag:"客語",cls:"",lang:"hak-TW",text:`${c.zh}到了。下車時節，請注意月台同列車之間个間隙。`}]};
+}
+
+/* ===== WebAudio 合成提示音（原創合成，非官方錄音） ===== */
+let audioCtx=null,ambientNodes=null;
+function ensureAudio(){
+  if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}
+  if(audioCtx.state==="suspended")audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq,start,dur,peak){
+  const ctx=audioCtx,t=ctx.currentTime+start;
+  [1,2,3].forEach((h,i)=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=freq*h;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(peak/(i*2+1),t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+dur+0.05);
+  });
+}
+function chime(kind){ // arrive: 雙音下行；depart: 單音；close: 快速雙音警告
+  if(!state.voice||!ensureAudio())return 0;
+  if(kind==="arrive"){tone(1046.5,0,1.1,.16);tone(784,0.34,1.3,.16);return 900;}
+  if(kind==="close"){tone(1318.5,0,.5,.1);tone(1318.5,0.28,.6,.1);return 650;}
+  tone(880,0,.9,.12);return 550;
+}
+/* 車廂環境音：低頻行車噪聲 + 軌道節奏（合成，低音量） */
+function setAmbient(on){
+  if(on){
+    if(!ensureAudio())return;
+    const ctx=audioCtx,len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+    let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.03*w)/1.03;d[i]=last*3.2;}
+    const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
+    const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=320;
+    const g=ctx.createGain();g.gain.value=0.05;
+    const lfo=ctx.createOscillator();lfo.frequency.value=1.7;
+    const lfoG=ctx.createGain();lfoG.gain.value=0.018;
+    lfo.connect(lfoG).connect(g.gain);
+    const rumble=ctx.createOscillator();rumble.type="sine";rumble.frequency.value=52;
+    const rg=ctx.createGain();rg.gain.value=0.012;
+    src.connect(lp).connect(g).connect(ctx.destination);
+    rumble.connect(rg).connect(ctx.destination);
+    src.start();lfo.start();rumble.start();
+    ambientNodes={src,lfo,rumble,g,rg};
+  }else if(ambientNodes){
+    const n=ambientNodes;ambientNodes=null;
+    try{n.g.gain.linearRampToValueAtTime(0,audioCtx.currentTime+0.4);
+      n.rg.gain.linearRampToValueAtTime(0,audioCtx.currentTime+0.4);
+      setTimeout(()=>{try{n.src.stop();n.lfo.stop();n.rumble.stop();}catch(e){}},500);}catch(e){}
+  }
+}
+
+/* ===== TTS：zh-TW 女聲優先，語速 0.92 ===== */
+function pickVoice(lang){
+  const voices=(window.speechSynthesis&&window.speechSynthesis.getVoices())||[];
+  const base=lang.split("-")[0];
+  const cands=voices.filter(v=>v.lang&&v.lang.replace("_","-").toLowerCase().startsWith(base));
+  if(!cands.length)return null;
+  const exact=cands.filter(v=>v.lang.replace("_","-").toLowerCase()===lang.toLowerCase());
+  const pool=exact.length?exact:cands;
+  const female=/female|woman|mei-jia|yating|hsiao|ting|yu-shu|女/i;
+  return pool.find(v=>female.test(v.name))||pool[0];
+}
+function speakLines(lines){
+  if(!state.voice||!("speechSynthesis" in window))return;
+  try{
+    window.speechSynthesis.cancel();
+    const speakable=state.six?lines:lines.slice(0,2);
+    speakable.forEach((line,i)=>{
+      const voice=pickVoice(line.lang);
+      if(!voice&&(line.lang.startsWith("nan")||line.lang.startsWith("hak")))return; // 無台/客語語音只顯示文字
+      const u=new SpeechSynthesisUtterance(line.text);
+      u.lang=line.lang;if(voice)u.voice=voice;
+      u.rate=0.92;u.pitch=line.lang.startsWith("zh")?1.05:1.0;
+      u.onstart=()=>highlightLine(i);
+      u.onend=()=>highlightLine(-1);
+      window.speechSynthesis.speak(u);
+    });
+  }catch(e){/* 靜默降級 */}
+}
+function highlightLine(i){
+  els.langLines.querySelectorAll(".lang-line").forEach((n,j)=>n.classList.toggle("speaking",j===i));
+}
+
+/* ===== 渲染 ===== */
+const PHASE_TEXT={running:"行駛中",approaching:"即將到站",dwell:"停靠中",closing:"車門關閉中"};
+function render(ann){
+  const c=cur(),n=nextSt(),term=TERMINALS[state.direction];
+  els.dirWest.classList.toggle("active",state.direction==="west");
+  els.dirEast.classList.toggle("active",state.direction==="east");
+  els.dest.innerHTML=`往 ${term.zh}<small>To ${term.en}</small>`;
+  els.routeDir.className="route-dir "+state.direction;
+  els.routeDir.innerHTML=state.direction==="west"
+    ?`<span class="dir-arrow">◀</span><span>${term.zh}</span><small>${term.en}</small>`
+    :`<span class="dir-arrow">▶</span><span>${term.zh}</span><small>${term.en}</small>`;
+  els.pill.textContent=PHASE_TEXT[state.phase]||"停靠中";
+  els.pill.classList.toggle("dwell",state.phase==="dwell");
+  els.label.textContent=state.phase==="running"||state.phase==="approaching"?"下一站":"本站";
+  const shown=(state.phase==="running"||state.phase==="approaching")&&n?n:c;
+  els.zh.textContent=(window.I18N&&I18N.lang==="en")?shown.en:(window.I18N?I18N.conv(shown.zh):shown.zh);els.en.textContent=(window.I18N&&I18N.lang==="en")?shown.zh:shown.en;els.code.textContent=shown.code;
+  els.next.innerHTML=n
+    ?`<span>下一站</span><span class="next-arrow">${state.direction==="west"?"◀":"▶"}</span><b>${n.zh} ${n.code}</b><span>${n.en}</span>${n.transfer?`<span>🔀 ${n.transfer}</span>`:""}<span class="note">終點站 ${term.zh}</span>`
+    :`<b>終點站 ${c.zh}</b><span>請所有旅客下車</span>`;
+  if(ann){
+    els.marquee.textContent=ann.marquee;
+    els.marquee.style.animation="none";void els.marquee.offsetWidth;els.marquee.style.animation="";
+    const lines=state.six?ann.lines:ann.lines.slice(0,2);
+    els.langLines.innerHTML=lines.map(l=>
+      `<div class="lang-line ${l.cls}"><span class="tag">${l.tag}</span><span class="txt">${l.text}</span></div>`).join("");
+  }
+  const doorOpen=state.phase==="dwell";
+  els.doorFrame.classList.toggle("open",doorOpen);
+  els.doorCaption.textContent=doorOpen?"車門開啟":(state.phase==="closing"?"車門關閉中，請勿靠近車門":"車門關閉");
+  els.doorLeft.classList.toggle("on",doorOpen&&c.door==="left");
+  els.doorRight.classList.toggle("on",doorOpen&&c.door==="right");
+  document.querySelectorAll(".route-station").forEach(node=>{
+    const i=+node.dataset.index;
+    node.classList.toggle("current",i===state.index);
+    node.classList.toggle("passed",state.direction==="west"?i<state.index:i>state.index);
+  });
+  document.querySelectorAll(".station-card").forEach((node,i)=>node.classList.toggle("current",i===state.index));
+  const node=els.routeTrack.querySelector(`[data-index="${state.index}"]`);
+  if(node)node.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});
+}
+function announce(kind,chimeKind){
+  const ann=announcement(kind);
+  render(ann);
+  const wait=chime(chimeKind||(kind==="arrive"?"arrive":"depart"));
+  setTimeout(()=>speakLines(ann.lines),wait);
+  return ann;
+}
+
+/* ===== 狀態機 ===== */
+function clearTimers(){state.timers.forEach(clearTimeout);state.timers=[];}
+function later(fn,ms,seq){state.timers.push(setTimeout(()=>{if(seq===state.seq)fn();},ms));}
+function arriveHere(){
+  state.phase="dwell";
+  announce("arrive","arrive");
+}
+function departCycle(seq){ // 自動運行一站：關門→行駛→進站→停靠→循環
+  if(atTerminal()){stopAuto();arriveHere();return;}
+  state.phase="closing";render(announcement("next"));chime("close");
+  later(()=>{
+    state.phase="running";announce("next","depart");
+    later(()=>{
+      state.phase="approaching";render(announcement("next"));
+      later(()=>{
+        state.index+=step();state.phase="dwell";announce("arrive","arrive");
+        later(()=>{if(state.auto)departCycle(seq);},4200,seq);
+      },1700,seq);
+    },3000,seq);
+  },1200,seq);
+}
+function goNext(){
+  stopAuto();state.seq++;clearTimers();
+  if(atTerminal()){arriveHere();return;}
+  state.phase="running";announce("next","depart");
+  const seq=state.seq;
+  later(()=>{state.phase="approaching";render(announcement("next"));
+    later(()=>{state.index+=step();arriveHere();},1400,seq);},2200,seq);
+}
+function goPrev(){
+  stopAuto();state.seq++;clearTimers();
+  const t=state.index-step();
+  if(t<0||t>=STATIONS.length)return;
+  state.index=t;arriveHere();
+}
+function jumpTo(i){stopAuto();state.seq++;clearTimers();state.index=i;arriveHere();}
+function setDirection(d){
+  if(state.direction===d)return;
+  stopAuto();state.seq++;clearTimers();state.direction=d;state.phase="dwell";
+  announce(atTerminal()?"arrive":"next","depart");
+}
+function startAuto(){
+  if(atTerminal()){arriveHere();return;}
+  state.auto=true;state.seq++;clearTimers();
+  els.btnAuto.textContent="⏸ 停止自動運行";els.btnAuto.setAttribute("aria-pressed","true");
+  ensureAudio();
+  departCycle(state.seq);
+}
+function stopAuto(){
+  if(state.auto){state.seq++;clearTimers();}
+  state.auto=false;
+  els.btnAuto.textContent="▶ 自動運行";els.btnAuto.setAttribute("aria-pressed","false");
+  if(state.phase!=="dwell"){state.phase="dwell";render(null);}
+}
+
+/* ===== 線路圖與站名卡 ===== */
+/* 線路條左右調轉：頂埔 BL01 在左、南港展覽館 BL23 在右（往頂埔向左行駛、往南港展覽館向右行駛） */
+/* 轉乘徽章：[代碼, 路線名, 底色, 是否站外轉乘] */
+let TRANSFER_BADGES={
+  BL01:[["LB","三鶯線","#5aa7cf"]],
+  BL23:[["BR","文湖線","#a67c52"]],
+  BL22:[["台鐵","台鐵","#005bac"],["高鐵","高鐵","#f26522"]],
+  BL18:[["轉運","市府轉運站","#6b7c8c"]],
+  BL15:[["BR","文湖線","#a67c52"]],
+  BL14:[["O","中和新蘆線","#e8a100"]],
+  BL12:[["R","淡水信義線","#e3002c"],["A","機場捷運","#8246af"],["台鐵","台鐵","#005bac"],["高鐵","高鐵","#f26522"]],
+  BL11:[["G","松山新店線","#008659"]],
+  BL08:[["Y","站外轉乘環狀線新埔民生","#f8d200",true]],
+  BL07:[["Y","環狀線","#d9b400"],["台鐵","台鐵","#005bac"],["高鐵","高鐵","#f26522"]]
+};
+function buildRoute(){
+els.routeTrack.innerHTML="";els.stationGrid.innerHTML="";
+STATIONS.map((s,i)=>({s,i})).reverse().forEach(({s,i})=>{
+  const badges=TRANSFER_BADGES[s.code]||[];
+  const node=document.createElement("button");
+  node.type="button";node.className="route-station"+(badges.length?" transfer":"");
+  node.dataset.index=i;
+  node.title=`${s.code} ${s.zh} ${s.en}`+(badges.length?" · 轉乘"+badges.map(b=>b[1]).join("、"):"");
+  node.innerHTML=`<span class="route-en">${s.en}</span><span class="route-dot"></span>`+
+    `<span class="route-name">${s.zh}</span><span class="route-code">${s.code}</span>`+
+    `<span class="route-badges">`+badges.map(b=>
+      `<span class="t-badge${b[3]?" out":""}" style="background:${b[2]}"><span class="t-code">${b[0]}</span>${b[1]}</span>`).join("")+`</span>`;
+  node.addEventListener("click",()=>jumpTo(i));
+  els.routeTrack.appendChild(node);
+});
+STATIONS.forEach((s,i)=>{
+  const card=document.createElement("button");
+  card.type="button";card.className="station-card";
+  card.innerHTML=`<span class="s-code">${s.code}</span><span class="s-zh">${s.zh}</span><span class="s-en">${s.en}</span>`+
+    (s.transfer?`<span class="s-transfer">🔀 ${s.transfer}</span>`:"");
+  card.addEventListener("click",()=>jumpTo(i));
+  els.stationGrid.appendChild(card);
+});
+}
+
+/* ===== 事件 ===== */
+els.dirWest.addEventListener("click",()=>setDirection("west"));
+els.dirEast.addEventListener("click",()=>setDirection("east"));
+els.btnNext.addEventListener("click",goNext);
+els.btnPrev.addEventListener("click",goPrev);
+els.btnAuto.addEventListener("click",()=>state.auto?stopAuto():startAuto());
+els.btnVoice.addEventListener("click",()=>{
+  state.voice=!state.voice;
+  els.btnVoice.textContent=state.voice?"🔊 語音報站：開":"🔇 語音報站：關";
+  els.btnVoice.setAttribute("aria-pressed",String(state.voice));
+  if(!state.voice&&"speechSynthesis" in window)window.speechSynthesis.cancel();
+});
+els.btnSix.addEventListener("click",()=>{
+  state.six=!state.six;
+  els.btnSix.textContent=state.six?"🌐 六語模式：開":"🌐 六語模式：關";
+  els.btnSix.setAttribute("aria-pressed",String(state.six));
+  announce(state.phase==="dwell"?"arrive":"next","depart");
+});
+els.btnAmbient.addEventListener("click",()=>{
+  state.ambient=!state.ambient;
+  els.btnAmbient.textContent=state.ambient?"🚇 車廂環境音：開":"🚇 車廂環境音：關";
+  els.btnAmbient.setAttribute("aria-pressed",String(state.ambient));
+  setAmbient(state.ambient);
+});
+els.btnReplay.addEventListener("click",()=>{ensureAudio();announce("arrive","arrive");});
+document.addEventListener("keydown",e=>{
+  if(document.getElementById("sim-view").hidden)return;
+  if(e.key==="ArrowRight")goNext();
+  if(e.key==="ArrowLeft")goPrev();
+  if(e.key===" "){e.preventDefault();state.auto?stopAuto():startAuto();}
+});
+function tickClock(){const d=new Date();
+  els.clock.textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+tickClock();setInterval(tickClock,20000);
+if("speechSynthesis" in window)window.speechSynthesis.getVoices(); // 預載語音清單
+render(announcement("next")); // 首次載入不自動播音，等使用者操作
+
+
+/* ===== 全線路數據與通用化載入 ===== */
+const BL_STATIONS=STATIONS, BL_BADGES=TRANSFER_BADGES;
+/* 轉乘徽章庫：站名 -> [[代碼,路線名,底色,站外?],...]，載入時排除本線 */
+const TB={
+"南港展覽館":[["BR","文湖線","#a67c52"],["BL","板南線","#0070bd"]],
+"忠孝復興":[["BR","文湖線","#a67c52"],["BL","板南線","#0070bd"]],
+"南京復興":[["BR","文湖線","#a67c52"],["G","松山新店線","#008659"]],
+"大安":[["BR","文湖線","#a67c52"],["R","淡水信義線","#e3002c"]],
+"動物園":[["纜車","貓空纜車","#7ab648"]],
+"松山機場":[["機場","松山機場","#6b7c8c"]],
+"東門":[["R","淡水信義線","#e3002c"],["O","中和新蘆線","#e8a100"]],
+"中正紀念堂":[["R","淡水信義線","#e3002c"],["G","松山新店線","#008659"]],
+"台北車站":[["R","淡水信義線","#e3002c"],["BL","板南線","#0070bd"],["A","機場捷運","#8246af"],["台鐵","台鐵","#005bac"],["高鐵","高鐵","#f26522"]],
+"中山":[["R","淡水信義線","#e3002c"],["G","松山新店線","#008659"]],
+"民權西路":[["R","淡水信義線","#e3002c"],["O","中和新蘆線","#e8a100"]],
+"紅樹林":[["V","淡海輕軌","#d94f3d"]],
+"北投":[["R","新北投支線","#e3002c"]],
+"西門":[["G","松山新店線","#008659"],["BL","板南線","#0070bd"]],
+"松江南京":[["G","松山新店線","#008659"],["O","中和新蘆線","#e8a100"]],
+"古亭":[["G","松山新店線","#008659"],["O","中和新蘆線","#e8a100"]],
+"大坪林":[["G","松山新店線","#008659"],["Y","環狀線","#d9b400"]],
+"七張":[["G","小碧潭支線","#008659"]],
+"松山":[["台鐵","台鐵","#005bac"]],
+"忠孝新生":[["O","中和新蘆線","#e8a100"],["BL","板南線","#0070bd"]],
+"頭前庄":[["O","中和新蘆線","#e8a100"],["Y","環狀線","#d9b400"]],
+"景安":[["O","中和新蘆線","#e8a100"],["Y","環狀線","#d9b400"]],
+"新北產業園區":[["Y","環狀線","#d9b400"],["A","機場捷運","#8246af"]],
+"板橋":[["Y","環狀線","#d9b400"],["BL","板南線","#0070bd"],["台鐵","台鐵","#005bac"],["高鐵","高鐵","#f26522"]],
+"新埔民生":[["BL","站外轉乘板南線新埔","#0070bd",true]],
+"十四張":[["K","安坑輕軌","#8a6d3b"]],
+"三重":[["O","站外轉乘中和新蘆線三重","#e8a100",true]],
+"頂埔":[["LB","三鶯線","#5aa7cf"],["BL","板南線","#0070bd"]],
+"鶯歌車站":[["台鐵","台鐵","#005bac"]],
+"南港":[["台鐵","台鐵","#005bac"],["高鐵","高鐵","#f26522"]]
+};
+/* 站序格式 [站號,中文,英文]，由一端終點排到另一端（west=陣列末站方向） */
+const RAW={
+BR:[["BR24","南港展覽館","Taipei Nangang Exhibition Center"],["BR23","南港軟體園區","Nangang Software Park"],["BR22","東湖","Donghu"],["BR21","葫洲","Huzhou"],["BR20","大湖公園","Dahu Park"],["BR19","內湖","Neihu"],["BR18","文德","Wende"],["BR17","港墘","Gangqian"],["BR16","西湖","Xihu"],["BR15","劍南路","Jiannan Road"],["BR14","大直","Dazhi"],["BR13","松山機場","Songshan Airport"],["BR12","中山國中","Zhongshan Junior High School"],["BR11","南京復興","Nanjing Fuxing"],["BR10","忠孝復興","Zhongxiao Fuxing"],["BR09","大安","Daan"],["BR08","科技大樓","Technology Building"],["BR07","六張犁","Liuzhangli"],["BR06","麟光","Linguang"],["BR05","辛亥","Xinhai"],["BR04","萬芳醫院","Wanfang Hospital"],["BR03","萬芳社區","Wanfang Community"],["BR02","木柵","Muzha"],["BR01","動物園","Taipei Zoo"]],
+R:[["R01","廣慈/奉天宮","Guangci/Fengtian Temple"],["R02","象山","Xiangshan"],["R03","台北101/世貿","Taipei 101/World Trade Center"],["R04","信義安和","Xinyi Anhe"],["R05","大安","Daan"],["R06","大安森林公園","Daan Park"],["R07","東門","Dongmen"],["R08","中正紀念堂","Chiang Kai-Shek Memorial Hall"],["R09","台大醫院","NTU Hospital"],["R10","台北車站","Taipei Main Station"],["R11","中山","Zhongshan"],["R12","雙連","Shuanglian"],["R13","民權西路","Minquan West Road"],["R14","圓山","Yuanshan"],["R15","劍潭","Jiantan"],["R16","士林","Shilin"],["R17","芝山","Zhishan"],["R18","明德","Mingde"],["R19","石牌","Shipai"],["R20","唭哩岸","Qilian"],["R21","奇岩","Qiyan"],["R22","北投","Beitou"],["R23","復興崗","Fuxinggang"],["R24","忠義","Zhongyi"],["R25","關渡","Guandu"],["R26","竹圍","Zhuwei"],["R27","紅樹林","Hongshulin"],["R28","淡水","Tamsui"]],
+Rbranch:[["R22A","新北投","Xinbeitou"],["R22","北投","Beitou"],["R21","奇岩","Qiyan"],["R20","唭哩岸","Qilian"],["R19","石牌","Shipai"],["R18","明德","Mingde"],["R17","芝山","Zhishan"],["R16","士林","Shilin"],["R15","劍潭","Jiantan"],["R14","圓山","Yuanshan"],["R13","民權西路","Minquan West Road"],["R12","雙連","Shuanglian"],["R11","中山","Zhongshan"],["R10","台北車站","Taipei Main Station"],["R09","台大醫院","NTU Hospital"],["R08","中正紀念堂","Chiang Kai-Shek Memorial Hall"],["R07","東門","Dongmen"],["R06","大安森林公園","Daan Park"],["R05","大安","Daan"],["R04","信義安和","Xinyi Anhe"],["R03","台北101/世貿","Taipei 101/World Trade Center"],["R02","象山","Xiangshan"],["R01","廣慈/奉天宮","Guangci/Fengtian Temple"]],
+G:[["G19","松山","Songshan"],["G18","南京三民","Nanjing Sanmin"],["G17","台北小巨蛋","Taipei Arena"],["G16","南京復興","Nanjing Fuxing"],["G15","松江南京","Songjiang Nanjing"],["G14","中山","Zhongshan"],["G13","北門","Beimen"],["G12","西門","Ximen"],["G11","小南門","Xiaonanmen"],["G10","中正紀念堂","Chiang Kai-Shek Memorial Hall"],["G09","古亭","Guting"],["G08","台電大樓","Taipower Building"],["G07","公館","Gongguan"],["G06","萬隆","Wanlong"],["G05","景美","Jingmei"],["G04","大坪林","Dapinglin"],["G03","七張","Qizhang"],["G02","新店區公所","Xindian District Office"],["G01","新店","Xindian"]],
+Gbranch:[["G03A","小碧潭","Xiaobitan"],["G03","七張","Qizhang"],["G04","大坪林","Dapinglin"],["G05","景美","Jingmei"],["G06","萬隆","Wanlong"],["G07","公館","Gongguan"],["G08","台電大樓","Taipower Building"],["G09","古亭","Guting"],["G10","中正紀念堂","Chiang Kai-Shek Memorial Hall"],["G11","小南門","Xiaonanmen"],["G12","西門","Ximen"],["G13","北門","Beimen"],["G14","中山","Zhongshan"],["G15","松江南京","Songjiang Nanjing"],["G16","南京復興","Nanjing Fuxing"],["G17","台北小巨蛋","Taipei Arena"],["G18","南京三民","Nanjing Sanmin"],["G19","松山","Songshan"]],
+O_huilong:[["O21","迴龍","Huilong"],["O20","丹鳳","Danfeng"],["O19","輔大","Fu Jen University"],["O18","新莊","Xinzhuang"],["O17","頭前庄","Touqianzhuang"],["O16","先嗇宮","Xianse Temple"],["O15","三重","Sanchong"],["O14","菜寮","Cailiao"],["O13","台北橋","Taipei Bridge"],["O12","大橋頭","Daqiaotou"],["O11","民權西路","Minquan West Road"],["O10","中山國小","Zhongshan Elementary School"],["O09","行天宮","Xingtian Temple"],["O08","松江南京","Songjiang Nanjing"],["O07","忠孝新生","Zhongxiao Xinsheng"],["O06","東門","Dongmen"],["O05","古亭","Guting"],["O04","頂溪","Dingxi"],["O03","永安市場","Yongan Market"],["O02","景安","Jingan"],["O01","南勢角","Nanshijiao"]],
+O_luzhou:[["O54","蘆洲","Luzhou"],["O53","三民高中","Sanmin Senior High School"],["O52","徐匯中學","St. Ignatius High School"],["O51","三和國中","Sanhe Junior High School"],["O50","三重國小","Sanchong Elementary School"],["O12","大橋頭","Daqiaotou"],["O11","民權西路","Minquan West Road"],["O10","中山國小","Zhongshan Elementary School"],["O09","行天宮","Xingtian Temple"],["O08","松江南京","Songjiang Nanjing"],["O07","忠孝新生","Zhongxiao Xinsheng"],["O06","東門","Dongmen"],["O05","古亭","Guting"],["O04","頂溪","Dingxi"],["O03","永安市場","Yongan Market"],["O02","景安","Jingan"],["O01","南勢角","Nanshijiao"]],
+Y:[["Y20","新北產業園區","New Taipei Industrial Park"],["Y19","幸福","Xingfu"],["Y18","頭前庄","Touqianzhuang"],["Y17","新埔民生","Xinpu Minsheng"],["Y16","板橋","Banqiao"],["Y15","板新","Banxin"],["Y14","中原","Zhongyuan"],["Y13","橋和","Qiaohe"],["Y12","中和","Zhonghe"],["Y11","景安","Jingan"],["Y10","景平","Jingping"],["Y09","秀朗橋","Xiulang Bridge"],["Y08","十四張","Shisizhang"],["Y07","大坪林","Dapinglin"]],
+A:[["A13","機場第二航廈","Airport Terminal 2"],["A12","機場第一航廈","Airport Terminal 1"],["A11","坑口","Kengkou"],["A10","山鼻","Shanbi"],["A9","林口","Linkou"],["A8","長庚醫院","Chang Gung Memorial Hospital"],["A7","體育大學","National Taiwan Sport University"],["A6","泰山貴和","Taishan Guihe"],["A5","泰山","Taishan"],["A4","新莊副都心","Xinzhuang Fuduxin"],["A3","新北產業園區","New Taipei Industrial Park"],["A2","三重","Sanchong"],["A1","台北車站","Taipei Main Station"]],
+LB:[["LB12","鶯桃福德","Yingtao Fude"],["LB11","永吉公園","Yongji Park"],["LB10","國華","Guohua"],["LB09","陶瓷老街","Ceramics Old Street"],["LB08","鶯歌車站","Yingge Station"],["LB07","臺北大學","National Taipei University"],["LB06","三峽","Sanxia"],["LB05","龍埔","Longpu"],["LB04","橫溪","Hengxi"],["LB03","長壽山","Changshoushan"],["LB02","媽祖田","Mazutian"],["LB01","頂埔","Dingpu"]]
+};
+const LINES={
+BR:{zh:"文湖線",en:"Wenhu Line",color:"#b07d2b",dark:"#8a5f1d",soft:"#f7efe0",operator:"台北捷運",start:"BR10",paths:[["主線",RAW.BR]]},
+R:{zh:"淡水信義線",en:"Tamsui–Xinyi Line",color:"#e3002c",dark:"#b30022",soft:"#fde8ec",operator:"台北捷運",start:"R10",paths:[["主線",RAW.R],["新北投支線",RAW.Rbranch]]},
+G:{zh:"松山新店線",en:"Songshan–Xindian Line",color:"#008659",dark:"#006644",soft:"#e2f2ea",operator:"台北捷運",start:"G12",paths:[["主線",RAW.G],["小碧潭支線",RAW.Gbranch]]},
+O:{zh:"中和新蘆線",en:"Zhonghe–Xinlu Line",color:"#e8a100",dark:"#b97d00",soft:"#fdf3da",operator:"台北捷運",start:"O07",paths:[["往迴龍",RAW.O_huilong],["往蘆洲",RAW.O_luzhou]]},
+BL:{zh:"板南線",en:"Bannan Line",color:"#0070bd",dark:"#00558f",soft:"#e8f3fb",operator:"台北捷運",start:"BL12",paths:[["主線",null]]},
+Y:{zh:"環狀線",en:"Circular Line",color:"#c9a400",dark:"#9c7f00",soft:"#fbf3cf",operator:"新北捷運",start:"Y16",paths:[["主線",RAW.Y]]},
+A:{zh:"桃園機場捷運",en:"Taoyuan Airport MRT",color:"#8246af",dark:"#63337f",soft:"#f0e8f7",operator:"桃園機場捷運",start:"A3",paths:[["普通車",RAW.A]]},
+LB:{zh:"三鶯線",en:"Sanying Line",color:"#4a94c2",dark:"#35719a",soft:"#e6f1f8",operator:"新北捷運",start:"LB06",paths:[["主線",RAW.LB]]}
+};
+function mkStations(raw,lineCode){
+  return raw.map(([code,zh,en],i)=>{
+    const badges=(TB[zh]||[]).filter(b=>b[0]!==lineCode);
+    const names=badges.map(b=>b[1]);
+    return {code,zh,en,ja:zh,ko:zh,
+      transfer:names.length?"轉乘"+names.join("、"):"",
+      transferEn:names.length?"transfer at this station":"",
+      door:(i===0||i===raw.length-1)?"right":"left",_badges:badges};
+  });
+}
+function loadLine(code,branchIdx){
+  const L=LINES[code];if(!L)return;
+  branchIdx=branchIdx||0;
+  stopAuto();state.seq++;clearTimers();
+  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  state.lineCode=code;state.branch=branchIdx;state.operator=L.operator;
+  if(code==="BL"){STATIONS=BL_STATIONS;TRANSFER_BADGES=BL_BADGES;}
+  else{
+    STATIONS=mkStations(L.paths[branchIdx][1],code);
+    TRANSFER_BADGES={};
+    STATIONS.forEach(s=>{if(s._badges.length)TRANSFER_BADGES[s.code]=s._badges;});
+  }
+  const first=STATIONS[0],last=STATIONS[STATIONS.length-1];
+  TERMINALS={west:{zh:last.zh,en:last.en},east:{zh:first.zh,en:first.en}};
+  state.direction="west";state.phase="dwell";
+  const si=STATIONS.findIndex(s=>s.code===L.start);
+  state.index=si>=0?si:Math.floor(STATIONS.length/2);
+  const root=document.documentElement.style;
+  root.setProperty("--blue",L.color);root.setProperty("--blue-dark",L.dark);root.setProperty("--blue-soft",L.soft);
+  $("brand-badge").textContent=code;
+  $("brand-sub").textContent=`${L.zh} ${L.en} · 車廂 LCD 版`;
+  $("lcd-line-name").textContent=L.zh;
+  $("route-badge").textContent=code;
+  $("route-title").textContent=L.zh;
+  $("route-sub").textContent=L.en;
+  $("station-count").textContent=`全部車站（${STATIONS.length} 站）`;
+  els.dirWest.textContent="往"+last.zh;
+  els.dirEast.textContent="往"+first.zh;
+  const bs=$("branch-switch");
+  if(L.paths.length>1){
+    bs.hidden=false;bs.innerHTML="";
+    L.paths.forEach(([label],i)=>{
+      const b=document.createElement("button");
+      b.type="button";b.className="dir-btn"+(i===branchIdx?" active":"");b.textContent=label;
+      b.addEventListener("click",()=>loadLine(code,i));
+      bs.appendChild(b);
+    });
+  }else bs.hidden=true;
+  buildRoute();
+  render(announcement("next"));
+}
+buildRoute();
+
+/* ===== 主頁 ↔ 模擬器切換 ===== */
+(function(){
+  const views={home:$("home-view"),sim:$("sim-view"),map:$("map-view"),fare:$("fare-view")};
+  const homeView=views.home,simView=views.sim,toast=$("toast");
+  let currentView="home";
+  function stopSimAudio(){
+    stopAuto();state.seq++;clearTimers();
+    if(state.ambient){state.ambient=false;setAmbient(false);
+      els.btnAmbient.textContent="🚇 車廂環境音：關";els.btnAmbient.setAttribute("aria-pressed","false");}
+    if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  }
+  function showView(name){
+    if(currentView==="sim"&&name!=="sim")stopSimAudio();
+    Object.entries(views).forEach(([k,el])=>{el.hidden=k!==name;});
+    currentView=name;
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  let toastTimer=null;
+  function showToast(msg){
+    toast.textContent=msg;toast.classList.add("show");
+    clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2600);
+  }
+  function showSim(){showView("sim");}
+  function showHome(){showView("home");}
+  document.querySelectorAll(".line-card").forEach(card=>{
+    card.addEventListener("click",()=>{loadLine(card.dataset.code);showSim();});
+  });
+  $("btn-home").addEventListener("click",showHome);
+  $("btn-home-map").addEventListener("click",showHome);
+  $("btn-home-fare").addEventListener("click",showHome);
+  $("entry-map").addEventListener("click",()=>showView("map"));
+  $("entry-fare").addEventListener("click",()=>showView("fare"));
+  $("nav-about").addEventListener("click",()=>{
+    $("about").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  /* ===== 路網圖縮放 + 點擊板南線進入模擬器 ===== */
+  (function(){
+    const inner=$("map-inner"),scroller=$("map-scroll");
+    const defaultZoom=()=>window.innerWidth<700?190:135;
+    let zoom=defaultZoom();
+    function applyZoom(){inner.style.width=zoom+"%";}
+    applyZoom();
+    $("map-zoom-in").addEventListener("click",()=>{zoom=Math.min(320,zoom+35);applyZoom();});
+    $("map-zoom-out").addEventListener("click",()=>{zoom=Math.max(70,zoom-35);applyZoom();});
+    $("map-zoom-reset").addEventListener("click",()=>{zoom=defaultZoom();applyZoom();
+      scroller.scrollTo({left:0,top:0,behavior:"smooth"});});
+    /* 拖拽平移（滑鼠/觸摸統一 Pointer Events） */
+    let drag=null,moved=false;
+    scroller.addEventListener("pointerdown",e=>{
+      drag={x:e.clientX,y:e.clientY,sl:scroller.scrollLeft,st:scroller.scrollTop,
+        onBl:e.target&&e.target.id==="map-bl-hit"};
+      moved=false;scroller.classList.add("dragging");
+      scroller.setPointerCapture(e.pointerId);
+    });
+    scroller.addEventListener("pointermove",e=>{
+      if(!drag)return;
+      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      if(Math.abs(dx)+Math.abs(dy)>6)moved=true;
+      scroller.scrollLeft=drag.sl-dx;scroller.scrollTop=drag.st-dy;
+    });
+    const endDrag=()=>{const goBl=drag&&drag.onBl&&!moved;drag=null;
+      scroller.classList.remove("dragging");if(goBl){loadLine("BL");showSim();}};
+    scroller.addEventListener("pointerup",endDrag);
+    scroller.addEventListener("pointercancel",endDrag);
+    const hit=$("map-bl-hit");
+    if(hit)hit.addEventListener("click",e=>{if(moved){e.preventDefault();return;}loadLine("BL");showSim();});
+    $("nav-map").addEventListener("click",()=>showView("map"));
+    $("nav-fare").addEventListener("click",()=>showView("fare"));
+  })();
+
+  /* ===== 票價計算（全路網圖最短路徑） ===== */
+  const FARE_TIERS=[[5,20],[8,25],[11,30],[14,35],[17,40],[20,45],[23,50],[27,55],[31,60],[Infinity,65]];
+  function fareForKm(km){for(const [limit,price] of FARE_TIERS)if(km<=limit)return price;return 65;}
+  function airportFare(km){return Math.max(20,Math.round((20+3.45*km)/5)*5);}
+  // 站資料：[站號,站名,英文,到下一站km]；paths 為各營運路徑（支線另列）
+  const NET={
+  BR:{name:"文湖線",color:"#c48c31",paths:[[
+    ["BR01","動物園","Taipei Zoo",1.0],["BR02","木柵","Muzha",1.1],["BR03","萬芳社區","Wanfang Community",1.2],
+    ["BR04","萬芳醫院","Wanfang Hospital",1.0],["BR05","辛亥","Xinhai",1.1],["BR06","麟光","Linguang",1.0],
+    ["BR07","六張犁","Liuzhangli",1.1],["BR08","科技大樓","Technology Building",0.9],["BR09","大安","Daan",1.2],
+    ["BR10","忠孝復興","Zhongxiao Fuxing",1.1],["BR11","南京復興","Nanjing Fuxing",1.3],["BR12","中山國中","Zhongshan Junior High School",1.4],
+    ["BR13","松山機場","Songshan Airport",1.6],["BR14","大直","Dazhi",1.5],["BR15","劍南路","Jiannan Road",1.2],
+    ["BR16","西湖","Xihu",1.0],["BR17","港墘","Gangqian",1.0],["BR18","文德","Wende",1.1],
+    ["BR19","內湖","Neihu",1.2],["BR20","大湖公園","Dahu Park",1.3],["BR21","葫洲","Huzhou",1.1],
+    ["BR22","東湖","Donghu",1.4],["BR23","南港軟體園區","Nangang Software Park",1.2],["BR24","南港展覽館","Taipei Nangang Exhibition Center",0]]]},
+  R:{name:"淡水信義線",color:"#e3002c",paths:[[
+    ["R01","廣慈/奉天宮","Guangci/Fengtian Temple",1.4],["R02","象山","Xiangshan",0.9],["R03","台北101/世貿","Taipei 101/World Trade Center",1.0],
+    ["R04","信義安和","Xinyi Anhe",0.9],["R05","大安","Daan",1.0],["R06","大安森林公園","Daan Park",1.0],
+    ["R07","東門","Dongmen",0.9],["R08","中正紀念堂","Chiang Kai-Shek Memorial Hall",1.1],["R09","台大醫院","NTU Hospital",0.9],
+    ["R10","台北車站","Taipei Main Station",1.0],["R11","中山","Zhongshan",1.0],["R12","雙連","Shuanglian",0.9],
+    ["R13","民權西路","Minquan West Road",1.2],["R14","圓山","Yuanshan",1.3],["R15","劍潭","Jiantan",1.2],
+    ["R16","士林","Shilin",1.1],["R17","芝山","Zhishan",1.2],["R18","明德","Mingde",1.2],
+    ["R19","石牌","Shipai",1.3],["R20","唭哩岸","Qilian",1.2],["R21","奇岩","Qiyan",1.1],
+    ["R22","北投","Beitou",1.6],["R23","復興崗","Fuxinggang",1.8],["R24","忠義","Zhongyi",1.9],
+    ["R25","關渡","Guandu",2.1],["R26","竹圍","Zhuwei",1.8],["R27","紅樹林","Hongshulin",1.6],
+    ["R28","淡水","Tamsui",0]],
+    [["R22","北投","Beitou",1.2],["R22A","新北投","Xinbeitou",0]]]},
+  G:{name:"松山新店線",color:"#008659",paths:[[
+    ["G01","新店","Xindian",1.3],["G02","新店區公所","Xindian District Office",1.2],["G03","七張","Qizhang",1.4],
+    ["G04","大坪林","Dapinglin",1.5],["G05","景美","Jingmei",1.3],["G06","萬隆","Wanlong",1.2],
+    ["G07","公館","Gongguan",1.3],["G08","台電大樓","Taipower Building",1.0],["G09","古亭","Guting",0.9],
+    ["G10","中正紀念堂","Chiang Kai-Shek Memorial Hall",1.0],["G11","小南門","Xiaonanmen",0.9],["G12","西門","Ximen",1.1],
+    ["G13","北門","Beimen",1.0],["G14","中山","Zhongshan",1.1],["G15","松江南京","Songjiang Nanjing",1.2],
+    ["G16","南京復興","Nanjing Fuxing",1.2],["G17","台北小巨蛋","Taipei Arena",1.1],["G18","南京三民","Nanjing Sanmin",1.1],
+    ["G19","松山","Songshan",0]],
+    [["G03","七張","Qizhang",1.9],["G03A","小碧潭","Xiaobitan",0]]]},
+  O:{name:"中和新蘆線",color:"#f8b61c",paths:[[
+    ["O01","南勢角","Nanshijiao",1.3],["O02","景安","Jingan",1.4],["O03","永安市場","Yongan Market",1.3],
+    ["O04","頂溪","Dingxi",1.5],["O05","古亭","Guting",1.0],["O06","東門","Dongmen",1.1],
+    ["O07","忠孝新生","Zhongxiao Xinsheng",1.2],["O08","松江南京","Songjiang Nanjing",1.3],["O09","行天宮","Xingtian Temple",1.1],
+    ["O10","中山國小","Zhongshan Elementary School",1.0],["O11","民權西路","Minquan West Road",1.4],["O12","大橋頭","Daqiaotou",1.3],
+    ["O13","台北橋","Taipei Bridge",1.4],["O14","菜寮","Cailiao",1.3],["O15","三重","Sanchong",1.2],
+    ["O16","先嗇宮","Xianse Temple",1.4],["O17","頭前庄","Touqianzhuang",1.3],["O18","新莊","Xinzhuang",1.4],
+    ["O19","輔大","Fu Jen University",1.6],["O20","丹鳳","Danfeng",1.8],["O21","迴龍","Huilong",0]],
+    [["O12","大橋頭","Daqiaotou",1.5],["O50","三重國小","Sanchong Elementary School",1.3],["O51","三和國中","Sanhe Junior High School",1.2],
+     ["O52","徐匯中學","St. Ignatius High School",1.3],["O53","三民高中","Sanmin Senior High School",1.4],["O54","蘆洲","Luzhou",0]]]},
+  BL:{name:"板南線",color:"#0070bd",paths:[STATIONS.slice().reverse().map((s,i,arr)=>{
+      const seg=[1.3,1.4,1.2,1.1,1.0,1.1,1.2,1.0,0.9,1.0,1.1,0.9,1.2,1.9,1.4,1.2,1.0,1.3,1.2,1.4,1.8,2.0].slice().reverse();
+      return [s.code,s.zh,s.en,i<arr.length-1?seg[i]:0];})]},
+  Y:{name:"環狀線",color:"#d9b800",paths:[[
+    ["Y07","大坪林","Dapinglin",1.4],["Y08","十四張","Shisizhang",1.3],["Y09","秀朗橋","Xiulang Bridge",1.2],
+    ["Y10","景平","Jingping",1.0],["Y11","景安","Jingan",1.3],["Y12","中和","Zhonghe",1.2],
+    ["Y13","橋和","Qiaohe",1.1],["Y14","中原","Zhongyuan",1.3],["Y15","板新","Banxin",1.1],
+    ["Y16","板橋","Banqiao",1.4],["Y17","新埔民生","Xinpu Minsheng",1.5],["Y18","頭前庄","Touqianzhuang",1.6],
+    ["Y19","幸福","Xingfu",1.5],["Y20","新北產業園區","New Taipei Industrial Park",0]]]},
+  LB:{name:"三鶯線",color:"#5ba8cf",paths:[[
+    ["LB01","頂埔","Dingpu",1.5],["LB02","媽祖田","Mazutian",1.3],["LB03","長壽山","Changshoushan",1.2],
+    ["LB04","橫溪","Hengxi",1.2],["LB05","龍埔","Longpu",1.2],["LB06","三峽","Sanxia",1.2],
+    ["LB07","臺北大學","National Taipei University",1.1],["LB08","鶯歌車站","Yingge Station",1.3],
+    ["LB09","陶瓷老街","Ceramics Old Street",1.0],["LB10","國華","Guohua",1.1],
+    ["LB11","永吉公園","Yongji Park",1.2],["LB12","鶯桃福德","Yingtao Fude",0]]]},
+  A:{name:"桃園機場捷運",color:"#8246af",paths:[[
+    ["A1","台北車站","Taipei Main Station",4.5],["A2","三重","Sanchong",3.5],["A3","新北產業園區","New Taipei Industrial Park",3.0],
+    ["A4","新莊副都心","Xinzhuang Fuduxin",3.5],["A5","泰山","Taishan",2.0],["A6","泰山貴和","Taishan Guihe",4.0],
+    ["A7","體育大學","National Taiwan Sport University",5.0],["A8","長庚醫院","Chang Gung Memorial Hospital",4.0],
+    ["A9","林口","Linkou",3.0],["A10","山鼻","Shanbi",3.5],["A11","坑口","Kengkou",2.8],
+    ["A12","機場第一航廈","Airport Terminal 1",1.5],["A13","機場第二航廈","Airport Terminal 2",0]]]}
+  };
+  // 建圖：同名站合併為轉乘節點
+  const FARE_STATIONS=new Map(),FARE_GRAPH=new Map();
+  for(const [key,line] of Object.entries(NET)){
+    for(const path of line.paths){
+      path.forEach(([code,zh,en],i)=>{
+        if(!FARE_STATIONS.has(zh))FARE_STATIONS.set(zh,{zh,en,codes:[],lines:[]});
+        const st=FARE_STATIONS.get(zh);
+        if(!st.codes.includes(code))st.codes.push(code);
+        if(!st.lines.some(l=>l.key===key))st.lines.push({key,name:line.name,color:line.color});
+        if(!FARE_GRAPH.has(zh))FARE_GRAPH.set(zh,[]);
+        if(i<path.length-1){
+          const next=path[i+1][1],km=path[i][3]*({BR:.95,R:.97,G:.9,O:.95,Y:.92,LB:1.05}[key]||1);
+          FARE_GRAPH.get(zh).push({to:next,km,line:key});
+          if(!FARE_GRAPH.has(next))FARE_GRAPH.set(next,[]);
+          FARE_GRAPH.get(next).push({to:zh,km,line:key});
+        }
+      });
+    }
+  }
+  function shortestPath(from,to){
+    // 狀態含目前路線，轉乘加 2km 等效懲罰，避免不合理多次轉乘捷徑；里程仍按實際累計
+    const start=from+"|",dist=new Map([[start,0]]),kmOf=new Map([[start,0]]),prev=new Map(),done=new Set();
+    let endState=null;
+    while(true){
+      let cur=null,best=Infinity;
+      for(const [n,d] of dist)if(!done.has(n)&&d<best){best=d;cur=n;}
+      if(cur===null)break;
+      const node=cur.slice(0,cur.lastIndexOf("|")),line=cur.slice(cur.lastIndexOf("|")+1);
+      if(node===to){endState=cur;break;}
+      done.add(cur);
+      for(const e of FARE_GRAPH.get(node)||[]){
+        const ns=e.to+"|"+e.line,nd=best+e.km+(line&&line!==e.line?2:0);
+        if(nd<(dist.get(ns)??Infinity)){dist.set(ns,nd);kmOf.set(ns,kmOf.get(cur)+e.km);prev.set(ns,{fromState:cur,from:node,km:e.km,line:e.line});}
+      }
+    }
+    if(!endState)return null;
+    const nodes=[to],edges=[];let cur=endState;
+    while(prev.has(cur)){const p=prev.get(cur);edges.unshift({from:p.from,to:nodes[0],km:p.km,line:p.line});nodes.unshift(p.from);cur=p.fromState;}
+    return{nodes,edges,km:kmOf.get(endState)};
+  }
+  function calcNetworkFare(from,to){
+    if(from===to)return{stops:0,km:0,price:0,transfers:0,summary:from+" → "+to+"（同一站）"};
+    const r=shortestPath(from,to);if(!r)return null;
+    let metroKm=0,airportKm=0;
+    for(const e of r.edges){if(e.line==="A")airportKm+=e.km;else metroKm+=e.km;}
+    let price=0;const parts=[];
+    if(metroKm>0){price+=fareForKm(metroKm);parts.push("捷運 NT$"+fareForKm(metroKm));}
+    if(airportKm>0){price+=airportFare(airportKm);parts.push("機場捷運 NT$"+airportFare(airportKm));}
+    // 路線概要：依線分段
+    const segs=[];let curLine=null,segFrom=null;
+    r.edges.forEach((e,i)=>{
+      if(e.line!==curLine){if(curLine)segs.push({line:curLine,from:segFrom,to:e.from});curLine=e.line;segFrom=e.from;}
+      if(i===r.edges.length-1)segs.push({line:curLine,from:segFrom,to:e.to});
+    });
+    const summary=segs.map((s,i)=>(i===0?NET[s.line].name+" ":"於"+s.from+"轉乘"+NET[s.line].name+" ")+s.from+"→"+s.to).join("；");
+    return{stops:r.edges.length,km:Math.round(r.km*10)/10,price,transfers:segs.length-1,summary,parts};
+  }
+  const SIMP_MAP={"廣":"广","慈":"慈","宮":"宫","臺":"台","車":"车","門":"门","國":"国","紀":"纪","館":"馆","義":"义","東":"东","萬":"万","豐":"丰","蘆":"芦","迴":"回","龍":"龙","鶯":"莺","峽":"峡","場":"场","機":"机","園":"园","區":"区","業":"业","產":"产","莊":"庄","頭":"头","橋":"桥","埔":"埔","鐵":"铁","運":"运","線":"线","環":"环","灣":"湾","雙":"双","連":"连","權":"权","圓":"圆","劍":"剑","關":"关","圍":"围","樹":"树","復":"复","崗":"岗","唭":"唭","巖":"岩","陽":"阳","貿":"贸","廈":"厦","學":"学","醫":"医","長":"长","庚":"庚","體":"体","龜":"龟","鳳":"凤","輔":"辅","慶":"庆","賢":"贤","聖":"圣","靈":"灵","龜山":"龟山"};
+  function normQuery(s){
+    let out="";for(const ch of String(s).trim().toLowerCase())out+=SIMP_MAP[ch]||ch;
+    return out.replace(/[\s\/／·・-]/g,"");
+  }
+  (function(){
+    const inputs={from:$("fare-from"),to:$("fare-to")},drops={from:$("fare-from-drop"),to:$("fare-to-drop")};
+    const selected={from:"台北車站",to:"板橋"};
+    const all=[...FARE_STATIONS.values()];
+    function badges(st){return st.lines.map(l=>'<span class="line-badge" style="background:'+l.color+'">'+l.key+'</span>').join("");}
+    function showDrop(which){
+      const q=normQuery(inputs[which].value);
+      const hits=all.filter(st=>{
+        if(!q)return true;
+        const hay=normQuery(st.zh)+normQuery(st.en)+st.codes.join("").toLowerCase();
+        return hay.includes(q);
+      }).slice(0,12);
+      drops[which].innerHTML=hits.length?hits.map(st=>
+        '<button type="button" data-zh="'+st.zh+'">'+badges(st)+'<span>'+st.zh+'</span><span class="fd-en">'+st.codes.join("/")+" "+st.en+'</span></button>'
+      ).join(""):'<button type="button" disabled>找不到車站</button>';
+      drops[which].hidden=false;
+      drops[which].querySelectorAll("button[data-zh]").forEach(b=>b.addEventListener("click",()=>{
+        selected[which]=b.dataset.zh;inputs[which].value=b.dataset.zh;drops[which].hidden=true;updateFare();
+      }));
+    }
+    function updateFare(){
+      const r=calcNetworkFare(selected.from,selected.to);
+      if(!r)return;
+      $("fare-route").textContent=r.summary+(r.parts&&r.parts.length>1?"（"+r.parts.join("＋")+"，分段計費）":"");
+      $("fare-stops").textContent=r.stops+" 站";
+      $("fare-km").innerHTML=r.km.toFixed(1)+"<small> 公里</small>";
+      $("fare-transfers").textContent=r.transfers+" 次";
+      $("fare-price").innerHTML=r.price?"<small>NT$</small> "+r.price:"—";
+    }
+    for(const which of ["from","to"]){
+      inputs[which].value=selected[which];
+      inputs[which].addEventListener("focus",()=>{inputs[which].select();showDrop(which);});
+      inputs[which].addEventListener("input",()=>showDrop(which));
+      inputs[which].addEventListener("blur",()=>setTimeout(()=>{drops[which].hidden=true;inputs[which].value=selected[which];},180));
+    }
+    $("fare-swap").addEventListener("click",()=>{
+      [selected.from,selected.to]=[selected.to,selected.from];
+      inputs.from.value=selected.from;inputs.to.value=selected.to;updateFare();
+    });
+    const chips=["台北車站","西門","板橋","淡水","松山","動物園","頂埔","機場第二航廈"];
+    $("fare-chips").innerHTML=chips.map(c=>'<button type="button" data-chip="'+c+'">'+c+'</button>').join("");
+    $("fare-chips").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+      selected.to=b.dataset.chip;inputs.to.value=selected.to;updateFare();
+    }));
+    updateFare();
+  })();
+})();
+
+/* ===== i18n 五語切換 ===== */
+(function(){
+var D={
+"zh-Hant":{title:"台北捷運報站模擬器",slogan:"探索台北軌道脈絡，體驗地道廣播",navMap:"路網圖",navFare:"票價計算",navAbout:"關於本站",mapTitle:"捷運路網圖",fareTitle:"票價計算",openMap:"開啟路網圖 →",startFare:"開始計算 →",mapH:"🗺️ 捷運路網圖",fareH:"🎫 票價計算",back:"← 返回主頁",prev:"⏮ 上一站",next:"下一站 ⏭",auto:"▶ 自動運行",voice:"🔊 語音報站",six:"🌐 六語模式",ambient:"🚇 車廂環境音",replay:"🔁 重播報站",zoomOut:"－ 縮小",zoomReset:"還原",zoomIn:"＋ 放大",footSocial:"社交媒体",footSupport:"项目支持",footGithub:"GitHub",footFeedback:"意见反馈",footRun:"本站已稳定运行 {d} 天",footDisclaimer:"声明：本站为捷运爱好者个人非商业作品，与台北大众捷运公司、新北捷运公司、桃园捷运公司无关。站名、标志及相关商标归其权利人所有；提示音与环境音皆为程序合成，语音为浏览器合成播报，非官方录音。站名、转乘与票价仅供模拟体验，实际信息以各捷运公司官方公告为准。如权利人认为本站内容存在侵权，请联系作者处理。"},
+"zh-Hans":{title:"台北捷运报站模拟器",slogan:"探索台北轨道脉络，体验地道广播",navMap:"路网图",navFare:"票价计算",navAbout:"关于本站",mapTitle:"捷运路网图",fareTitle:"票价计算",openMap:"开启路网图 →",startFare:"开始计算 →",mapH:"🗺️ 捷运路网图",fareH:"🎫 票价计算",back:"← 返回主页",prev:"⏮ 上一站",next:"下一站 ⏭",auto:"▶ 自动运行",voice:"🔊 语音报站",six:"🌐 六语模式",ambient:"🚇 车厢环境音",replay:"🔁 重播报站",zoomOut:"－ 缩小",zoomReset:"还原",zoomIn:"＋ 放大",footSocial:"社交媒体",footSupport:"项目支持",footGithub:"GitHub",footFeedback:"意见反馈",footRun:"本站已稳定运行 {d} 天",footDisclaimer:"声明：本站为捷运爱好者个人非商业作品，与台北大众捷运公司、新北捷运公司、桃园捷运公司无关。站名、标志及相关商标归其权利人所有；提示音与环境音皆为程序合成，语音为浏览器合成播报，非官方录音。站名、转乘与票价仅供模拟体验，实际信息以各捷运公司官方公告为准。如权利人认为本站内容存在侵权，请联系作者处理。"},
+en:{title:"Taipei Metro Announcement Simulator",slogan:"Explore Taipei's metro, hear authentic announcements",navMap:"Network Map",navFare:"Fare Calculator",navAbout:"About",mapTitle:"Network Map",fareTitle:"Fare Calculator",openMap:"Open map →",startFare:"Calculate →",mapH:"🗺️ Network Map",fareH:"🎫 Fare Calculator",back:"← Home",prev:"⏮ Previous",next:"Next ⏭",auto:"▶ Auto Run",voice:"🔊 Voice",six:"🌐 Six Languages",ambient:"🚇 Train Ambience",replay:"🔁 Replay",zoomOut:"－ Zoom Out",zoomReset:"Reset",zoomIn:"＋ Zoom In",footSocial:"Social",footSupport:"Support",footGithub:"GitHub",footFeedback:"Feedback",footRun:"Running steadily for {d} day(s)",footDisclaimer:"Disclaimer: a non-commercial fan project, not affiliated with Taipei Metro, New Taipei Metro, or Taoyuan Metro. Station names, logos and trademarks belong to their owners. Chimes and ambience are synthesized; announcements use browser TTS, not official recordings. Station, transfer and fare info is for simulation only — see official announcements. Rights holders: please contact the author about any concern."},
+ja:{title:"台北メトロ案内放送シミュレーター",slogan:"台北の地下鉄を巡り、本格的な放送を体験",navMap:"路線図",navFare:"運賃計算",navAbout:"このサイトについて",mapTitle:"路線図",fareTitle:"運賃計算",openMap:"路線図を開く →",startFare:"計算する →",mapH:"🗺️ 路線図",fareH:"🎫 運賃計算",back:"← ホーム",prev:"⏮ 前の駅",next:"次の駅 ⏭",auto:"▶ 自動運転",voice:"🔊 音声案内",six:"🌐 六言語モード",ambient:"🚇 車内環境音",replay:"🔁 再生",zoomOut:"－ 縮小",zoomReset:"リセット",zoomIn:"＋ 拡大",footSocial:"ソーシャル",footSupport:"サポート",footGithub:"GitHub",footFeedback:"フィードバック",footRun:"安定稼働 {d} 日目",footDisclaimer:"免責：非営利のファン作品であり、台北メトロ・新北メトロ・桃園メトロとは無関係です。駅名・ロゴ・商標は各権利者に帰属します。案内音は合成、放送はブラウザTTSで公式録音ではありません。情報はシミュレーション用です。"},
+ko:{title:"타이베이 MRT 안내방송 시뮬레이터",slogan:"타이베이 지하철을 탐험하고 생생한 안내방송 체험",navMap:"노선도",navFare:"요금 계산",navAbout:"소개",mapTitle:"노선도",fareTitle:"요금 계산",openMap:"노선도 열기 →",startFare:"계산하기 →",mapH:"🗺️ 노선도",fareH:"🎫 요금 계산",back:"← 홈",prev:"⏮ 이전 역",next:"다음 역 ⏭",auto:"▶ 자동 운행",voice:"🔊 음성 안내",six:"🌐 6개 언어 모드",ambient:"🚇 열차 환경음",replay:"🔁 다시 듣기",zoomOut:"－ 축소",zoomReset:"초기화",zoomIn:"＋ 확대",footSocial:"소셜",footSupport:"지원",footGithub:"GitHub",footFeedback:"의견 보내기",footRun:"안정 운영 {d}일째",footDisclaimer:"고지: 비영리 팬 작품으로 타이베이·신베이·타오위안 MRT와 무관합니다. 역명·로고·상표는 각 권리자에게 귀속됩니다. 안내음은 합성, 방송은 브라우저 TTS로 공식 녹음이 아닙니다. 정보는 시뮬레이션용입니다."}};
+var MAP={"捷":"捷","運":"运","報":"报","模":"模","擬":"拟","器":"器","軌":"轨","脈":"脉","絡":"络","體":"体","驗":"验","廣":"广","線":"线","環":"环","狀":"状","機":"机","場":"场","鶯":"莺","蘆":"芦","淡":"淡","義":"义","松":"松","園":"园","覽":"览","館":"馆","車":"车","站":"站","門":"门","龍":"龙","橋":"桥","臺":"台","國":"国","紀":"纪","念":"念","東":"东","區":"区","萬":"万","華":"华","興":"兴","復":"复","忠":"忠","孝":"孝","慶":"庆","陽":"阳","陰":"阴","頂":"顶","埔":"埔","亞":"亚","醫":"医","院":"院","海":"海","寧":"宁","後":"后","埤":"埤","國父":"国父","轉":"转","乘":"乘","開":"开","關":"关","閉":"闭","側":"侧","將":"将","達":"达","終":"终","點":"点","駛":"驶","這":"这","裡":"里","麼":"么","為":"为","與":"与","無":"无","關":"关","圖":"图","標":"标","誌":"志","聲":"声","環":"环","境":"境","計":"计","價":"价","網":"网","頁":"页","返":"返","回":"回","語":"语","還":"还","縮":"缩","裡":"里","雙":"双","連":"连","遠":"远","邊":"边","進":"进","過":"过","時":"时","間":"间","請":"请","讓":"让","給":"给","後":"后","現":"现","實":"实","際":"际","資":"资","訊":"讯","僅":"仅","僅":"仅","愛":"爱","好":"好","獨":"独","開":"开","發":"发","緻":"致","網頁":"网页","還原":"还原","車廂":"车厢","廣播":"广播","顯示":"显示","系統":"系统","支援":"支援","條":"条","點":"点","選":"选","擇":"择","資訊":"资讯"};
+var lang="zh-Hant";try{lang=localStorage.getItem("tm-lang")||lang;}catch(e){}
+if(!D[lang])lang="zh-Hant";
+function conv(s){if(lang!=="zh-Hans")return s;return String(s).split("").map(function(c){return MAP[c]||c;}).join("");}
+window.I18N={get lang(){return lang;},conv:conv};
+function apply(l){if(!D[l])return;lang=l;try{localStorage.setItem("tm-lang",l);}catch(e){}
+ document.documentElement.lang=l;
+ document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttribute("data-i18n");if(D[l][k])el.textContent=D[l][k];});
+ document.querySelectorAll(".lang-menu button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===l);});
+ var NAMES={"zh-Hant":"繁體中文","zh-Hans":"简体中文","en":"English","ja":"日本語","ko":"한국어"};
+ var cur=document.getElementById("lang-current");if(cur)cur.textContent=NAMES[l]||l;
+ document.querySelectorAll(".lc-zh").forEach(function(el){if(!el.dataset.orig)el.dataset.orig=el.textContent;
+   var en=el.parentElement.querySelector(".lc-en");
+   el.textContent=(l==="en"||l==="ja"||l==="ko")?(en?en.textContent:el.dataset.orig):conv(el.dataset.orig);});
+ var rd=document.getElementById("sf-run");if(rd&&D[l].footRun){var days=Math.max(1,Math.floor((Date.now()-new Date(2026,11,31).getTime())/86400000)+1);rd.innerHTML=D[l].footRun.replace("{d}","<b>"+days+"</b>");}
+ if(typeof render==="function")try{render();}catch(e){}}
+var langSwitch=document.getElementById("lang-switch"),langToggle=document.getElementById("lang-toggle");
+function closeLangMenu(){langSwitch.classList.remove("open");langToggle.setAttribute("aria-expanded","false");}
+langToggle.addEventListener("click",function(e){e.stopPropagation();var open=langSwitch.classList.toggle("open");langToggle.setAttribute("aria-expanded",open?"true":"false");});
+document.querySelectorAll(".lang-menu button").forEach(function(b){b.addEventListener("click",function(){apply(b.getAttribute("data-lang"));closeLangMenu();});});
+document.addEventListener("click",function(e){if(!langSwitch.contains(e.target))closeLangMenu();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeLangMenu();});
+apply(lang);
+})();
+</script>
+</body>
+</html>
