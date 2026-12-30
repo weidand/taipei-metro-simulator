@@ -301,9 +301,9 @@ button.sf-btn{font-family:inherit;cursor:pointer}
 }
 
 .fare-search{position:relative}
-.fare-drop{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(20,50,80,.18);max-height:300px;overflow:auto;z-index:30;text-align:left}
+.fare-drop{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(20,50,80,.18);max-height:320px;overflow-y:auto;overscroll-behavior:contain;z-index:30;text-align:left}
 .fare-drop button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:#fff;font-family:inherit;font-size:.98rem;font-weight:700;color:#10293e;padding:10px 12px;cursor:pointer;text-align:left}
-.fare-drop button:hover{background:var(--blue-soft)}
+.fare-drop button:hover,.fare-drop button.fd-active{background:var(--blue-soft)}
 .fare-drop .fd-en{color:var(--muted);font-size:.8rem;font-weight:600}
 .line-badge{display:inline-block;color:#fff;font-size:.72rem;font-weight:900;border-radius:6px;padding:2px 6px;line-height:1.3}
 .fare-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
@@ -1867,13 +1867,15 @@ buildRoute();
     const selected={from:"台北車站",to:"板橋"};
     const all=[...FARE_STATIONS.values()];
     function badges(st){return st.lines.map(l=>'<span class="line-badge" style="background:'+l.color+'">'+l.key+'</span>').join("");}
-    function showDrop(which){
-      const q=normQuery(inputs[which].value);
+    const activeIdx={from:-1,to:-1};
+    function showDrop(which,showAll){
+      const q=showAll?"":normQuery(inputs[which].value);
       const hits=all.filter(st=>{
         if(!q)return true;
         const hay=normQuery(st.zh)+normQuery(st.en)+st.codes.join("").toLowerCase();
         return hay.includes(q);
-      }).slice(0,12);
+      });
+      activeIdx[which]=-1;
       drops[which].innerHTML=hits.length?hits.map(st=>
         '<button type="button" data-zh="'+st.zh+'">'+badges(st)+'<span>'+st.zh+'</span><span class="fd-en">'+st.codes.join("/")+" "+st.en+'</span></button>'
       ).join(""):'<button type="button" disabled>找不到車站</button>';
@@ -1893,8 +1895,23 @@ buildRoute();
     }
     for(const which of ["from","to"]){
       inputs[which].value=selected[which];
-      inputs[which].addEventListener("focus",()=>{inputs[which].select();showDrop(which);});
+      inputs[which].addEventListener("focus",()=>{inputs[which].select();showDrop(which,true);});
       inputs[which].addEventListener("input",()=>showDrop(which));
+      inputs[which].addEventListener("keydown",e=>{
+        const btns=[...drops[which].querySelectorAll("button[data-zh]")];
+        if(e.key==="Escape"){drops[which].hidden=true;return;}
+        if(!btns.length)return;
+        if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+          e.preventDefault();
+          if(drops[which].hidden)showDrop(which,true);
+          const list=[...drops[which].querySelectorAll("button[data-zh]")];
+          activeIdx[which]=e.key==="ArrowDown"?Math.min(activeIdx[which]+1,list.length-1):Math.max(activeIdx[which]-1,0);
+          list.forEach((b,i)=>b.classList.toggle("fd-active",i===activeIdx[which]));
+          list[activeIdx[which]].scrollIntoView({block:"nearest"});
+        }else if(e.key==="Enter"&&activeIdx[which]>=0&&btns[activeIdx[which]]){
+          e.preventDefault();btns[activeIdx[which]].click();
+        }
+      });
       inputs[which].addEventListener("blur",()=>setTimeout(()=>{drops[which].hidden=true;inputs[which].value=selected[which];},180));
     }
     $("fare-swap").addEventListener("click",()=>{
