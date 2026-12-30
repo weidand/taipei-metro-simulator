@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>台北捷運報站模擬器｜八線報站、路網圖、票價與時刻表</title>
+<title>台北捷運報站模擬器｜北捷廣播、路網圖、票價時刻表線上體驗</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%230070bd%27%2F%3E%3Cpath%20d%3D%27M8%2025%20Q20%2012%2032%2025%20T56%2025%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M8%2041%20Q20%2028%2032%2041%20T56%2041%27%20stroke%3D%27%237fe3d4%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2718.5%27%20r%3D%274%27%20fill%3D%27%230070bd%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2744%27%20cy%3D%2747.5%27%20r%3D%274%27%20fill%3D%27%230070bd%27%20stroke%3D%27%237fe3d4%27%20stroke-width%3D%273%27%2F%3E%3C%2Fsvg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%230070bd%27%2F%3E%3Cpath%20d%3D%27M8%2025%20Q20%2012%2032%2025%20T56%2025%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M8%2041%20Q20%2028%2032%2041%20T56%2041%27%20stroke%3D%27%237fe3d4%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2718.5%27%20r%3D%274%27%20fill%3D%27%230070bd%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2744%27%20cy%3D%2747.5%27%20r%3D%274%27%20fill%3D%27%230070bd%27%20stroke%3D%27%237fe3d4%27%20stroke-width%3D%273%27%2F%3E%3C%2Fsvg%3E">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -2396,7 +2396,7 @@ function apply(l){if(!D[l])return;lang=l;try{localStorage.setItem("tm-lang",l);}
  document.querySelectorAll("[data-i18n-html]").forEach(function(el){var k=el.getAttribute("data-i18n-html");if(D[l][k])el.innerHTML=D[l][k];});
  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var k=el.getAttribute("data-i18n-ph");if(D[l][k])el.placeholder=D[l][k];});
  document.querySelectorAll("[data-i18n-title]").forEach(function(el){var k=el.getAttribute("data-i18n-title");if(D[l][k])el.title=D[l][k];});
- if(D[l].title)document.title=D[l].title;
+ document.title=(l==="zh-Hant")?"台北捷運報站模擬器｜北捷廣播、路網圖、票價時刻表線上體驗":(l==="zh-Hans")?"台北捷运报站模拟器｜北捷广播、路网图、票价时刻表在线体验":(D[l].title||document.title);
  document.querySelectorAll(".lang-menu button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===l);});
  var NAMES={"zh-Hant":"繁體中文","zh-Hans":"简体中文","en":"English","ja":"日本語","ko":"한국어"};
  var cur=document.getElementById("lang-current");if(cur)cur.textContent=NAMES[l]||l;
