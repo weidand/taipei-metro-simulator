@@ -514,6 +514,9 @@ html[data-theme="dark"] .map-inner svg text[fill="#234"],
 html[data-theme="dark"] .map-inner svg text[fill="#567"],
 html[data-theme="dark"] .map-inner svg text[fill="#456"]{fill:#d7e7f5}
 html[data-theme="dark"] .map-inner svg rect[fill="#e8f0f4"]{fill:#122232}
+html[data-theme="dark"] .route-station{background:transparent;border:0}
+html[data-theme="dark"] .route-station.current .route-name{color:#fff}
+html[data-theme="dark"] .route-code{background:#1d3a57;color:#cfe9fa}
 </style>
 <script>
 (function(){try{var t=localStorage.getItem("tm-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();
