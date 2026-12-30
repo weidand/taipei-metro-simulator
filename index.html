@@ -174,12 +174,11 @@ footer{color:var(--muted);font-size:.82rem;line-height:1.7;text-align:center}
 .home-nav button:hover{background:var(--blue-dark);transform:translateY(-1px)}
 .line-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;text-align:left}
 .line-card{position:relative;border:0;border-radius:14px;background:var(--c);color:#fff;font-family:inherit;
-  padding:22px 20px 18px;cursor:pointer;min-height:104px;display:flex;flex-direction:column;justify-content:center;
+  padding:18px 20px 16px;cursor:pointer;min-height:92px;display:flex;flex-direction:column;justify-content:center;
   box-shadow:0 8px 22px rgba(20,50,80,.16);transition:all .16s;overflow:hidden}
 .line-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(20,50,80,.24)}
 .line-card .lc-code{font-size:2rem;font-weight:900;line-height:1;letter-spacing:.02em}
-.line-card .lc-zh{font-size:1.28rem;font-weight:900;letter-spacing:.06em;margin-top:4px}
-.line-card .lc-en{font-size:.85rem;opacity:.92;margin-top:2px}
+.line-card .lc-zh{font-size:1.35rem;font-weight:900;letter-spacing:.06em;margin-top:6px}
 .home-footer{margin-top:44px;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);
   font-size:.84rem;line-height:1.85;text-align:left}
 .home-footer .hf-title{font-weight:800;color:#33536e;font-size:.95rem}
@@ -235,10 +234,9 @@ button.sf-btn{font-family:inherit;cursor:pointer}
   .home-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:420px;margin:18px auto 24px}
   .home-nav button{padding:12px 8px;width:100%}
   .line-grid{grid-template-columns:repeat(2,1fr);gap:10px}
-  .line-card{min-height:92px;padding:16px 14px 14px}
+  .line-card{min-height:80px;padding:14px 12px 12px}
   .line-card .lc-code{font-size:1.55rem}
-  .line-card .lc-zh{font-size:1.05rem}
-  .line-card .lc-en{font-size:.72rem}
+  .line-card .lc-zh{font-size:1.15rem}
 }
 
 /* ===== 路網圖 + 票價計算 ===== */
@@ -424,43 +422,35 @@ button.sf-btn{font-family:inherit;cursor:pointer}
     <div class="line-grid" id="line-grid">
     <button type="button" class="line-card" style="--c:#c48c31" data-line="文湖線" data-code="BR">
         <span class="lc-code">BR</span>
-      <span class="lc-zh">文湖線</span>
-      <span class="lc-en">Wenhu Line</span>
+      <span class="lc-zh" data-en="Wenhu Line">文湖線</span>
     </button>
     <button type="button" class="line-card" style="--c:#e3002c" data-line="淡水信義線" data-code="R">
         <span class="lc-code">R</span>
-      <span class="lc-zh">淡水信義線</span>
-      <span class="lc-en">Tamsui–Xinyi Line</span>
+      <span class="lc-zh" data-en="Tamsui–Xinyi Line">淡水信義線</span>
     </button>
     <button type="button" class="line-card" style="--c:#008659" data-line="松山新店線" data-code="G">
         <span class="lc-code">G</span>
-      <span class="lc-zh">松山新店線</span>
-      <span class="lc-en">Songshan–Xindian Line</span>
+      <span class="lc-zh" data-en="Songshan–Xindian Line">松山新店線</span>
     </button>
     <button type="button" class="line-card" style="--c:#f8b61c" data-line="中和新蘆線" data-code="O">
         <span class="lc-code">O</span>
-      <span class="lc-zh">中和新蘆線</span>
-      <span class="lc-en">Zhonghe–Xinlu Line</span>
+      <span class="lc-zh" data-en="Zhonghe–Xinlu Line">中和新蘆線</span>
     </button>
     <button type="button" class="line-card" style="--c:#0070bd" data-line="板南線" data-code="BL">
         <span class="lc-code">BL</span>
-      <span class="lc-zh">板南線</span>
-      <span class="lc-en">Bannan Line</span>
+      <span class="lc-zh" data-en="Bannan Line">板南線</span>
     </button>
     <button type="button" class="line-card" style="--c:#ffdb00;color:#4a3d00" data-line="環狀線" data-code="Y">
         <span class="lc-code">Y</span>
-      <span class="lc-zh">環狀線</span>
-      <span class="lc-en">Circular Line</span>
+      <span class="lc-zh" data-en="Circular Line">環狀線</span>
     </button>
     <button type="button" class="line-card" style="--c:#8246af" data-line="桃園機場捷運" data-code="A">
         <span class="lc-code">A</span>
-      <span class="lc-zh">桃園機場捷運</span>
-      <span class="lc-en">Taoyuan Airport MRT</span>
+      <span class="lc-zh" data-en="Taoyuan Airport MRT">桃園機場捷運</span>
     </button>
     <button type="button" class="line-card" style="--c:#5ba8cf" data-line="三鶯線" data-code="LB">
         <span class="lc-code">LB</span>
-      <span class="lc-zh">三鶯線</span>
-      <span class="lc-en">Sanying Line</span>
+      <span class="lc-zh" data-en="Sanying Line">三鶯線</span>
     </button>
     </div>
 
@@ -2153,8 +2143,7 @@ function apply(l){if(!D[l])return;lang=l;try{localStorage.setItem("tm-lang",l);}
  var NAMES={"zh-Hant":"繁體中文","zh-Hans":"简体中文","en":"English","ja":"日本語","ko":"한국어"};
  var cur=document.getElementById("lang-current");if(cur)cur.textContent=NAMES[l]||l;
  document.querySelectorAll(".lc-zh").forEach(function(el){if(!el.dataset.orig)el.dataset.orig=el.textContent;
-   var en=el.parentElement.querySelector(".lc-en");
-   el.textContent=(l==="en"||l==="ja"||l==="ko")?(en?en.textContent:el.dataset.orig):conv(el.dataset.orig);});
+   el.textContent=(l==="en"||l==="ja"||l==="ko")?(el.dataset.en||el.dataset.orig):conv(el.dataset.orig);});
  var rd=document.getElementById("sf-run");if(rd&&D[l].footRun){var days=Math.max(1,Math.floor((Date.now()-new Date(2026,11,31).getTime())/86400000)+1);rd.innerHTML=D[l].footRun.replace("{d}","<b>"+days+"</b>");}
  if(typeof render==="function")try{render();}catch(e){}}
 var langSwitch=document.getElementById("lang-switch"),langToggle=document.getElementById("lang-toggle");
