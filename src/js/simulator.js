@@ -5,7 +5,7 @@ const els={dirWest:$("dir-west"),dirEast:$("dir-east"),dest:$("lcd-dest"),pill:$
   label:$("lcd-label"),zh:$("lcd-zh"),en:$("lcd-en"),code:$("lcd-code"),next:$("lcd-next"),marquee:$("marquee"),
   doorFrame:$("door-frame"),doorCaption:$("door-caption"),doorLeft:$("door-left"),doorRight:$("door-right"),
   langLines:$("lang-lines"),btnPrev:$("btn-prev"),btnNext:$("btn-next"),btnAuto:$("btn-auto"),
-  btnVoice:$("btn-voice"),btnSix:$("btn-six"),btnAmbient:$("btn-ambient"),btnReplay:$("btn-replay"),voiceSelect:$("voice-select"),
+  btnVoice:$("btn-voice"),btnSix:$("btn-six"),btnAmbient:$("btn-ambient"),btnReplay:$("btn-replay"),
   routeTrack:$("route-track"),stationGrid:$("station-grid"),routeDir:$("route-dir")};
 const step=()=>state.direction==="west"?1:-1;
 const cur=()=>STATIONS[state.index];
@@ -179,7 +179,7 @@ function setAmbient(on){
   }
 }
 
-/* ===== TTS：台灣中文女聲優先，避免 zh-CN 口音；語速 0.90、音調 1.0 =====
+/* ===== TTS：zh-TW 女聲優先，語速 0.92 =====
    相容性重點：
    - getVoices() 在 Chrome／Android 常先回空陣列，之後才觸發 voiceschanged
    - cancel() 後立刻 speak() 在部分 Android Chrome 會吞掉第一句，故短暫延遲
@@ -190,49 +190,19 @@ function refreshVoices(){
   catch(e){cachedVoices=[];}
   return cachedVoices;
 }
-const normLang=v=>String(v||"").replace(/_/g,"-").toLowerCase();
-function voiceScore(v,lang){
-  const vl=normLang(v.lang),name=String(v.name||""),target=normLang(lang);
-  let score=0;
-  if(vl===target)score+=120;
-  if(target==="zh-tw"){
-    if(vl.startsWith("zh-tw")||vl.startsWith("zh-hant-tw"))score+=120;
-    else if(vl.startsWith("zh-hant")||vl.startsWith("zh-hk")||vl.startsWith("zh-mo"))score+=45;
-    else if(vl.startsWith("zh-cn")||vl.startsWith("zh-hans"))score-=90; // 避免大陸口音蓋過台灣聲音
-    if(/taiwan|臺灣|台灣|mei-jia|meijia|ya-ting|yating|hsiao-?chen|hsiao-?yu|ting-ting|yu-shu/i.test(name))score+=90;
-    if(/mainland|china|putonghua|普通話|大陆|大陸/i.test(name))score-=90;
-  }
-  if(/female|woman|mei|ting|hsiao|yating|yu-shu|女/i.test(name))score+=25;
-  if(v.localService)score+=8;
-  return score;
-}
 function pickVoice(lang){
   const voices=cachedVoices.length?cachedVoices:refreshVoices();
+  const norm=v=>String(v||"").replace(/_/g,"-").toLowerCase();
   const base=lang.split("-")[0].toLowerCase();
-  const cands=voices.filter(v=>normLang(v.lang).startsWith(base));
+  const cands=voices.filter(v=>norm(v.lang).startsWith(base));
   if(!cands.length)return null;
-  if(lang.toLowerCase().startsWith("zh")){
-    try{
-      const saved=localStorage.getItem("tm-voice-zh");
-      const chosen=saved&&cands.find(v=>v.name+"|"+v.lang===saved);
-      if(chosen)return chosen;
-    }catch(e){}
-  }
-  return cands.slice().sort((a,b)=>voiceScore(b,lang)-voiceScore(a,lang))[0];
-}
-function populateVoiceSelect(){
-  if(!els.voiceSelect)return;
-  const voices=refreshVoices().filter(v=>normLang(v.lang).startsWith("zh"))
-    .sort((a,b)=>voiceScore(b,"zh-TW")-voiceScore(a,"zh-TW"));
-  let saved="";try{saved=localStorage.getItem("tm-voice-zh")||"";}catch(e){}
-  els.voiceSelect.innerHTML='<option value="">🎙️ 中文聲音：自動（台灣優先）</option>';
-  voices.forEach(v=>{
-    const o=document.createElement("option");
-    o.value=v.name+"|"+v.lang;
-    o.textContent="🎙️ "+v.name+"（"+v.lang+"）";
-    if(o.value===saved)o.selected=true;
-    els.voiceSelect.appendChild(o);
-  });
+  const exact=cands.filter(v=>norm(v.lang)===lang.toLowerCase());
+  const pool=exact.length?exact:cands;
+  const female=/female|woman|mei-jia|yating|hsiao|ting|yu-shu|女/i;
+  return pool.find(v=>female.test(v.name)&&v.localService)
+      || pool.find(v=>female.test(v.name))
+      || pool.find(v=>v.localService)
+      || pool[0];
 }
 function stopSpeech(){
   speechSeq++;
@@ -253,7 +223,7 @@ function speakLines(lines){
         if(!voice&&(line.lang.startsWith("nan")||line.lang.startsWith("hak")))return; // 無台/客語語音只顯示文字
         const u=new SpeechSynthesisUtterance(line.text);
         u.lang=line.lang;if(voice)u.voice=voice;
-        u.rate=line.lang.startsWith("zh")?0.9:0.92;u.pitch=1.0;
+        u.rate=0.92;u.pitch=line.lang.startsWith("zh")?1.05:1.0;
         u.onstart=()=>{if(seq===speechSeq)highlightLine(i);};
         u.onend=u.onerror=()=>{if(seq===speechSeq)highlightLine(-1);};
         window.speechSynthesis.speak(u);
@@ -434,14 +404,6 @@ els.btnAmbient.addEventListener("click",()=>{
   setAmbient(state.ambient);
 });
 els.btnReplay.addEventListener("click",()=>{ensureAudio();announce("arrive","arrive");});
-if(els.voiceSelect)els.voiceSelect.addEventListener("change",()=>{
-  try{
-    if(els.voiceSelect.value)localStorage.setItem("tm-voice-zh",els.voiceSelect.value);
-    else localStorage.removeItem("tm-voice-zh");
-  }catch(e){}
-  ensureAudio();
-  speakLines([{tag:"中文",cls:"",lang:"zh-TW",text:"下一站，台北車站。"}]);
-});
 document.addEventListener("keydown",e=>{
   if(document.getElementById("sim-view").hidden)return;
   if(e.key==="ArrowRight")goNext();
@@ -451,12 +413,12 @@ document.addEventListener("keydown",e=>{
 function tickClock(){const d=new Date();
   els.clock.textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
 tickClock();setInterval(tickClock,20000);
-populateVoiceSelect();
+refreshVoices();
 if("speechSynthesis" in window&&"onvoiceschanged" in window.speechSynthesis)
-  window.speechSynthesis.addEventListener("voiceschanged",populateVoiceSelect);
+  window.speechSynthesis.addEventListener("voiceschanged",refreshVoices);
 /* 行動瀏覽器要求使用者手勢才能啟動 WebAudio／TTS：
    第一次點按或按鍵時先解鎖，之後點線路卡報站就不會被攔。 */
-function unlockAudioOnce(){if(state.voice||state.ambient)ensureAudio();populateVoiceSelect();}
+function unlockAudioOnce(){if(state.voice||state.ambient)ensureAudio();refreshVoices();}
 document.addEventListener("pointerdown",unlockAudioOnce,{once:true,passive:true});
 document.addEventListener("keydown",unlockAudioOnce,{once:true});
 /* 切到背景／鎖屏時停掉語音並暫停環境音，避免回前景後多句重疊；
