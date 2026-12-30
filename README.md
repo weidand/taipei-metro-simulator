@@ -95,7 +95,7 @@
 
 ## 本機執行
 
-直接開啟 `index.html` 即可體驗主要功能。若要讓頭像、意見反饋頁與分享預覽圖的相對路徑正常運作，建議在專案目錄啟動靜態伺服器：
+直接開啟 `index.html` 即可體驗主要功能；修改原始碼時請編輯 `src/`，再執行 `python3 build.py` 重新產生 `index.html`，不要直接改產生的檔案。若要讓頭像、意見反饋頁與分享預覽圖的相對路徑正常運作，建議在專案目錄啟動靜態伺服器：
 
 ```bash
 python3 -m http.server 8000
@@ -121,15 +121,36 @@ LICENSE
 
 ```text
 .
-├── index.html        # 主站：模擬器、路網圖、票價、時刻表、關於本站
-├── feedback.html     # 意見反饋頁（產生 mailto 連結）
-├── avatar.jpg        # 作者頭像
-├── og-image.png      # 社群分享預覽圖
-├── CHANGELOG.md      # 更新日誌
-└── LICENSE           # MIT License
+├── index.html                  # 產生的部署檔（勿直接編輯）
+├── feedback.html               # 意見反饋頁（產生 mailto 連結）
+├── avatar.jpg                  # 網站圖片資產
+├── og-image.png                # 社群分享預覽圖
+├── build.py                    # 將 src/ 組裝成單檔 index.html
+├── src/
+│   ├── index.template.html     # 頁面結構
+│   ├── css/app.css             # 樣式
+│   └── js/
+│       ├── data/               # 線路、票價、時刻表與翻譯資料
+│       ├── simulator.js        # 報站、LED、音頻與狀態機
+│       ├── router-map.js       # 路由與路網圖互動
+│       ├── fare.js             # 票價邏輯
+│       ├── timetable.js        # 時刻表邏輯
+│       └── i18n.js             # 五語切換邏輯
+├── tests/
+│   ├── check.mjs               # 資料、語法與相容性自動檢查
+│   └── mobile-audio-checklist.md
+├── CHANGELOG.md
+└── LICENSE
 ```
 
-主站採純前端單檔架構（HTML／CSS／JavaScript），不需建置步驟。
+維護時先改 `src/` 的資料或邏輯，再執行：
+
+```bash
+python3 build.py
+node tests/check.mjs
+```
+
+部署產物仍是自包含的單檔 `index.html`，方便 EdgeOne、GitHub Pages 與本機開啟；拆分只發生在原始碼層，降低改站名、票價、翻譯或音頻邏輯時互相干擾的風險。
 
 ## 意見反饋與資料更正
 
@@ -149,7 +170,7 @@ LICENSE
 ## 致謝
 
 - 時刻表的呈現形式參考 Eric Yu 的[台北捷運時刻表](https://ericyu.org/TaipeiMetroTime/)，感謝前輩作品帶來的靈感。
-- 介面概念受到廣州地鐵報站模擬器（`gzmetro.ccwu.cc`）啟發；本站程式、文案、圖示與路網示意圖為本專案原創製作。
+- 介面概念受到其他城市地鐵報站模擬器啟發；本站程式、文案、圖示與路網示意圖為本專案原創製作。
 
 ## 免責聲明
 
@@ -164,7 +185,7 @@ LICENSE
 
 本專案原創程式碼與文件採 [MIT License](LICENSE)。
 
-MIT 授權不涵蓋第三方名稱、商標、站名資料、外部連結內容，也不授予使用作者頭像（`avatar.jpg`）或冒充作者／官方單位的權利。轉載或衍生作品請保留授權聲明，並清楚標示其非官方性質。
+MIT 授權不涵蓋第三方名稱、商標、站名資料、外部連結內容，也不授予使用網站圖片資產（`avatar.jpg`）或冒充官方單位的權利。轉載或衍生作品請保留授權聲明，並清楚標示其非官方性質。
 
 ---
 
