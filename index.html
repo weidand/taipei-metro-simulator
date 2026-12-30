@@ -309,6 +309,27 @@ button.sf-btn{font-family:inherit;cursor:pointer}
 .fare-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .fare-chips button{border:1px solid #cfe3f2;background:#f4faff;color:#33536e;font-family:inherit;font-weight:800;font-size:.85rem;border-radius:999px;padding:6px 12px;cursor:pointer}
 .fare-chips button:hover{background:var(--blue-soft)}
+.about-wrap{max-width:920px;margin:0 auto;text-align:left}
+.about-hero{text-align:center;padding:26px 18px 8px}
+.about-hero .ab-logo{display:flex;justify-content:center;margin-bottom:10px}
+.about-hero h2{margin:0;font-size:2rem;letter-spacing:.06em;color:#10293e}
+.about-hero .ab-sub{color:var(--muted);margin:8px 0 0;line-height:1.7}
+.about-meta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0 4px}
+.about-meta span{background:#eef6fc;border:1px solid #cfe3f2;color:#33536e;font-weight:800;font-size:.85rem;border-radius:999px;padding:6px 14px}
+.about-meta .on{color:#0a7a42;background:#e9f8ef;border-color:#bfe8cf}
+.about-card{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:22px 24px;margin-top:16px;box-shadow:0 8px 22px rgba(20,50,80,.07);line-height:1.85;color:#24435c}
+.about-card h3{margin:0 0 10px;font-size:1.15rem;color:#10293e;letter-spacing:.04em}
+.about-card p{margin:0 0 10px}
+.about-card ul{margin:6px 0 4px;padding-left:1.3em}
+.about-card li{margin:4px 0}
+.about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.about-grid .about-card{margin-top:0}
+.about-author{display:flex;gap:16px;align-items:flex-start}
+.about-avatar{flex:none;width:58px;height:58px;border-radius:50%;background:#0070bd;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900}
+.about-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.about-links a,.about-links button{display:inline-flex;align-items:center;gap:7px;border:1.5px solid #cfe3f2;background:#f4faff;color:#0b5f9e;font-weight:800;font-family:inherit;font-size:.92rem;border-radius:999px;padding:8px 16px;cursor:pointer;text-decoration:none}
+.about-links a:hover,.about-links button:hover{background:var(--blue-soft)}
+.about-sign{text-align:center;color:var(--muted);margin:26px 0 6px;line-height:1.8}
 .lang-switch{position:fixed;top:10px;right:10px;z-index:999}
 .lang-toggle{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);border:1px solid #d5dee8;border-radius:999px;padding:7px 14px;box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:pointer;font-size:13px;font-weight:700;color:#335;font-family:inherit}
 .lang-toggle:hover{border-color:#0070bd;color:#0070bd}
@@ -438,7 +459,7 @@ button.sf-btn{font-family:inherit;cursor:pointer}
         </div>
       </div>
       <div class="sf-bottom">
-        <div class="sf-copy">© 2026 weidand</div>
+        <div class="sf-copy">© 2026 weidan</div>
         <p data-i18n="footDisclaimer">聲明：本站為捷運愛好者個人非商業作品，與台北大眾捷運公司、新北捷運公司、桃園捷運公司無關。站名、標誌及相關商標歸其權利人所有；提示音與環境音皆為程式合成，語音為瀏覽器合成播報，非官方錄音。站名、轉乘與票價僅供模擬體驗，實際資訊以各捷運公司官方公告為準。如權利人認為本站內容存在侵權，請聯繫作者處理。</p>
       </div>
     </div>
@@ -911,6 +932,78 @@ button.sf-btn{font-family:inherit;cursor:pointer}
         <p class="fare-note">估算票價，以各營運單位官網公告為準。台北捷運依里程分級：5 公里內 20 元，其後每約 3 公里加 5 元，31 公里以上 65 元（新台幣）；桃園機場捷運區段另依其票價估算，跨系統行程可能分段計費。淡海輕軌、安坑輕軌暫不納入票價計算。</p>
       </div>
     </section>
+  </div>
+</div>
+<div id="about-view" hidden>
+  <div class="page-view">
+    <button type="button" class="back-btn" id="btn-home-about" data-i18n="back">← 返回主頁</button>
+    <div class="about-wrap">
+      <div class="about-hero">
+        <div class="ab-logo"><svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="原創軌道波浪圖標"><path d="M6 26 Q18 12 32 26 T58 26" stroke="#0070bd" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M6 40 Q18 26 32 40 T58 40" stroke="#00a99d" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="18" cy="19" r="4.5" fill="#fff" stroke="#0070bd" stroke-width="3"/><circle cx="46" cy="47" r="4.5" fill="#fff" stroke="#00a99d" stroke-width="3"/></svg></div>
+        <h2 data-i18n="navAbout">關於本站</h2>
+        <p class="ab-sub">台北捷運報站模擬器 · 探索台北軌道脈絡，體驗地道廣播</p>
+        <div class="about-meta"><span class="on">● v1.0.0 運行中</span><span>最後更新：2026-12-31</span><span>tpmetro.cc.cd</span></div>
+      </div>
+      <div class="about-card">
+        <h3>🚇 本站介紹</h3>
+        <p>這是一個在瀏覽器裡就能玩的台北捷運報站模擬器，免下載、免安裝。從板南線開始，一路做到<b>全部八條路線</b>：文湖線、淡水信義線、松山新店線、中和新蘆線、板南線、環狀線、桃園機場捷運與三鶯線，支線也一併收錄。</p>
+        <p>每一條線都有車廂 LCD 顯示、北捷橙紅 <b>LED 像素點陣滾動屏</b>、開門動畫與轉乘資訊；廣播採合成提示音加上台灣語音播報，支援<b>六語報站</b>（國語、英語、日語、韓語、台語、客語）與車廂環境音。站外還有 2026 年最新<b>路網圖</b>與全路網<b>票價計算</b>，查站、查轉乘、查票價一站搞定。</p>
+      </div>
+      <div class="about-grid" style="margin-top:16px">
+        <div class="about-card">
+          <h3>✨ 技術亮點</h3>
+          <ul>
+            <li>純前端單檔架構（HTML / CSS / JavaScript），開啟即玩</li>
+            <li>LED 點陣屏以 Canvas 逐像素採樣成點，帶輝光與暗點底紋</li>
+            <li>WebAudio 合成提示音與車廂環境音，無官方錄音</li>
+            <li>五語介面（繁體預設），手機與桌面自適應</li>
+            <li>歷史路由，返回鍵與滑鼠側鍵都能回上一頁</li>
+          </ul>
+        </div>
+        <div class="about-card">
+          <h3>🎛️ 核心模擬</h3>
+          <ul>
+            <li>方向切換、點站跳轉、上一站／下一站、自動運行</li>
+            <li>到站、離站、轉乘、終點站等完整廣播流程</li>
+            <li>站名條依各線配色，轉乘徽章與開門側指示</li>
+            <li>鍵盤 ← / → / 空格也能操作</li>
+          </ul>
+        </div>
+      </div>
+      <div class="about-card">
+        <h3>👋 關於作者</h3>
+        <div class="about-author">
+          <div class="about-avatar" aria-hidden="true">W</div>
+          <div>
+            <p><b>weidan</b>，在廣州讀書的台灣學生，喜歡軌道交通。</p>
+            <p>平常在廣州搭地鐵，回家搭捷運，兩座城市的廣播聲都聽得很熟。這個網站就是把那份熟悉感搬進瀏覽器的小作品。</p>
+          </div>
+        </div>
+      </div>
+      <div class="about-card">
+        <h3>💡 創作初衷</h3>
+        <p>起因很簡單：看到廣州地鐵有愛好者做的報站模擬器，玩得很開心，心想台北捷運也值得有一個。於是從板南線一條線開始，一個晚上把八條線、路網圖和票價計算都補齊了。</p>
+        <p>希望不管你是在台北通勤、來台灣旅行，還是跟我一樣在外地想念捷運的廣播聲，都能在這裡聽見那句熟悉的「下一站」。</p>
+      </div>
+      <div class="about-card">
+        <h3>📬 聯繫與支持</h3>
+        <p>發現 Bug、站名或票價有誤，或有想加的功能，歡迎透過意見反饋頁告訴我；程式碼也公開在 GitHub。本站不接受捐贈，如果你喜歡，給專案點一顆 Star 就是最好的支持。</p>
+        <div class="about-links">
+          <a href="feedback.html">💬 意見反饋</a>
+          <a href="https://github.com/weidand/taipei-metro-simulator" target="_blank" rel="noopener noreferrer">⭐ GitHub · 點 Star 支持</a>
+        </div>
+      </div>
+      <div class="about-card">
+        <h3>📋 更新日誌</h3>
+        <p><b>v1.0.0（2026-12-31）</b>：八線模擬器、路網圖、票價計算、五語介面與 LED 點陣屏正式上線，部署於 tpmetro.cc.cd。</p>
+        <div class="about-links"><button type="button" id="btn-changelog-about">查看完整更新日誌 →</button></div>
+      </div>
+      <div class="about-card">
+        <h3>⚠️ 免責聲明</h3>
+        <p>本站為捷運愛好者個人非商業作品，與台北大眾捷運公司、新北捷運公司、桃園捷運公司無關。站名、標誌及相關商標歸其權利人所有；提示音與環境音皆為程式合成，語音為瀏覽器合成播報，非官方錄音。站名、轉乘與票價僅供模擬體驗，實際資訊以各捷運公司官方公告為準。如權利人認為本站內容存在侵權，請聯繫作者處理。</p>
+      </div>
+      <p class="about-sign">© 2026 weidan · 台北捷運報站模擬器</p>
+    </div>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1542,7 +1635,7 @@ buildRoute();
 
 /* ===== 主頁 ↔ 模擬器切換 ===== */
 (function(){
-  const views={home:$("home-view"),sim:$("sim-view"),map:$("map-view"),fare:$("fare-view")};
+  const views={home:$("home-view"),sim:$("sim-view"),map:$("map-view"),fare:$("fare-view"),about:$("about-view")};
   const homeView=views.home,simView=views.sim,toast=$("toast");
   let currentView="home";
   function stopSimAudio(){
@@ -1555,6 +1648,7 @@ buildRoute();
     if(name==="sim")return "#/line/"+(state.lineCode||"BL");
     if(name==="map")return "#/map";
     if(name==="fare")return "#/fare";
+    if(name==="about")return "#/about";
     return "#/";
   }
   function showView(name,opts){
@@ -1580,6 +1674,7 @@ buildRoute();
       showView("sim",{push:false});
     }else if(h==="#/map")showView("map",{push:false});
     else if(h==="#/fare")showView("fare",{push:false});
+    else if(h==="#/about")showView("about",{push:false});
     else showView("home",{push:false});
   }
   window.addEventListener("popstate",applyRoute);
@@ -1597,12 +1692,11 @@ buildRoute();
   $("btn-home").addEventListener("click",showHome);
   $("btn-home-map").addEventListener("click",showHome);
   $("btn-home-fare").addEventListener("click",showHome);
+  $("btn-home-about").addEventListener("click",showHome);
   $("entry-map").addEventListener("click",()=>showView("map"));
   $("entry-fare").addEventListener("click",()=>showView("fare"));
   applyRoute(); /* 首次載入按 hash 開對應視圖 */
-  $("nav-about").addEventListener("click",()=>{
-    $("about").scrollIntoView({behavior:"smooth",block:"start"});
-  });
+  $("nav-about").addEventListener("click",()=>showView("about"));
   /* ===== 路網圖縮放 + 點擊板南線進入模擬器 ===== */
   (function(){
     const inner=$("map-inner"),scroller=$("map-scroll");
@@ -1851,6 +1945,7 @@ apply(lang);
 (function(){var ov=document.getElementById("changelog-overlay");if(!ov)return;
 function open(){ov.hidden=false;}function close(){ov.hidden=true;}
 var b=document.getElementById("btn-changelog");if(b)b.addEventListener("click",open);
+var b2=document.getElementById("btn-changelog-about");if(b2)b2.addEventListener("click",open);
 var c=document.getElementById("cl-close");if(c)c.addEventListener("click",close);
 ov.addEventListener("click",function(e){if(e.target===ov)close();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ov.hidden)close();});})();
