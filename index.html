@@ -497,6 +497,18 @@ html[data-theme="dark"] .cl-timeline li::before{box-shadow:0 0 0 3px #122232}
 html[data-theme="dark"] .door-frame{background:linear-gradient(180deg,#1a344d,#12283e);border-color:#3d607e}
 html[data-theme="dark"] .door-leaf{background:linear-gradient(180deg,#24435f,#18334c)}
 html[data-theme="dark"] .door-leaf::before{background:linear-gradient(180deg,#2d587c,#1e425f);border-color:#3d607e}
+
+/* 黑夜模式殘留問題修正 */
+html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3{color:#eef6fd}
+html[data-theme="dark"] .sec-sub{color:#b9cddd}
+html[data-theme="dark"] .back-btn{background:#162c42;color:#e8f1f8;border-color:var(--line)}
+html[data-theme="dark"] .lcd-next{background:#12314a;border-color:var(--line);color:#e8f1f8}
+html[data-theme="dark"] .lcd-next b{color:#9fd3f7}
+html[data-theme="dark"] .controls button[aria-pressed="true"]{background:#174a73;color:#eaf6ff;border-color:#2b9be8}
+html[data-theme="dark"] .map-inner svg>rect:first-of-type{fill:#0d1c2b}
+html[data-theme="dark"] .map-inner svg text[fill="#445"],
+html[data-theme="dark"] .map-inner svg text[fill="#333"],
+html[data-theme="dark"] .map-inner svg text[fill="#10293e"]{fill:#d7e7f5}
 </style>
 <script>
 (function(){try{var t=localStorage.getItem("tm-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}})();
