@@ -204,13 +204,12 @@ footer{color:var(--muted);font-size:.82rem;line-height:1.7;text-align:center}
 .cl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .cl-head h3{margin:0;font-size:1.25rem}
 .cl-close{border:1px solid var(--line);background:#fff;border-radius:999px;width:34px;height:34px;cursor:pointer;font-size:1rem}
-.cl-ver{border-top:1px solid #e6eef4;padding:12px 0}
-.cl-ver summary{cursor:pointer;font-weight:800;color:#33536e;list-style:none}
-.cl-ver summary::-webkit-details-marker{display:none}
-.cl-ver summary::after{content:" ▾";color:var(--blue)}
-.cl-ver[open] summary::after{content:" ▴"}
-.cl-ver ul{margin:10px 0 4px;padding-left:20px;line-height:1.9;font-size:.92rem}
-.cl-ver h5{margin:12px 0 2px;color:#33536e}
+.cl-timeline{list-style:none;margin:14px 0 6px;padding:2px 0 2px 26px;position:relative}
+.cl-timeline::before{content:"";position:absolute;left:6px;top:10px;bottom:10px;width:2px;background:#cfe0ec;border-radius:2px}
+.cl-timeline li{position:relative;padding:9px 0;line-height:1.65;font-size:.95rem;color:#33536e}
+.cl-timeline li::before{content:"";position:absolute;left:-24px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px #fff}
+.cl-date{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cl-ver-num{font-weight:800;color:#10293e;white-space:nowrap}
 button.sf-btn{font-family:inherit;cursor:pointer}
 
 @media(max-width:640px){.sf-top{flex-direction:column}.sf-links{gap:22px}}
@@ -2154,47 +2153,21 @@ document.addEventListener("click",function(e){if(!langSwitch.contains(e.target))
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeLangMenu();});
 apply(lang);
 })();
-(function(){var ov=document.getElementById("changelog-overlay");if(!ov)return;
+document.addEventListener("DOMContentLoaded",function(){var ov=document.getElementById("changelog-overlay");if(!ov)return;
 function open(){ov.hidden=false;}function close(){ov.hidden=true;}
 var b2=document.getElementById("btn-changelog-about");if(b2)b2.addEventListener("click",open);
 var c=document.getElementById("cl-close");if(c)c.addEventListener("click",close);
 ov.addEventListener("click",function(e){if(e.target===ov)close();});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ov.hidden)close();});})();
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ov.hidden)close();});});
 </script>
 <div class="cl-overlay" id="changelog-overlay" hidden>
   <div class="cl-box" role="dialog" aria-modal="true" aria-labelledby="cl-title">
     <div class="cl-head"><h3 id="cl-title" data-i18n="footChangelog">更新日誌</h3><button type="button" class="cl-close" id="cl-close" aria-label="Close">✕</button></div>
-    <details class="cl-ver" open>
-      <summary>v1.1.0 — 2026-12-31 時刻表</summary>
-      <ul>
-        <li>新增「時刻表」：八線選線／方向／車站（可搜尋），平日／假日切換</li>
-        <li>依首末班與尖峰／離峰／深夜班距推算全天發車時刻，按小時分組顯示</li>
-        <li>依台北時間高亮下一班並顯示倒數、首班與末班</li>
-        <li>時刻表形式參考 Eric Yu 台北捷運時刻表（ericyu.org/TaipeiMetroTime），致謝見關於本站</li>
-      </ul>
-    </details>
-    <details class="cl-ver">
-      <summary>v1.0.0 — 2026-12-31 上線版</summary>
-      <p>台北捷運報站模擬器正式上線，部署於 EdgeOne，域名 tpmetro.cc.cd（HTTPS）。</p>
-      <h5>功能</h5>
-      <ul>
-        <li>八線報站模擬器：文湖、淡水信義、松山新店、中和新蘆、板南、環狀、桃園機場捷運、三鶯線（含支線）</li>
-        <li>車廂 LCD 模擬：方向切換、點站跳轉、轉乘徽章、開門動畫、自動運行</li>
-        <li>語音報站：合成提示音 + 台灣語音 TTS 中英播報，六語模式，車廂環境音</li>
-        <li>LED 點陣屏：北捷橙紅像素點陣滾動屏</li>
-        <li>路網圖：2026 路網原創示意圖，可拖拽平移、縮放</li>
-        <li>票價計算：全路網任意兩站查站數、里程、轉乘與票價</li>
-        <li>五語介面：繁體（預設）/簡體/English/日本語/한국어</li>
-        <li>意見反饋頁：五語表單，郵件提交</li>
-      </ul>
-      <h5>體驗與修復</h5>
-      <ul>
-        <li>桌面佈局 1280 居中，修復溢出與截斷</li>
-        <li>「下一站」即時反饋，約 1.4 秒到站</li>
-        <li>歷史路由：返回鍵/滑鼠側鍵可回上一頁，連結直達線路</li>
-        <li>標籤頁圖標 favicon、鍵盤 ←/→/空格控制</li>
-      </ul>
-    </details>
+    <ul class="cl-timeline">
+      <li><span class="cl-date">2026-12-31</span> <span class="cl-ver-num">v1.1.0</span> - 時刻表上線：八線推算時刻表、下一班高亮。</li>
+      <li><span class="cl-date">2026-12-31</span> <span class="cl-ver-num">v1.0.1</span> - 介面修訂：手機排版、簡約化、作者頁。</li>
+      <li><span class="cl-date">2026-12-31</span> <span class="cl-ver-num">v1.0.0</span> - 正式上線 tpmetro.cc.cd：八線報站、LED 點陣、路網圖、票價。</li>
+    </ul>
   </div>
 </div>
 </body>
