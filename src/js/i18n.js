@@ -39,3 +39,16 @@ var b2=document.getElementById("btn-changelog-about");if(b2)b2.addEventListener(
 var c=document.getElementById("cl-close");if(c)c.addEventListener("click",close);
 ov.addEventListener("click",function(e){if(e.target===ov)close();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ov.hidden)close();});});
+
+/* 黑夜模式：預設跟隨系統，點擊切換並記住 */
+(function(){
+  var btn=document.getElementById("theme-toggle");if(!btn)return;
+  function sync(){var dark=document.documentElement.dataset.theme==="dark";btn.textContent=dark?"☀️":"🌙";btn.setAttribute("aria-pressed",String(dark));btn.setAttribute("aria-label",dark?"切換淺色模式":"切換黑夜模式");}
+  sync();
+  btn.addEventListener("click",function(){
+    var next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+    document.documentElement.dataset.theme=next;
+    try{localStorage.setItem("tm-theme",next);}catch(e){}
+    sync();
+  });
+})();
