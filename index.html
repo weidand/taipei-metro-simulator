@@ -1235,7 +1235,7 @@ let TRANSFER_BADGES={
 };
 
 const state={index:STATIONS.findIndex(s=>s.code==="BL12"),direction:"west",auto:false,voice:true,
-  six:false,ambient:false,phase:"dwell",seq:0,timers:[],nextBusy:false,nextLabel:""};
+  six:false,ambient:false,phase:"dwell",seq:0,timers:[],nextBusy:false,nextLabel:"",enroute:false,speechPromise:null};
 const $=id=>document.getElementById(id);
 const els={dirWest:$("dir-west"),dirEast:$("dir-east"),dest:$("lcd-dest"),pill:$("status-pill"),clock:$("lcd-clock"),
   label:$("lcd-label"),zh:$("lcd-zh"),en:$("lcd-en"),code:$("lcd-code"),next:$("lcd-next"),marquee:$("marquee"),
@@ -1485,6 +1485,10 @@ function highlightLine(i){
 /* ===== 渲染 ===== */
 const PHASE_KEYS={running:["phaseRunning","行駛中"],approaching:["phaseApproaching","即將到站"],dwell:["phaseDwell","停靠中"],closing:["phaseClosing","車門關閉中"]};
 function refreshControls(){
+  if(!state.nextBusy){
+    const arrive={"zh-Hant":"到站 ⏭","zh-Hans":"到站 ⏭",en:"Arrive ⏭",ja:"到着 ⏭",ko:"도착 ⏭"};
+    els.btnNext.textContent=state.enroute?(arrive[window.I18N?I18N.lang:"zh-Hant"]||arrive["zh-Hant"]):T("next","下一站 ⏭");
+  }
   els.btnAuto.textContent=state.auto?T("autoStop","⏸ 停止自動運行"):T("auto","▶ 自動運行");
   els.btnVoice.textContent=state.voice?T("voiceOn","🔊 語音報站：開"):T("voiceOff","🔇 語音報站：關");
   els.btnSix.textContent=state.six?T("sixOn","🌐 六語模式：開"):T("sixOff","🌐 六語模式：關");
@@ -1534,6 +1538,7 @@ function announce(kind,chimeKind){
   render(ann);
   const wait=chime(chimeKind||(kind==="arrive"?"arrive":"depart"));
   ann.speechDone=new Promise(resolve=>setTimeout(()=>speakLines(ann.lines).then(resolve),wait));
+  state.speechPromise=ann.speechDone;
   return ann;
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1549,49 +1554,53 @@ function setNextBusy(busy){
   else if(state.nextLabel)els.btnNext.textContent=state.nextLabel;
 }
 function arriveHere(){
-  state.phase="dwell";setNextBusy(false);
+  state.enroute=false;state.phase="dwell";setNextBusy(false);
   announce("arrive","arrive");
 }
 async function departCycle(seq){ // 自動運行一站：等報站播完才進下一階段，不截斷人聲
   if(atTerminal()){stopAuto();arriveHere();return;}
   state.phase="closing";render(announcement("next"));chime("close");
   await sleep(1200);if(seq!==state.seq||!state.auto)return;
-  state.phase="running";
+  state.enroute=true;state.phase="running";
   const nextAnn=announce("next","depart");
   await Promise.all([nextAnn.speechDone,sleep(3000)]);
   if(seq!==state.seq||!state.auto)return;
   state.phase="approaching";render(announcement("next"));
   await sleep(900);if(seq!==state.seq||!state.auto)return;
-  state.index+=step();state.phase="dwell";
+  state.index+=step();state.enroute=false;state.phase="dwell";
   const arriveAnn=announce("arrive","arrive");
   await Promise.all([arriveAnn.speechDone,sleep(4200)]);
   if(seq===state.seq&&state.auto)departCycle(seq);
 }
 function goNext(){
-  if(state.nextBusy)return; // 連點/連按方向鍵不疊加
+  if(state.nextBusy)return;
+  // 手動模式分兩段：第一次按「下一站」只出發並報下一站，停在行駛中；
+  // 再按一次「到站」才進站。只有自動運行才會自己連續到下一站。
+  if(state.enroute){
+    stopAuto();const seq=++state.seq;clearTimers();setNextBusy(true);
+    Promise.all([state.speechPromise||Promise.resolve(),sleep(300)]).then(()=>{
+      if(seq!==state.seq)return;
+      state.phase="approaching";render(announcement("next"));
+      later(()=>{state.index+=step();arriveHere();},650,seq);
+    });
+    return;
+  }
   stopAuto();state.seq++;clearTimers();
   if(atTerminal()){arriveHere();return;}
-  setNextBusy(true); // 立即反饋：按鈕禁用+文案變化，LCD 同步切「下一站/行駛中」
-  state.phase="running";
-  const ann=announce("next","depart");
-  const seq=state.seq;
-  // 等「下一站」中英報站播完才到站；語音關閉時維持約1.4秒
-  Promise.all([ann.speechDone,sleep(750)]).then(()=>{
-    if(seq!==state.seq)return;
-    state.phase="approaching";render(announcement("next"));
-    later(()=>{state.index+=step();arriveHere();},650,seq);
-  });
+  state.enroute=true;state.phase="running";
+  announce("next","depart");
+  refreshControls();
 }
 function goPrev(){
-  stopAuto();state.seq++;clearTimers();
+  state.enroute=false;stopAuto();state.seq++;clearTimers();
   const t=state.index-step();
   if(t<0||t>=STATIONS.length)return;
   state.index=t;arriveHere();
 }
-function jumpTo(i){stopAuto();state.seq++;clearTimers();state.index=i;arriveHere();}
+function jumpTo(i){state.enroute=false;stopAuto();state.seq++;clearTimers();state.index=i;arriveHere();}
 function setDirection(d){
   if(state.direction===d)return;
-  stopAuto();state.seq++;clearTimers();state.direction=d;state.phase="dwell";setNextBusy(false);
+  state.enroute=false;stopAuto();state.seq++;clearTimers();state.direction=d;state.phase="dwell";setNextBusy(false);
   announce(atTerminal()?"arrive":"next","depart");
 }
 function startAuto(){
