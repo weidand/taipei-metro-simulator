@@ -179,12 +179,12 @@ function setAmbient(on){
   }
 }
 
-/* ===== TTS：zh-TW 女聲優先，語速 0.92 =====
+/* ===== TTS：第一版人聲，zh-TW 優先，語速 0.95 =====
    相容性重點：
    - getVoices() 在 Chrome／Android 常先回空陣列，之後才觸發 voiceschanged
    - cancel() 後立刻 speak() 在部分 Android Chrome 會吞掉第一句，故短暫延遲
    - 用序號避免舊 utterance 的 onend 清掉新一句的高亮 */
-let cachedVoices=[],speechSeq=0;
+let cachedVoices=[],speechSeq=0,speechDone=null;
 function refreshVoices(){
   try{cachedVoices=("speechSynthesis" in window&&window.speechSynthesis.getVoices())||[];}
   catch(e){cachedVoices=[];}
@@ -192,44 +192,55 @@ function refreshVoices(){
 }
 function pickVoice(lang){
   const voices=cachedVoices.length?cachedVoices:refreshVoices();
-  const norm=v=>String(v||"").replace(/_/g,"-").toLowerCase();
-  const base=lang.split("-")[0].toLowerCase();
-  const cands=voices.filter(v=>norm(v.lang).startsWith(base));
-  if(!cands.length)return null;
-  const exact=cands.filter(v=>norm(v.lang)===lang.toLowerCase());
-  const pool=exact.length?exact:cands;
-  const female=/female|woman|mei-jia|yating|hsiao|ting|yu-shu|女/i;
-  return pool.find(v=>female.test(v.name)&&v.localService)
-      || pool.find(v=>female.test(v.name))
-      || pool.find(v=>v.localService)
-      || pool[0];
+  if(lang.toLowerCase().startsWith("zh")){
+    return voices.find(v=>/^zh[-_]TW/i.test(v.lang))
+        || voices.find(v=>/^zh/i.test(v.lang))
+        || null;
+  }
+  const base=lang.split("-")[0];
+  return voices.find(v=>new RegExp("^"+base,"i").test(v.lang))||null;
 }
 function stopSpeech(){
   speechSeq++;
+  if(speechDone){const done=speechDone;speechDone=null;done();}
   try{if("speechSynthesis" in window)window.speechSynthesis.cancel();}catch(e){}
   highlightLine(-1);
 }
 function speakLines(lines){
-  if(!state.voice||!("speechSynthesis" in window))return;
+  if(!state.voice||!("speechSynthesis" in window))return Promise.resolve();
+  if(speechDone){const done=speechDone;speechDone=null;done();}
   const seq=++speechSeq;
-  try{
-    window.speechSynthesis.cancel();
-    if(window.speechSynthesis.resume)window.speechSynthesis.resume();
-    const speakable=state.six?lines:lines.slice(0,2);
-    setTimeout(()=>{
-      if(seq!==speechSeq||!state.voice||document.hidden)return;
-      speakable.forEach((line,i)=>{
-        const voice=pickVoice(line.lang);
-        if(!voice&&(line.lang.startsWith("nan")||line.lang.startsWith("hak")))return; // 無台/客語語音只顯示文字
-        const u=new SpeechSynthesisUtterance(line.text);
-        u.lang=line.lang;if(voice)u.voice=voice;
-        u.rate=0.92;u.pitch=line.lang.startsWith("zh")?1.05:1.0;
-        u.onstart=()=>{if(seq===speechSeq)highlightLine(i);};
-        u.onend=u.onerror=()=>{if(seq===speechSeq)highlightLine(-1);};
-        window.speechSynthesis.speak(u);
-      });
-    },70);
-  }catch(e){/* 無 TTS 或被瀏覽器拒絕時靜默降級，只顯示文字 */}
+  return new Promise(resolve=>{
+    let finished=false;
+    const finish=()=>{if(!finished){finished=true;if(speechDone===finish)speechDone=null;resolve();}};
+    speechDone=finish;
+    try{
+      window.speechSynthesis.cancel();
+      if(window.speechSynthesis.resume)window.speechSynthesis.resume();
+      const speakable=(state.six?lines:lines.slice(0,2))
+        .filter(line=>pickVoice(line.lang)||!(line.lang.startsWith("nan")||line.lang.startsWith("hak")));
+      if(!speakable.length){finish();return;}
+      // 保底逾時：部分瀏覽器不觸發 onend，避免狀態機卡住；依字數估算且留足時間
+      const est=speakable.reduce((n,l)=>n+Math.max(1800,l.text.length*260),1200);
+      setTimeout(()=>{if(seq===speechSeq)finish();},est);
+      setTimeout(()=>{
+        if(seq!==speechSeq||!state.voice||document.hidden){finish();return;}
+        let remaining=speakable.length;
+        speakable.forEach((line,i)=>{
+          const voice=pickVoice(line.lang);
+          const u=new SpeechSynthesisUtterance(line.text);
+          u.lang=line.lang;if(voice)u.voice=voice;
+          u.rate=0.95;u.pitch=1.0;
+          u.onstart=()=>{if(seq===speechSeq)highlightLine(i);};
+          u.onend=u.onerror=()=>{
+            if(seq===speechSeq)highlightLine(-1);
+            if(--remaining<=0&&seq===speechSeq)finish();
+          };
+          window.speechSynthesis.speak(u);
+        });
+      },70);
+    }catch(e){finish();}
+  });
 }
 function highlightLine(i){
   els.langLines.querySelectorAll(".lang-line").forEach((n,j)=>n.classList.toggle("speaking",j===i));
@@ -286,9 +297,10 @@ function announce(kind,chimeKind){
   const ann=announcement(kind);
   render(ann);
   const wait=chime(chimeKind||(kind==="arrive"?"arrive":"depart"));
-  setTimeout(()=>speakLines(ann.lines),wait);
+  ann.speechDone=new Promise(resolve=>setTimeout(()=>speakLines(ann.lines).then(resolve),wait));
   return ann;
 }
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ===== 狀態機 ===== */
 function clearTimers(){state.timers.forEach(clearTimeout);state.timers=[];}
@@ -304,29 +316,35 @@ function arriveHere(){
   state.phase="dwell";setNextBusy(false);
   announce("arrive","arrive");
 }
-function departCycle(seq){ // 自動運行一站：關門→行駛→進站→停靠→循環
+async function departCycle(seq){ // 自動運行一站：等報站播完才進下一階段，不截斷人聲
   if(atTerminal()){stopAuto();arriveHere();return;}
   state.phase="closing";render(announcement("next"));chime("close");
-  later(()=>{
-    state.phase="running";announce("next","depart");
-    later(()=>{
-      state.phase="approaching";render(announcement("next"));
-      later(()=>{
-        state.index+=step();state.phase="dwell";announce("arrive","arrive");
-        later(()=>{if(state.auto)departCycle(seq);},4200,seq);
-      },1700,seq);
-    },3000,seq);
-  },1200,seq);
+  await sleep(1200);if(seq!==state.seq||!state.auto)return;
+  state.phase="running";
+  const nextAnn=announce("next","depart");
+  await Promise.all([nextAnn.speechDone,sleep(3000)]);
+  if(seq!==state.seq||!state.auto)return;
+  state.phase="approaching";render(announcement("next"));
+  await sleep(900);if(seq!==state.seq||!state.auto)return;
+  state.index+=step();state.phase="dwell";
+  const arriveAnn=announce("arrive","arrive");
+  await Promise.all([arriveAnn.speechDone,sleep(4200)]);
+  if(seq===state.seq&&state.auto)departCycle(seq);
 }
 function goNext(){
   if(state.nextBusy)return; // 連點/連按方向鍵不疊加
   stopAuto();state.seq++;clearTimers();
   if(atTerminal()){arriveHere();return;}
   setNextBusy(true); // 立即反饋：按鈕禁用+文案變化，LCD 同步切「下一站/行駛中」
-  state.phase="running";announce("next","depart");
+  state.phase="running";
+  const ann=announce("next","depart");
   const seq=state.seq;
-  later(()=>{state.phase="approaching";render(announcement("next"));
-    later(()=>{state.index+=step();arriveHere();},650,seq);},750,seq); // 總計約1.4秒到站
+  // 等「下一站」中英報站播完才到站；語音關閉時維持約1.4秒
+  Promise.all([ann.speechDone,sleep(750)]).then(()=>{
+    if(seq!==state.seq)return;
+    state.phase="approaching";render(announcement("next"));
+    later(()=>{state.index+=step();arriveHere();},650,seq);
+  });
 }
 function goPrev(){
   stopAuto();state.seq++;clearTimers();
