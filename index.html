@@ -1493,7 +1493,6 @@ function refreshControls(){
   els.btnVoice.textContent=state.voice?T("voiceOn","🔊 語音報站：開"):T("voiceOff","🔇 語音報站：關");
   els.btnSix.textContent=state.six?T("sixOn","🌐 六語模式：開"):T("sixOff","🌐 六語模式：關");
   els.btnAmbient.textContent=state.ambient?T("ambOn","🚇 車廂環境音：開"):T("ambOff","🚇 車廂環境音：關");
-  if(!state.nextBusy)els.btnNext.textContent=T("next","下一站 ⏭");
 }
 function render(ann){
   const c=cur(),n=nextSt(),term=TERMINALS[state.direction];
