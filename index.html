@@ -309,6 +309,39 @@ button.sf-btn{font-family:inherit;cursor:pointer}
 .fare-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .fare-chips button{border:1px solid #cfe3f2;background:#f4faff;color:#33536e;font-family:inherit;font-weight:800;font-size:.85rem;border-radius:999px;padding:6px 12px;cursor:pointer}
 .fare-chips button:hover{background:var(--blue-soft)}
+
+/* ===== 時刻表 ===== */
+.tt-card{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(20,50,80,.08);padding:24px;max-width:920px;margin:0 auto}
+.tt-lines{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tt-lines button{border:1.5px solid var(--line);background:#fbfdff;color:#33536e;font-family:inherit;font-weight:800;font-size:.92rem;border-radius:999px;padding:8px 14px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.tt-lines button .line-badge{font-size:.72rem}
+.tt-lines button.active{border-color:var(--ttc,#0070bd);background:var(--tts,#e8f3fb);color:#10293e;box-shadow:0 4px 12px rgba(20,50,80,.12)}
+.tt-controls{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-end;margin-top:18px}
+.tt-field{display:flex;flex-direction:column;gap:7px}
+.tt-field>span{font-weight:800;color:#33536e;font-size:.92rem;text-align:left}
+.tt-seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.tt-seg button{border:0;background:#fbfdff;color:#33536e;font-family:inherit;font-weight:800;font-size:.95rem;padding:11px 16px;cursor:pointer}
+.tt-seg button.active{background:var(--ttc,#0070bd);color:#fff}
+.tt-station{position:relative;flex:1 1 220px;max-width:300px}
+.tt-station input{font-family:inherit;font-size:1.02rem;font-weight:700;color:#10293e;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fbfdff;width:100%;box-sizing:border-box}
+.tt-station input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.tt-summary{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px;text-align:center}
+.tt-summary .fr-box{background:var(--tts,#e8f3fb);border:1px solid #d7e9f6;border-radius:14px;padding:12px 18px;min-width:110px}
+.tt-summary .fr-label{font-size:.8rem;font-weight:800;color:#5b7a94;letter-spacing:.08em}
+.tt-summary .fr-value{font-size:1.45rem;font-weight:900;color:#10293e;margin-top:3px;line-height:1.15}
+.tt-summary .fr-value small{font-size:.82rem;font-weight:800;color:#5b7a94}
+.tt-head{text-align:center;margin-top:18px;font-weight:900;color:#10293e;font-size:1.08rem}
+.tt-grid{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tt-row{display:flex;align-items:stretch;border-top:1px solid #e8f0f6}
+.tt-row:first-child{border-top:0}
+.tt-hour{flex:0 0 58px;display:flex;align-items:center;justify-content:center;background:var(--tts,#e8f3fb);font-weight:900;font-size:1.15rem;color:#10293e}
+.tt-mins{display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px;align-items:center}
+.tt-min{font-variant-numeric:tabular-nums;font-weight:800;color:#24435c;background:#f4faff;border:1px solid #e0eef8;border-radius:8px;padding:4px 8px;min-width:34px;text-align:center}
+.tt-min.past{opacity:.38}
+.tt-min.next{background:var(--ttc,#0070bd);color:#fff;border-color:var(--ttc,#0070bd);box-shadow:0 4px 12px rgba(20,50,80,.25);transform:scale(1.08)}
+.tt-note{text-align:center;color:var(--muted);font-size:.85rem;margin-top:14px;line-height:1.7}
+@media(max-width:640px){.tt-card{padding:18px 14px}.tt-hour{flex-basis:46px;font-size:1rem}.tt-min{padding:3px 6px;min-width:30px}}
+
 .about-wrap{max-width:920px;margin:0 auto;text-align:left}
 .about-hero{text-align:center;padding:26px 18px 8px}
 .about-hero .ab-logo{display:flex;justify-content:center;margin-bottom:10px}
@@ -381,6 +414,7 @@ button.sf-btn{font-family:inherit;cursor:pointer}
     <div class="home-nav">
       <button type="button" id="nav-map" data-i18n="navMap">路網圖</button>
       <button type="button" id="nav-fare" data-i18n="navFare">票價計算</button>
+      <button type="button" id="nav-timetable" data-i18n="navTimetable">時刻表</button>
       <button type="button" id="nav-about" data-i18n="navAbout">關於本站</button>
     </div>
     <div class="line-grid" id="line-grid">
@@ -934,6 +968,36 @@ button.sf-btn{font-family:inherit;cursor:pointer}
     </section>
   </div>
 </div>
+<div id="timetable-view" hidden>
+  <div class="page-view">
+    <button type="button" class="back-btn" id="btn-home-timetable" data-i18n="back">← 返回主頁</button>
+    <section class="view-section" id="timetable-sec">
+      <h2 data-i18n="ttH">🕐 時刻表</h2>
+      <p class="sec-sub">選路線、方向與車站，查看推算發車時刻。尖峰班距較密、離峰與深夜較疏，下一班會依台北時間自動高亮。</p>
+      <div class="tt-card" id="tt-card">
+        <div class="tt-lines" id="tt-lines"></div>
+        <div class="tt-controls">
+          <div class="tt-field"><span>方向</span><div class="tt-seg" id="tt-dir"></div></div>
+          <div class="tt-field tt-station"><span>車站</span>
+            <input id="tt-station" type="text" placeholder="搜尋站名／英文／站號" autocomplete="off">
+            <div class="fare-drop" id="tt-drop" hidden></div>
+          </div>
+          <div class="tt-field"><span>平日／假日</span><div class="tt-seg" id="tt-day">
+            <button type="button" data-day="weekday">平日</button><button type="button" data-day="holiday">假日</button>
+          </div></div>
+        </div>
+        <div class="tt-summary">
+          <div class="fr-box"><div class="fr-label">首班車</div><div class="fr-value" id="tt-first">—</div></div>
+          <div class="fr-box"><div class="fr-label">末班車</div><div class="fr-value" id="tt-last">—</div></div>
+          <div class="fr-box"><div class="fr-label">下一班（台北時間 <span id="tt-now">—</span>）</div><div class="fr-value" id="tt-next">—</div></div>
+        </div>
+        <p class="tt-head" id="tt-head"></p>
+        <div class="tt-grid" id="tt-grid"></div>
+        <p class="tt-note">推算時刻表，僅供參考，實際以各捷運公司公告為準。班距依尖峰／離峰／深夜時段推算，實際發車時刻可能因調度、天候與活動調整；跨午夜班次以 24 時制顯示（如 24:05）。</p>
+      </div>
+    </section>
+  </div>
+</div>
 <div id="about-view" hidden>
   <div class="page-view">
     <button type="button" class="back-btn" id="btn-home-about" data-i18n="back">← 返回主頁</button>
@@ -942,7 +1006,7 @@ button.sf-btn{font-family:inherit;cursor:pointer}
         <div class="ab-logo"><svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="原創軌道波浪圖標"><path d="M6 26 Q18 12 32 26 T58 26" stroke="#0070bd" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M6 40 Q18 26 32 40 T58 40" stroke="#00a99d" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="18" cy="19" r="4.5" fill="#fff" stroke="#0070bd" stroke-width="3"/><circle cx="46" cy="47" r="4.5" fill="#fff" stroke="#00a99d" stroke-width="3"/></svg></div>
         <h2 data-i18n="navAbout">關於本站</h2>
         <p class="ab-sub">台北捷運報站模擬器 · 探索台北軌道脈絡，體驗地道廣播</p>
-        <div class="about-meta"><span class="on">● v1.0.0 運行中</span><span>最後更新：2026-12-31</span><span>tpmetro.cc.cd</span></div>
+        <div class="about-meta"><span class="on">● v1.1.0 運行中</span><span>最後更新：2026-12-31</span><span>tpmetro.cc.cd</span></div>
       </div>
       <div class="about-card">
         <h3>🚇 本站介紹</h3>
@@ -995,8 +1059,12 @@ button.sf-btn{font-family:inherit;cursor:pointer}
       </div>
       <div class="about-card">
         <h3>📋 更新日誌</h3>
-        <p><b>v1.0.0（2026-12-31）</b>：八線模擬器、路網圖、票價計算、五語介面與 LED 點陣屏正式上線，部署於 tpmetro.cc.cd。</p>
+        <p><b>v1.1.0（2026-12-31）</b>：新增時刻表（八線推算發車時刻、下一班高亮）。<b>v1.0.0</b>：八線模擬器、路網圖、票價計算、五語介面與 LED 點陣屏正式上線。</p>
         <div class="about-links"><button type="button" id="btn-changelog-about">查看完整更新日誌 →</button></div>
+      </div>
+      <div class="about-card">
+        <h3>🙏 致謝</h3>
+        <p>時刻表的形式參考了 Eric Yu 的<a href="https://ericyu.org/TaipeiMetroTime/" target="_blank" rel="noopener noreferrer">台北捷運時刻表</a>（ericyu.org/TaipeiMetroTime），本站的時刻為自行依班距推算，感謝前輩的作品給了靈感。</p>
       </div>
       <div class="about-card">
         <h3>⚠️ 免責聲明</h3>
@@ -1635,7 +1703,7 @@ buildRoute();
 
 /* ===== 主頁 ↔ 模擬器切換 ===== */
 (function(){
-  const views={home:$("home-view"),sim:$("sim-view"),map:$("map-view"),fare:$("fare-view"),about:$("about-view")};
+  const views={home:$("home-view"),sim:$("sim-view"),map:$("map-view"),fare:$("fare-view"),timetable:$("timetable-view"),about:$("about-view")};
   const homeView=views.home,simView=views.sim,toast=$("toast");
   let currentView="home";
   function stopSimAudio(){
@@ -1648,6 +1716,7 @@ buildRoute();
     if(name==="sim")return "#/line/"+(state.lineCode||"BL");
     if(name==="map")return "#/map";
     if(name==="fare")return "#/fare";
+    if(name==="timetable")return "#/timetable";
     if(name==="about")return "#/about";
     return "#/";
   }
@@ -1674,6 +1743,7 @@ buildRoute();
       showView("sim",{push:false});
     }else if(h==="#/map")showView("map",{push:false});
     else if(h==="#/fare")showView("fare",{push:false});
+    else if(h==="#/timetable")showView("timetable",{push:false});
     else if(h==="#/about")showView("about",{push:false});
     else showView("home",{push:false});
   }
@@ -1692,11 +1762,13 @@ buildRoute();
   $("btn-home").addEventListener("click",showHome);
   $("btn-home-map").addEventListener("click",showHome);
   $("btn-home-fare").addEventListener("click",showHome);
+  $("btn-home-timetable").addEventListener("click",showHome);
   $("btn-home-about").addEventListener("click",showHome);
   $("entry-map").addEventListener("click",()=>showView("map"));
   $("entry-fare").addEventListener("click",()=>showView("fare"));
   applyRoute(); /* 首次載入按 hash 開對應視圖 */
   $("nav-about").addEventListener("click",()=>showView("about"));
+  $("nav-timetable").addEventListener("click",()=>showView("timetable"));
   /* ===== 路網圖縮放 + 點擊板南線進入模擬器 ===== */
   (function(){
     const inner=$("map-inner"),scroller=$("map-scroll");
@@ -1927,14 +1999,151 @@ buildRoute();
   })();
 })();
 
+
+/* ===== 時刻表（推算）：首末班 + 尖峰/離峰/深夜班距，站序位置偏移 =====
+   形式參考 Eric Yu 台北捷運時刻表 https://ericyu.org/TaipeiMetroTime/ ，時刻為本站自行推算 */
+(function(){
+  const ORDER=["BR","R","G","O","BL","Y","A","LB"];
+  /* first/last=起訖站發車（分）；peak/off/late=班距（分）；per=每站行駛偏移（分） */
+  const CFG={
+    BR:{first:360,last:1440,peak:[4,3],off:7,late:12,per:2},
+    R:{first:360,last:1440,peak:[4,3],off:7,late:12,per:2},
+    G:{first:360,last:1440,peak:[5],off:8,late:12,per:2},
+    O:{first:360,last:1440,peak:[5,6],off:8,late:12,per:2},
+    BL:{first:360,last:1440,peak:[4,3],off:7,late:12,per:2},
+    Y:{first:360,last:1440,peak:[6],off:10,late:15,per:2.2},
+    A:{first:330,last:1380,peak:[6],off:10,late:15,per:3.5},
+    LB:{first:360,last:1440,peak:[6],off:10,late:15,per:2.5}
+  };
+  function linePaths(code){
+    if(code==="BL")return [BL_STATIONS.map(s=>[s.code,s.zh,s.en])];
+    return LINES[code].paths.map(p=>p[1]);
+  }
+  function lineStations(code){
+    const seen=new Map();
+    for(const path of linePaths(code))for(const [c,zh,en] of path)
+      if(!seen.has(c))seen.set(c,{code:c,zh,en});
+    return [...seen.values()];
+  }
+  /* 站距步數：以各路徑相鄰站建圖，BFS 自起點站（支線自動經轉乘站計步） */
+  function stepsFrom(code,originCode){
+    const adj=new Map();
+    for(const path of linePaths(code))for(let i=0;i<path.length;i++){
+      const c=path[i][0];if(!adj.has(c))adj.set(c,[]);
+      if(i>0)adj.get(c).push(path[i-1][0]);
+      if(i<path.length-1)adj.get(c).push(path[i+1][0]);
+    }
+    const dist=new Map([[originCode,0]]),q=[originCode];
+    while(q.length){const c=q.shift();
+      for(const n of adj.get(c)||[])if(!dist.has(n)){dist.set(n,dist.get(c)+1);q.push(n);}}
+    return dist;
+  }
+  function headway(cfg,t,holiday,i){
+    if(t>=1380)return cfg.late;                       /* 23:00 後 */
+    if(!holiday&&((t>=420&&t<540)||(t>=1020&&t<1170))) /* 尖峰 07–09、17–19:30 */
+      return cfg.peak[i%cfg.peak.length];
+    return cfg.off;
+  }
+  function genTimes(code,dirIdx,stationCode,holiday){
+    const cfg=CFG[code],main=linePaths(code)[0];
+    const termini=[main[0],main[main.length-1]];
+    const dest=termini[dirIdx],origin=termini[1-dirIdx];
+    const steps=stepsFrom(code,origin[0]).get(stationCode)??0;
+    const offset=Math.round(steps*cfg.per);
+    const times=[];let t=cfg.first,i=0;
+    while(t<=cfg.last){times.push(t+offset);t+=headway(cfg,t,holiday,i++);}
+    return{times,dest,origin,offset};
+  }
+  function taipeiNow(){
+    const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",hour12:false,
+      weekday:"short",hour:"2-digit",minute:"2-digit"}).formatToParts(new Date());
+    const get=k=>parts.find(p=>p.type===k).value;
+    return{min:(+get("hour")%24)*60+(+get("minute")),
+      holiday:["Sat","Sun"].includes(get("weekday"))};
+  }
+  const fmt=t=>String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");
+  const SIMP={"廣":"广","宮":"宫","臺":"台","車":"车","門":"门","國":"国","紀":"纪","館":"馆","義":"义","東":"东","萬":"万","蘆":"芦","迴":"回","龍":"龙","鶯":"莺","峽":"峡","場":"场","機":"机","園":"园","區":"区","業":"业","產":"产","莊":"庄","頭":"头","橋":"桥","鐵":"铁","運":"运","線":"线","環":"环","灣":"湾","雙":"双","連":"连","權":"权","圓":"圆","劍":"剑","關":"关","圍":"围","樹":"树","復":"复","崗":"岗","巖":"岩","陽":"阳","貿":"贸","廈":"厦","學":"学","醫":"医","長":"长","體":"体","鳳":"凤","輔":"辅","慶":"庆","賢":"贤","靈":"灵","龜":"龟","埔":"埔","唭":"唭"};
+  const norm=q=>[...String(q).trim().toLowerCase()].map(c=>SIMP[c]||c).join("").replace(/[\s\/／·・-]/g,"");
+
+  const state={code:"BL",dir:1,station:"BL12",holiday:taipeiNow().holiday};
+  const linesEl=$("tt-lines"),dirEl=$("tt-dir"),dayEl=$("tt-day"),
+        input=$("tt-station"),drop=$("tt-drop"),card=$("tt-card");
+  linesEl.innerHTML=ORDER.map(c=>'<button type="button" data-code="'+c+'">'+
+    '<span class="line-badge" style="background:'+LINES[c].color+'">'+c+'</span>'+LINES[c].zh+'</button>').join("");
+  linesEl.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    state.code=b.dataset.code;state.dir=1;
+    state.station=LINES[state.code].start;render();
+  }));
+  dayEl.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    state.holiday=b.dataset.day==="holiday";render();
+  }));
+  function stationObj(){return lineStations(state.code).find(s=>s.code===state.station);}
+  function showDrop(showAll){
+    const q=showAll?"":norm(input.value);
+    const hits=lineStations(state.code).filter(st=>!q||
+      (norm(st.zh)+norm(st.en)+st.code.toLowerCase()).includes(q));
+    drop.innerHTML=hits.length?hits.map(st=>
+      '<button type="button" data-code="'+st.code+'">'+
+      '<span class="line-badge" style="background:'+LINES[state.code].color+'">'+st.code+'</span>'+
+      '<span>'+st.zh+'</span><span class="fd-en">'+st.en+'</span></button>').join("")
+      :'<button type="button" disabled>找不到車站</button>';
+    drop.hidden=false;
+    drop.querySelectorAll("button[data-code]").forEach(b=>b.addEventListener("click",()=>{
+      state.station=b.dataset.code;drop.hidden=true;render();
+    }));
+  }
+  input.addEventListener("focus",()=>{input.select();showDrop(true);});
+  input.addEventListener("input",()=>showDrop(false));
+  input.addEventListener("keydown",e=>{if(e.key==="Escape")drop.hidden=true;});
+  input.addEventListener("blur",()=>setTimeout(()=>{drop.hidden=true;
+    const st=stationObj();if(st)input.value=st.zh;},180));
+
+  function render(){
+    const L=LINES[state.code],st=stationObj();
+    card.style.setProperty("--ttc",L.color);card.style.setProperty("--tts",L.soft);
+    linesEl.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.code===state.code));
+    const main=linePaths(state.code)[0];
+    const termini=[main[0],main[main.length-1]];
+    dirEl.innerHTML=termini.map((t,i)=>'<button type="button" data-dir="'+i+'"'+
+      (i===state.dir?' class="active"':'')+'>往'+t[1]+'</button>').join("");
+    dirEl.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+      state.dir=+b.dataset.dir;render();}));
+    dayEl.querySelectorAll("button").forEach(b=>
+      b.classList.toggle("active",(b.dataset.day==="holiday")===state.holiday));
+    if(st&&document.activeElement!==input)input.value=st.zh;
+
+    const{times,dest}=genTimes(state.code,state.dir,state.station,state.holiday);
+    const now=taipeiNow(),isToday=now.holiday===state.holiday;
+    const nextT=isToday?times.find(t=>t>now.min):undefined;
+    $("tt-first").textContent=fmt(times[0]);
+    $("tt-last").textContent=fmt(times[times.length-1]);
+    $("tt-now").textContent=fmt(now.min);
+    $("tt-next").innerHTML=!isToday?'<small>切換至'+(now.holiday?"假日":"平日")+'查看</small>'
+      :nextT!==undefined?fmt(nextT)+'<small> · 約 '+(nextT-now.min)+' 分鐘後</small>'
+      :'<small>今日班次已結束</small>';
+    $("tt-head").textContent=L.zh+" "+(st?st.zh+" "+st.code:"")+" 站 · 往"+dest[1]+" · "+
+      (state.holiday?"假日":"平日")+"時刻表（共 "+times.length+" 班）";
+    const byHour=new Map();
+    for(const t of times){const h=Math.floor(t/60);
+      if(!byHour.has(h))byHour.set(h,[]);byHour.get(h).push(t);}
+    $("tt-grid").innerHTML=[...byHour.entries()].map(([h,ts])=>
+      '<div class="tt-row"><div class="tt-hour">'+h+'</div><div class="tt-mins">'+
+      ts.map(t=>'<span class="tt-min'+(t===nextT?" next":isToday&&t<=now.min?" past":"")+
+        '"'+(t===nextT?' id="tt-next-chip" title="下一班 '+fmt(t)+'"':"")+'>'+
+        String(t%60).padStart(2,"0")+"</span>").join("")+"</div></div>").join("");
+  }
+  render();
+  setInterval(()=>{if(!$("timetable-view").hidden)render();},60000);
+})();
+
 /* ===== i18n 五語切換 ===== */
 (function(){
 var D={
-"zh-Hant":{title:"台北捷運報站模擬器",slogan:"探索台北軌道脈絡，體驗地道廣播",navMap:"路網圖",navFare:"票價計算",navAbout:"關於本站",mapTitle:"捷運路網圖",fareTitle:"票價計算",openMap:"開啟路網圖 →",startFare:"開始計算 →",mapH:"🗺️ 捷運路網圖",fareH:"🎫 票價計算",back:"← 返回主頁",prev:"⏮ 上一站",next:"下一站 ⏭",auto:"▶ 自動運行",voice:"🔊 語音報站",six:"🌐 六語模式",ambient:"🚇 車廂環境音",replay:"🔁 重播報站",zoomOut:"－ 縮小",zoomReset:"還原",zoomIn:"＋ 放大",footSocial:"社交媒体",footSupport:"项目支持",footGithub:"GitHub",footFeedback:"意见反馈",footChangelog:"更新日誌",footRun:"本站已稳定运行 {d} 天",footDisclaimer:"声明：本站为捷运爱好者个人非商业作品，与台北大众捷运公司、新北捷运公司、桃园捷运公司无关。站名、标志及相关商标归其权利人所有；提示音与环境音皆为程序合成，语音为浏览器合成播报，非官方录音。站名、转乘与票价仅供模拟体验，实际信息以各捷运公司官方公告为准。如权利人认为本站内容存在侵权，请联系作者处理。"},
-"zh-Hans":{title:"台北捷运报站模拟器",slogan:"探索台北轨道脉络，体验地道广播",navMap:"路网图",navFare:"票价计算",navAbout:"关于本站",mapTitle:"捷运路网图",fareTitle:"票价计算",openMap:"开启路网图 →",startFare:"开始计算 →",mapH:"🗺️ 捷运路网图",fareH:"🎫 票价计算",back:"← 返回主页",prev:"⏮ 上一站",next:"下一站 ⏭",auto:"▶ 自动运行",voice:"🔊 语音报站",six:"🌐 六语模式",ambient:"🚇 车厢环境音",replay:"🔁 重播报站",zoomOut:"－ 缩小",zoomReset:"还原",zoomIn:"＋ 放大",footSocial:"社交媒体",footSupport:"项目支持",footGithub:"GitHub",footFeedback:"意见反馈",footChangelog:"更新日志",footRun:"本站已稳定运行 {d} 天",footDisclaimer:"声明：本站为捷运爱好者个人非商业作品，与台北大众捷运公司、新北捷运公司、桃园捷运公司无关。站名、标志及相关商标归其权利人所有；提示音与环境音皆为程序合成，语音为浏览器合成播报，非官方录音。站名、转乘与票价仅供模拟体验，实际信息以各捷运公司官方公告为准。如权利人认为本站内容存在侵权，请联系作者处理。"},
-en:{title:"Taipei Metro Announcement Simulator",slogan:"Explore Taipei's metro, hear authentic announcements",navMap:"Network Map",navFare:"Fare Calculator",navAbout:"About",mapTitle:"Network Map",fareTitle:"Fare Calculator",openMap:"Open map →",startFare:"Calculate →",mapH:"🗺️ Network Map",fareH:"🎫 Fare Calculator",back:"← Home",prev:"⏮ Previous",next:"Next ⏭",auto:"▶ Auto Run",voice:"🔊 Voice",six:"🌐 Six Languages",ambient:"🚇 Train Ambience",replay:"🔁 Replay",zoomOut:"－ Zoom Out",zoomReset:"Reset",zoomIn:"＋ Zoom In",footSocial:"Social",footSupport:"Support",footGithub:"GitHub",footFeedback:"Feedback",footChangelog:"Changelog",footRun:"Running steadily for {d} day(s)",footDisclaimer:"Disclaimer: a non-commercial fan project, not affiliated with Taipei Metro, New Taipei Metro, or Taoyuan Metro. Station names, logos and trademarks belong to their owners. Chimes and ambience are synthesized; announcements use browser TTS, not official recordings. Station, transfer and fare info is for simulation only — see official announcements. Rights holders: please contact the author about any concern."},
-ja:{title:"台北メトロ案内放送シミュレーター",slogan:"台北の地下鉄を巡り、本格的な放送を体験",navMap:"路線図",navFare:"運賃計算",navAbout:"このサイトについて",mapTitle:"路線図",fareTitle:"運賃計算",openMap:"路線図を開く →",startFare:"計算する →",mapH:"🗺️ 路線図",fareH:"🎫 運賃計算",back:"← ホーム",prev:"⏮ 前の駅",next:"次の駅 ⏭",auto:"▶ 自動運転",voice:"🔊 音声案内",six:"🌐 六言語モード",ambient:"🚇 車内環境音",replay:"🔁 再生",zoomOut:"－ 縮小",zoomReset:"リセット",zoomIn:"＋ 拡大",footSocial:"ソーシャル",footSupport:"サポート",footGithub:"GitHub",footFeedback:"フィードバック",footChangelog:"更新履歴",footRun:"安定稼働 {d} 日目",footDisclaimer:"免責：非営利のファン作品であり、台北メトロ・新北メトロ・桃園メトロとは無関係です。駅名・ロゴ・商標は各権利者に帰属します。案内音は合成、放送はブラウザTTSで公式録音ではありません。情報はシミュレーション用です。"},
-ko:{title:"타이베이 MRT 안내방송 시뮬레이터",slogan:"타이베이 지하철을 탐험하고 생생한 안내방송 체험",navMap:"노선도",navFare:"요금 계산",navAbout:"소개",mapTitle:"노선도",fareTitle:"요금 계산",openMap:"노선도 열기 →",startFare:"계산하기 →",mapH:"🗺️ 노선도",fareH:"🎫 요금 계산",back:"← 홈",prev:"⏮ 이전 역",next:"다음 역 ⏭",auto:"▶ 자동 운행",voice:"🔊 음성 안내",six:"🌐 6개 언어 모드",ambient:"🚇 열차 환경음",replay:"🔁 다시 듣기",zoomOut:"－ 축소",zoomReset:"초기화",zoomIn:"＋ 확대",footSocial:"소셜",footSupport:"지원",footGithub:"GitHub",footFeedback:"의견 보내기",footChangelog:"업데이트 기록",footRun:"안정 운영 {d}일째",footDisclaimer:"고지: 비영리 팬 작품으로 타이베이·신베이·타오위안 MRT와 무관합니다. 역명·로고·상표는 각 권리자에게 귀속됩니다. 안내음은 합성, 방송은 브라우저 TTS로 공식 녹음이 아닙니다. 정보는 시뮬레이션용입니다."}};
+"zh-Hant":{title:"台北捷運報站模擬器",slogan:"探索台北軌道脈絡，體驗地道廣播",navMap:"路網圖",navFare:"票價計算",navAbout:"關於本站",navTimetable:"時刻表",ttH:"🕐 時刻表",mapTitle:"捷運路網圖",fareTitle:"票價計算",openMap:"開啟路網圖 →",startFare:"開始計算 →",mapH:"🗺️ 捷運路網圖",fareH:"🎫 票價計算",back:"← 返回主頁",prev:"⏮ 上一站",next:"下一站 ⏭",auto:"▶ 自動運行",voice:"🔊 語音報站",six:"🌐 六語模式",ambient:"🚇 車廂環境音",replay:"🔁 重播報站",zoomOut:"－ 縮小",zoomReset:"還原",zoomIn:"＋ 放大",footSocial:"社交媒体",footSupport:"项目支持",footGithub:"GitHub",footFeedback:"意见反馈",footChangelog:"更新日誌",footRun:"本站已稳定运行 {d} 天",footDisclaimer:"声明：本站为捷运爱好者个人非商业作品，与台北大众捷运公司、新北捷运公司、桃园捷运公司无关。站名、标志及相关商标归其权利人所有；提示音与环境音皆为程序合成，语音为浏览器合成播报，非官方录音。站名、转乘与票价仅供模拟体验，实际信息以各捷运公司官方公告为准。如权利人认为本站内容存在侵权，请联系作者处理。"},
+"zh-Hans":{title:"台北捷运报站模拟器",slogan:"探索台北轨道脉络，体验地道广播",navMap:"路网图",navFare:"票价计算",navAbout:"关于本站",navTimetable:"时刻表",ttH:"🕐 时刻表",mapTitle:"捷运路网图",fareTitle:"票价计算",openMap:"开启路网图 →",startFare:"开始计算 →",mapH:"🗺️ 捷运路网图",fareH:"🎫 票价计算",back:"← 返回主页",prev:"⏮ 上一站",next:"下一站 ⏭",auto:"▶ 自动运行",voice:"🔊 语音报站",six:"🌐 六语模式",ambient:"🚇 车厢环境音",replay:"🔁 重播报站",zoomOut:"－ 缩小",zoomReset:"还原",zoomIn:"＋ 放大",footSocial:"社交媒体",footSupport:"项目支持",footGithub:"GitHub",footFeedback:"意见反馈",footChangelog:"更新日志",footRun:"本站已稳定运行 {d} 天",footDisclaimer:"声明：本站为捷运爱好者个人非商业作品，与台北大众捷运公司、新北捷运公司、桃园捷运公司无关。站名、标志及相关商标归其权利人所有；提示音与环境音皆为程序合成，语音为浏览器合成播报，非官方录音。站名、转乘与票价仅供模拟体验，实际信息以各捷运公司官方公告为准。如权利人认为本站内容存在侵权，请联系作者处理。"},
+en:{title:"Taipei Metro Announcement Simulator",slogan:"Explore Taipei's metro, hear authentic announcements",navMap:"Network Map",navFare:"Fare Calculator",navAbout:"About",navTimetable:"Timetable",ttH:"🕐 Timetable",mapTitle:"Network Map",fareTitle:"Fare Calculator",openMap:"Open map →",startFare:"Calculate →",mapH:"🗺️ Network Map",fareH:"🎫 Fare Calculator",back:"← Home",prev:"⏮ Previous",next:"Next ⏭",auto:"▶ Auto Run",voice:"🔊 Voice",six:"🌐 Six Languages",ambient:"🚇 Train Ambience",replay:"🔁 Replay",zoomOut:"－ Zoom Out",zoomReset:"Reset",zoomIn:"＋ Zoom In",footSocial:"Social",footSupport:"Support",footGithub:"GitHub",footFeedback:"Feedback",footChangelog:"Changelog",footRun:"Running steadily for {d} day(s)",footDisclaimer:"Disclaimer: a non-commercial fan project, not affiliated with Taipei Metro, New Taipei Metro, or Taoyuan Metro. Station names, logos and trademarks belong to their owners. Chimes and ambience are synthesized; announcements use browser TTS, not official recordings. Station, transfer and fare info is for simulation only — see official announcements. Rights holders: please contact the author about any concern."},
+ja:{title:"台北メトロ案内放送シミュレーター",slogan:"台北の地下鉄を巡り、本格的な放送を体験",navMap:"路線図",navFare:"運賃計算",navAbout:"このサイトについて",navTimetable:"時刻表",ttH:"🕐 時刻表",mapTitle:"路線図",fareTitle:"運賃計算",openMap:"路線図を開く →",startFare:"計算する →",mapH:"🗺️ 路線図",fareH:"🎫 運賃計算",back:"← ホーム",prev:"⏮ 前の駅",next:"次の駅 ⏭",auto:"▶ 自動運転",voice:"🔊 音声案内",six:"🌐 六言語モード",ambient:"🚇 車内環境音",replay:"🔁 再生",zoomOut:"－ 縮小",zoomReset:"リセット",zoomIn:"＋ 拡大",footSocial:"ソーシャル",footSupport:"サポート",footGithub:"GitHub",footFeedback:"フィードバック",footChangelog:"更新履歴",footRun:"安定稼働 {d} 日目",footDisclaimer:"免責：非営利のファン作品であり、台北メトロ・新北メトロ・桃園メトロとは無関係です。駅名・ロゴ・商標は各権利者に帰属します。案内音は合成、放送はブラウザTTSで公式録音ではありません。情報はシミュレーション用です。"},
+ko:{title:"타이베이 MRT 안내방송 시뮬레이터",slogan:"타이베이 지하철을 탐험하고 생생한 안내방송 체험",navMap:"노선도",navFare:"요금 계산",navAbout:"소개",navTimetable:"시간표",ttH:"🕐 시간표",mapTitle:"노선도",fareTitle:"요금 계산",openMap:"노선도 열기 →",startFare:"계산하기 →",mapH:"🗺️ 노선도",fareH:"🎫 요금 계산",back:"← 홈",prev:"⏮ 이전 역",next:"다음 역 ⏭",auto:"▶ 자동 운행",voice:"🔊 음성 안내",six:"🌐 6개 언어 모드",ambient:"🚇 열차 환경음",replay:"🔁 다시 듣기",zoomOut:"－ 축소",zoomReset:"초기화",zoomIn:"＋ 확대",footSocial:"소셜",footSupport:"지원",footGithub:"GitHub",footFeedback:"의견 보내기",footChangelog:"업데이트 기록",footRun:"안정 운영 {d}일째",footDisclaimer:"고지: 비영리 팬 작품으로 타이베이·신베이·타오위안 MRT와 무관합니다. 역명·로고·상표는 각 권리자에게 귀속됩니다. 안내음은 합성, 방송은 브라우저 TTS로 공식 녹음이 아닙니다. 정보는 시뮬레이션용입니다."}};
 var MAP={"捷":"捷","運":"运","報":"报","模":"模","擬":"拟","器":"器","軌":"轨","脈":"脉","絡":"络","體":"体","驗":"验","廣":"广","線":"线","環":"环","狀":"状","機":"机","場":"场","鶯":"莺","蘆":"芦","淡":"淡","義":"义","松":"松","園":"园","覽":"览","館":"馆","車":"车","站":"站","門":"门","龍":"龙","橋":"桥","臺":"台","國":"国","紀":"纪","念":"念","東":"东","區":"区","萬":"万","華":"华","興":"兴","復":"复","忠":"忠","孝":"孝","慶":"庆","陽":"阳","陰":"阴","頂":"顶","埔":"埔","亞":"亚","醫":"医","院":"院","海":"海","寧":"宁","後":"后","埤":"埤","國父":"国父","轉":"转","乘":"乘","開":"开","關":"关","閉":"闭","側":"侧","將":"将","達":"达","終":"终","點":"点","駛":"驶","這":"这","裡":"里","麼":"么","為":"为","與":"与","無":"无","關":"关","圖":"图","標":"标","誌":"志","聲":"声","環":"环","境":"境","計":"计","價":"价","網":"网","頁":"页","返":"返","回":"回","語":"语","還":"还","縮":"缩","裡":"里","雙":"双","連":"连","遠":"远","邊":"边","進":"进","過":"过","時":"时","間":"间","請":"请","讓":"让","給":"给","後":"后","現":"现","實":"实","際":"际","資":"资","訊":"讯","僅":"仅","僅":"仅","愛":"爱","好":"好","獨":"独","開":"开","發":"发","緻":"致","網頁":"网页","還原":"还原","車廂":"车厢","廣播":"广播","顯示":"显示","系統":"系统","支援":"支援","條":"条","點":"点","選":"选","擇":"择","資訊":"资讯"};
 var lang="zh-Hant";try{lang=localStorage.getItem("tm-lang")||lang;}catch(e){}
 if(!D[lang])lang="zh-Hant";
@@ -1971,6 +2180,15 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ov.hidden)
   <div class="cl-box" role="dialog" aria-modal="true" aria-labelledby="cl-title">
     <div class="cl-head"><h3 id="cl-title" data-i18n="footChangelog">更新日誌</h3><button type="button" class="cl-close" id="cl-close" aria-label="Close">✕</button></div>
     <details class="cl-ver" open>
+      <summary>v1.1.0 — 2026-12-31 時刻表</summary>
+      <ul>
+        <li>新增「時刻表」：八線選線／方向／車站（可搜尋），平日／假日切換</li>
+        <li>依首末班與尖峰／離峰／深夜班距推算全天發車時刻，按小時分組顯示</li>
+        <li>依台北時間高亮下一班並顯示倒數、首班與末班</li>
+        <li>時刻表形式參考 Eric Yu 台北捷運時刻表（ericyu.org/TaipeiMetroTime），致謝見關於本站</li>
+      </ul>
+    </details>
+    <details class="cl-ver">
       <summary>v1.0.0 — 2026-12-31 上線版</summary>
       <p>台北捷運報站模擬器正式上線，部署於 EdgeOne，域名 tpmetro.cc.cd（HTTPS）。</p>
       <h5>功能</h5>
