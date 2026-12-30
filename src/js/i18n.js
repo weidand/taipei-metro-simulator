@@ -14,7 +14,7 @@ function apply(l){if(!D[l])return;lang=l;try{localStorage.setItem("tm-lang",l);}
  document.querySelectorAll("[data-i18n-html]").forEach(function(el){var k=el.getAttribute("data-i18n-html");if(D[l][k])el.innerHTML=D[l][k];});
  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var k=el.getAttribute("data-i18n-ph");if(D[l][k])el.placeholder=D[l][k];});
  document.querySelectorAll("[data-i18n-title]").forEach(function(el){var k=el.getAttribute("data-i18n-title");if(D[l][k])el.title=D[l][k];});
- if(D[l].title)document.title=D[l].title;
+ document.title=(l==="zh-Hant")?"台北捷運報站模擬器｜北捷廣播、路網圖、票價時刻表線上體驗":(l==="zh-Hans")?"台北捷运报站模拟器｜北捷广播、路网图、票价时刻表在线体验":(D[l].title||document.title);
  document.querySelectorAll(".lang-menu button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===l);});
  var NAMES={"zh-Hant":"繁體中文","zh-Hans":"简体中文","en":"English","ja":"日本語","ko":"한국어"};
  var cur=document.getElementById("lang-current");if(cur)cur.textContent=NAMES[l]||l;
