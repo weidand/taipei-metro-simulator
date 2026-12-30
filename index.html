@@ -161,17 +161,14 @@ footer{color:var(--muted);font-size:.82rem;line-height:1.7;text-align:center}
 
 /* ===== 主頁 ===== */
 [hidden]{display:none!important}
-.home{width:min(1280px,calc(100% - 32px));margin:0 auto;padding:44px 8px 30px;text-align:center}
+.home{width:min(1280px,calc(100% - 32px));margin:0 auto;padding:36px 8px 30px;text-align:center}
 .home-logo{display:flex;align-items:center;justify-content:center;gap:16px}
 .home-logo svg{flex:none}
 .home h1{margin:0;font-size:clamp(1.9rem,5.5vw,2.9rem);letter-spacing:.06em;color:#10293e}
-.home .slogan{margin:34px 0 14px;font-size:clamp(1.25rem,3.6vw,1.7rem);font-weight:800;letter-spacing:.05em}
+.home .slogan{margin:24px 0 12px;font-size:clamp(1.25rem,3.6vw,1.7rem);font-weight:800;letter-spacing:.05em}
 .home .intro{max-width:760px;margin:0 auto;color:#43586a;line-height:1.9;font-size:1rem}
 .home .intro b{color:var(--blue-dark)}
-.feature-pills{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px auto 8px;max-width:820px}
-.feature-pills span{background:#eef3f7;border:1px solid #dde7ef;color:#33536e;border-radius:999px;
-  padding:8px 18px;font-size:.92rem;font-weight:600}
-.home-nav{display:flex;gap:12px;justify-content:center;margin:22px 0 30px;flex-wrap:wrap}
+.home-nav{display:flex;gap:12px;justify-content:center;margin:20px 0 26px;flex-wrap:wrap}
 .home-nav button{border:0;background:var(--blue);color:#fff;font-family:inherit;font-weight:800;
   font-size:1rem;border-radius:999px;padding:12px 34px;cursor:pointer;box-shadow:0 8px 20px rgba(0,112,189,.3);transition:all .15s}
 .home-nav button:hover{background:var(--blue-dark);transform:translateY(-1px)}
@@ -407,10 +404,6 @@ button.sf-btn{font-family:inherit;cursor:pointer}
     <p class="intro">本站由捷運愛好者獨立開發，致力於在網頁端提供真實、沉浸的台北捷運廣播體驗。<br>
     專案採用純前端技術（HTML5 / CSS3 / JavaScript），<b>完全免下載</b>，還原列車行駛時的車內廣播與 LED 顯示系統。<br>
     目前已支援<b>全部 8 條路線</b>（文湖、淡水信義、松山新店、中和新蘆、板南、環狀、機場捷運、三鶯線），支援運行方向切換、站點選擇、轉乘資訊顯示與<b>六語報站</b>，點任一線路卡即可體驗。</p>
-    <div class="feature-pills">
-      <span>🌐 六語報站</span><span>📢 廣播模擬</span><span>📺 LED 顯示</span>
-      <span>🗺️ 路網圖</span><span>🎫 票價計算</span><span>📱 手機自適應</span><span>⚡ 免下載</span>
-    </div>
     <div class="home-nav">
       <button type="button" id="nav-map" data-i18n="navMap">路網圖</button>
       <button type="button" id="nav-fare" data-i18n="navFare">票價計算</button>
