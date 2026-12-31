@@ -369,6 +369,38 @@ check("route strip stations evenly fill width, line ends at first/last dot centr
   && css.includes(".route-station{position:relative;flex:1 1 0;min-width:0")
   && css.includes(".route-track{min-width:calc(var(--route-count,12)*74px + 52px)")
   && read("src/js/simulator.js").includes('els.routeTrack.style.setProperty("--route-count",STATIONS.length)'));
+// Standalone indexable timetable page (timetable.html), built by build.py
+// from src/timetable.template.html + the timetable section extracted from
+// the index template + the timetable JS subset (no copied logic/data).
+{
+  const ttBefore = read("timetable.html");
+  execFileSync("python3", ["build.py"], { stdio: "pipe" });
+  const tt = read("timetable.html");
+  check("timetable.html matches src/ build", ttBefore === tt, "run python3 build.py and commit the result");
+  check("timetable.html generated-file notice, no placeholders",
+    tt.includes("Generated from src/ by build.py")
+    && !tt.includes("__APP_CSS__") && !tt.includes("__APP_JS__") && !tt.includes("__TT_SECTION__"));
+  check("timetable.html SEO head (title/canonical/OG/JSON-LD)",
+    tt.includes("<title>台北捷運時刻表｜北捷播報站</title>")
+    && tt.includes('<link rel="canonical" href="https://tpmetro.cc.cd/timetable.html">')
+    && tt.includes('property="og:title" content="台北捷運時刻表｜北捷播報站"')
+    && tt.includes('"@type":"WebApplication"') && tt.includes('"name":"台北捷運時刻表"'));
+  check("timetable.html usable controls + brand/home/map/fare links",
+    tt.includes('id="timetable-view"') && !tt.includes('id="timetable-view" hidden')
+    && tt.includes('id="tt-lines"') && tt.includes('id="tt-grid"')
+    && tt.includes('href="./"') && tt.includes('href="./#/map"') && tt.includes('href="./#/fare"'));
+  check("timetable.html reuses timetable logic/data modules",
+    tt.includes("TIMETABLE_CFG") && tt.includes("Aexpress") && tt.includes("__docTitles"));
+  check("copyright year 2026-2027 dynamic, running-days cross-year",
+    after.includes("© 2026–2027 微淡.") && tt.includes("© 2026–2027 微淡.")
+    && read("feedback.html").includes("© 2026–2027 微淡.")
+    && read("LICENSE").includes("Copyright (c) 2026-2027")
+    && read("src/js/i18n.js").includes('new Date().getFullYear()')
+    && read("src/js/i18n.js").includes("new Date(2026,11,31)"));
+  check("standalone timetable page held back: not in sitemap, homepage does not link it yet",
+    !read("sitemap.xml").includes("timetable.html")
+    && !after.includes('href="timetable.html"'));
+}
 if (failures) {
   console.error(`\n${failures} check(s) failed`);
   process.exit(1);
