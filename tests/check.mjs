@@ -78,7 +78,23 @@ check("fare network covers about 140 station names", fareStationNames.size >= 13
 check("fare tiers end at NT$65", fare.FARE_TIERS.at(-1)[1] === 65);
 
 const timetable = evalData(["src/js/data/timetable-config.js"], "{TIMETABLE_ORDER,TIMETABLE_CFG}");
-check("timetable config covers eight lines", timetable.TIMETABLE_ORDER.length === 8 && Object.keys(timetable.TIMETABLE_CFG).length === 8);
+check("timetable config covers eight lines", timetable.TIMETABLE_ORDER.length === 8
+  && ["BR","R","G","O","BL","Y","A","LB"].every((c) => timetable.TIMETABLE_CFG[c]));
+// Airport Express timetable: ~15-min headway, A1->A13 about 38 min,
+// stops only A1/A3/A8/A12/A13, switchable in the timetable page.
+const aExp = timetable.TIMETABLE_CFG.Aexpress;
+check("airport express timetable model (15-min headway, 38-min run)",
+  aExp && aExp.peak[0] === 15 && aExp.off === 15 && aExp.late === 15
+  && Object.keys(aExp.offsets).join(",") === "A1,A3,A8,A12,A13"
+  && aExp.offsets.A13 - aExp.offsets.A1 >= 35 && aExp.offsets.A13 - aExp.offsets.A1 <= 39);
+check("airport express timetable switch + five-language note",
+  read("src/index.template.html").includes('id="tt-service"')
+  && read("src/index.template.html").includes('data-service="express"')
+  && read("src/js/timetable.js").includes("snapStationToService")
+  && read("src/js/timetable.js").includes("CFG.Aexpress")
+  && !read("src/js/data/i18n-translations.js").includes("未分直達車")
+  && !read("src/js/data/i18n-translations.js").includes("do not separate Express")
+  && (read("src/js/data/i18n-translations.js").match(/"ttService":/g) || []).length === 5);
 
 const i18n = evalData(["src/js/data/i18n-translations.js"], "{I18N_D,I18N_X}");
 const languages = ["zh-Hant", "zh-Hans", "en", "ja", "ko"];
@@ -135,11 +151,29 @@ check("map base width fixed, not container-dependent",
 check("map inner horizontally centered in container",
   css.includes(".map-inner{width:100%;margin:0 auto}"));
 check("map centers on first show via any entry, keeps position after",
-  routerMap.includes("onMapShown=()=>{if(!mapCentered)centerMap(false);}")
+  routerMap.includes("onMapShown=()=>{ensureMapSvg();if(!mapCentered)centerMap(false);}")
   && routerMap.includes('if(name==="map"&&onMapShown)'));
 check("desktop map anchor keeps top (Tamsui end) visible",
   routerMap.includes("scroller.clientHeight/2/scale+90")
   && routerMap.includes("inner.offsetLeft+w*860/1920"));
+// Memory: the ~440-node network SVG must not be in the initial DOM.
+// build.py lifts it out of the template into a JS string; router-map
+// injects it on first map open and frees the string. Fare graph and
+// timetable grid likewise initialise on first visit to their pages.
+const builtBody = after.slice(after.indexOf("<body"), after.lastIndexOf("<script>"));
+check("network SVG lazy: absent from initial DOM, present as JS string",
+  !builtBody.includes('id="network-svg"')
+  && after.includes("var NETWORK_SVG=")
+  && routerMap.includes("inner.innerHTML=NETWORK_SVG")
+  && routerMap.includes("NETWORK_SVG=null"));
+check("initial DOM element count slimmed (no map nodes)",
+  (builtBody.match(/<[a-zA-Z][^>]*>/g) || []).length < 500,
+  String((builtBody.match(/<[a-zA-Z][^>]*>/g) || []).length));
+check("fare graph + timetable lazy init on first page visit",
+  read("src/js/fare.js").includes("function ensureFareGraph()")
+  && read("src/js/fare.js").includes("__lazyInit=window.__lazyInit||{}).fare=initFare")
+  && read("src/js/timetable.js").includes("__lazyInit=window.__lazyInit||{}).timetable=initTimetable")
+  && routerMap.includes("window.__lazyInit[name]"));
 check("pinch zoom handling", routerMap.includes("pinch") && routerMap.includes("pointers"));
 // Pinch must work across the whole 70%-320% range on phones: px width from a
 // base width (no %-width + min-width clamp), no width transition while
