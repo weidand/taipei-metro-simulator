@@ -126,6 +126,25 @@ check("default map zoom is 100%", routerMap.includes("const defaultZoom=()=>100"
   && template.includes('id="map-zoom-level" aria-live="polite">100%'));
 check("map centers on central area first open", routerMap.includes("centerMap"));
 check("pinch zoom handling", routerMap.includes("pinch") && routerMap.includes("pointers"));
+// Pinch must work across the whole 70%-320% range on phones: px width from a
+// base width (no %-width + min-width clamp), no width transition while
+// pinching (anchor math would lag), midpoint anchor with pan, touch-action
+// none + overscroll containment, pointercancel and iOS gesture guards.
+check("pinch zoom px base width, no min-width clamp",
+  routerMap.includes("baseWidth") && routerMap.includes('baseWidth()*zoom/100)+"px"')
+  && !css.includes(".map-inner{min-width") && !css.includes("#map-view .map-inner{min-width"));
+check("no width transition while pinching",
+  !css.includes(".map-inner{width:100%;min-width:760px;transition")
+  && css.includes(".map-inner.zoom-anim{transition:width")
+  && routerMap.includes('inner.classList.remove("zoom-anim")'));
+check("pinch midpoint anchor with pan",
+  routerMap.includes("mx-pinch.mx") && routerMap.includes("(sl+cx-(panX||0))*f-cx"));
+check("map touch-action none + overscroll contain",
+  css.includes("touch-action:none") && css.includes("overscroll-behavior:contain")
+  && css.includes("#map-view .map-inner,#map-view .map-inner svg{touch-action:none}"));
+check("pointercancel + iOS gesture guard",
+  routerMap.includes('"pointercancel"') && routerMap.includes("gesturestart")
+  && routerMap.includes('e.type==="pointerup"'));
 check("operator/line tagging by color", routerMap.includes("COLOR_LINE") && routerMap.includes("data-operator"));
 // Transfer pills/labels carry every serving line/operator, so highlighting
 // one line dims unrelated transfer stations instead of leaving them bright.
@@ -147,11 +166,17 @@ check("highlighting G dims unrelated transfer stations, keeps G transfers bright
     .every((name) => !dimForLine(name, "G")));
 check("operator filter dims transfer stations with no serving operator",
   dimForOperator("台北車站", "newtaipei") && dimForOperator("三重", "newtaipei")
-  && !dimForOperator("板橋", "newtaipei") && !dimForOperator("動物園", "newtaipei")
+  && !dimForOperator("板橋", "newtaipei") && dimForOperator("動物園", "newtaipei")
+  && !dimForOperator("動物園", "taipei")
   && !dimForOperator("台北車站", "taoyuan") && dimForOperator("板橋", "taoyuan"));
 // Clicking the selected operator again returns to "all"; "all" stays "all".
 check("operator filter toggle back to all",
   routerMap.includes('opFilter=(op!=="all"&&opFilter===op)?"all":op'));
+// Maokong Gondola is operated by Taipei Metro, not New Taipei Metro.
+check("Maokong Gondola under Taipei operator filter",
+  routerMap.includes('GONDOLA:"taipei"') && !routerMap.includes('GONDOLA:"newtaipei"')
+  && template.includes('BR · R · G · O · BL · <span data-i18n="lnGondola">')
+  && template.includes('<span class="map-op-codes">Y · LB · V · K</span>'));
 check("aria-label i18n applied", i18nJs.includes("data-i18n-aria"));
 check("station label halo", css.includes("paint-order:stroke"));
 for (const lang of languages) {
@@ -183,6 +208,12 @@ for (const m of svg.matchAll(/<polyline points="([^"]+)"/g)) {
 }
 check("network map segments are horizontal/vertical/45-degree", octilinear);
 check("no express dashed overlay on map", !svg.includes("stroke-dasharray"));
+// Bannan must not be emphasised: same width (7) as other main lines, no pale
+// halo polyline underneath; the wide click hit area stays fully transparent.
+check("Bannan line not emphasised: width 7 like other main lines, no halo, hit area transparent",
+  /<polyline points="[^"]+" fill="none" stroke="#0070bd" stroke-width="7"/.test(svg)
+  && !svg.includes("#bfe0f5")
+  && /id="map-bl-hit"[^>]*stroke="rgba\(0,112,189,0\)"/.test(svg));
 check("Circular Line enters Jing'an without hook",
   svg.includes("640,2010 680,2050 720,2050") && !svg.includes("640,2050"));
 check("Zhonghe-Xinlu south: diagonal from Guting turns into one vertical straight, Dingxi-Yongan-Jingan-Nanshijiao evenly spaced",
@@ -233,6 +264,7 @@ for (const name of transferLabels) {
   check(`transfer station ${name} drawn once`, hits === 1, String(hits));
 }
 
+check("desktop container widened to 1600px", css.includes("width:min(1600px") && css.includes(".home .intro{max-width:900px"));
 if (failures) {
   console.error(`\n${failures} check(s) failed`);
   process.exit(1);
