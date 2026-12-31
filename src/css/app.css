@@ -240,7 +240,7 @@ button.sf-btn{font-family:inherit;cursor:pointer}
 .map-toolbar button:hover{border-color:var(--blue);background:var(--blue-soft)}
 .map-scroll{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fbfdff;
   box-shadow:0 8px 24px rgba(20,50,80,.08);-webkit-overflow-scrolling:touch}
-.map-inner{width:100%}
+.map-inner{width:100%;margin:0 auto}
 .map-inner.zoom-anim{transition:width .25s}
 .map-inner svg{display:block;width:100%;height:auto}
 .map-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;
