@@ -70,7 +70,13 @@
     const defaultZoom=()=>100; /* 桌面/手機預設皆 100% */
     let zoom=defaultZoom();
     const level=$("map-zoom-level");
-    function applyZoom(){inner.style.width=zoom+"%";if(level)level.textContent=Math.round(zoom)+"%";}
+    /* 100% 的基準寬度（px）：手機 900、桌面 1050，且不小於容器寬。
+       舊版用 width:zoom% + min-width:900px，手機上 70%–250% 全被 min-width 頂住，
+       捏合畫面幾乎不變；改 px 寬度後 70%–320% 全程有效。 */
+    const baseWidth=()=>Math.max(scroller.clientWidth||0,
+      (window.innerWidth<=640)?900:1050);
+    function applyZoom(){inner.style.width=(baseWidth()*zoom/100)+"px";
+      if(level)level.textContent=Math.round(zoom)+"%";}
     applyZoom();
     /* 首次打開/還原時居中到中央區（台北車站 720,1470 / 畫布 -140..1780 x 2560） */
     let mapCentered=false;
@@ -82,23 +88,34 @@
       mapCentered=true;
     }
     requestAnimationFrame(()=>{if(!$("map-view").hidden)centerMap(false);});
-    function setZoom(next,cx,cy){
+    /* 以 (cx,cy)（容器內座標）為錨縮放；panX/panY 為錨點本身的位移（雙指中點移動） */
+    function setZoom(next,cx,cy,panX,panY){
       const old=zoom;zoom=Math.max(70,Math.min(320,next));
-      if(zoom===old){applyZoom();return;}
       const f=zoom/old,sl=scroller.scrollLeft,st=scroller.scrollTop;
       applyZoom();
-      if(cx!=null){scroller.scrollLeft=(sl+cx)*f-cx;scroller.scrollTop=(st+cy)*f-cy;}
+      if(cx!=null){scroller.scrollLeft=(sl+cx-(panX||0))*f-cx;
+        scroller.scrollTop=(st+cy-(panY||0))*f-cy;}
     }
-    $("map-zoom-in").addEventListener("click",()=>setZoom(zoom+35,scroller.clientWidth/2,scroller.clientHeight/2));
-    $("map-zoom-out").addEventListener("click",()=>setZoom(zoom-35,scroller.clientWidth/2,scroller.clientHeight/2));
+    /* 按鈕縮放才加寬度過渡動畫；捏合時絕不能有 transition，
+       否則實際寬度落後於錨點計算，畫面抖動/跳變 */
+    let zoomAnimTimer=null;
+    function buttonZoom(next){
+      inner.classList.add("zoom-anim");
+      setZoom(next,scroller.clientWidth/2,scroller.clientHeight/2);
+      clearTimeout(zoomAnimTimer);
+      zoomAnimTimer=setTimeout(()=>inner.classList.remove("zoom-anim"),300);
+    }
+    $("map-zoom-in").addEventListener("click",()=>buttonZoom(zoom+35));
+    $("map-zoom-out").addEventListener("click",()=>buttonZoom(zoom-35));
     $("map-zoom-reset").addEventListener("click",()=>{zoom=defaultZoom();applyZoom();
       requestAnimationFrame(()=>centerMap(true));});
+    window.addEventListener("resize",applyZoom);
     /* 按線路顏色標記 SVG 元素（線、站點圓、站名、線路徽章），供篩選淡化 */
     const COLOR_LINE={"#c48c31":"BR","#e3002c":"R","#f2a7bb":"R","#008659":"G","#f8b61c":"O",
-      "#0070bd":"BL","#bfe0f5":"BL","#e6c200":"Y","#5ba8cf":"LB","#d94f3d":"V","#7ab648":"K",
+      "#0070bd":"BL","#e6c200":"Y","#5ba8cf":"LB","#d94f3d":"V","#7ab648":"K",
       "#5d9c46":"GONDOLA","#8246af":"A"};
     const LINE_OP={BR:"taipei",R:"taipei",G:"taipei",O:"taipei",BL:"taipei",
-      Y:"newtaipei",LB:"newtaipei",V:"newtaipei",K:"newtaipei",GONDOLA:"newtaipei",A:"taoyuan"};
+      Y:"newtaipei",LB:"newtaipei",V:"newtaipei",K:"newtaipei",GONDOLA:"taipei",A:"taoyuan"};
     const tagged=[];
     if(svg){
       let lastLine=null;
@@ -161,7 +178,9 @@
       try{scroller.setPointerCapture(e.pointerId);}catch(_){}
       if(pointers.size===2){
         const [a,b]=[...pointers.values()];
-        pinch={d:Math.hypot(a.x-b.x,a.y-b.y),zoom};
+        pinch={d:Math.hypot(a.x-b.x,a.y-b.y),zoom,
+          mx:(a.x+b.x)/2,my:(a.y+b.y)/2};
+        inner.classList.remove("zoom-anim"); /* 捏合中禁止寬度過渡 */
         drag=null;moved=true;
       }else if(pointers.size===1){
         drag={x:e.clientX,y:e.clientY,sl:scroller.scrollLeft,st:scroller.scrollTop,
@@ -176,10 +195,13 @@
       if(pinch&&pointers.size>=2){
         const [a,b]=[...pointers.values()];
         const d=Math.hypot(a.x-b.x,a.y-b.y);
+        const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
         if(pinch.d>0){
           const r=scroller.getBoundingClientRect();
-          setZoom(pinch.zoom*d/pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);
+          /* 以雙指中點為錨，並把中點位移一併平移，縮放+移動不跳 */
+          setZoom(pinch.zoom*d/pinch.d,mx-r.left,my-r.top,mx-pinch.mx,my-pinch.my);
         }
+        pinch.mx=mx;pinch.my=my;
         return;
       }
       if(!drag)return;
@@ -192,7 +214,8 @@
       pointers.delete(e.pointerId);
       if(pointers.size<2)pinch=null;
       if(pointers.size===0){
-        const goBl=drag&&drag.onBl&&!moved&&!wasPinch;
+        /* pointercancel（系統接管手勢）不觸發板南線點擊 */
+        const goBl=e.type==="pointerup"&&drag&&drag.onBl&&!moved&&!wasPinch;
         drag=null;scroller.classList.remove("dragging");
         if(goBl){loadLine("BL");showSim();}
       }else if(pointers.size===1&&!pinch){
@@ -203,6 +226,9 @@
     };
     scroller.addEventListener("pointerup",endPointer);
     scroller.addEventListener("pointercancel",endPointer);
+    /* iOS Safari 專有手勢事件：阻止整頁縮放搶走捏合 */
+    ["gesturestart","gesturechange"].forEach(t=>
+      scroller.addEventListener(t,e=>e.preventDefault(),{passive:false}));
     if(hit)hit.addEventListener("click",e=>{if(moved){e.preventDefault();return;}loadLine("BL");showSim();});
     $("nav-map").addEventListener("click",()=>{showView("map");
       if(!mapCentered)requestAnimationFrame(()=>centerMap(false));});
