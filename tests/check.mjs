@@ -111,6 +111,125 @@ check("iOS interrupted audio handled", simulator.includes('"interrupted"'));
 check("background speech stopped", simulator.includes("visibilitychange") && simulator.includes("stopSpeech()"));
 check("first-gesture audio unlock", simulator.includes("unlockAudioOnce"));
 
+// Network map: operator filter, legend highlight, pinch zoom, zoom i18n.
+const routerMap = read("src/js/router-map.js");
+const i18nJs = read("src/js/i18n.js");
+for (const op of ["all", "taipei", "newtaipei", "taoyuan"]) {
+  check(`operator filter ${op}`, template.includes(`data-operator-filter="${op}"`));
+}
+check("legend line filter buttons", (template.match(/data-line-filter=/g) || []).length === 11);
+check("legend capsule cards with code badges", (template.match(/class="lg-code"/g) || []).length === 10
+  && (template.match(/class="lg-dot"/g) || []).length === 11
+  && css.includes(".map-legend{display:grid") && css.includes("repeat(2,1fr)"));
+check("zoom level display", template.includes('id="map-zoom-level"'));
+check("default map zoom is 100%", routerMap.includes("const defaultZoom=()=>100")
+  && template.includes('id="map-zoom-level" aria-live="polite">100%'));
+check("map centers on central area first open", routerMap.includes("centerMap"));
+check("pinch zoom handling", routerMap.includes("pinch") && routerMap.includes("pointers"));
+check("operator/line tagging by color", routerMap.includes("COLOR_LINE") && routerMap.includes("data-operator"));
+// Transfer pills/labels carry every serving line/operator, so highlighting
+// one line dims unrelated transfer stations instead of leaving them bright.
+const transferGroups = [...template.matchAll(
+  /<g class="transfer-station" data-station="([^"]+)" data-lines="([^"]+)" data-operators="([^"]+)">/g,
+)].map((m) => ({ name: m[1], lines: m[2].split(" "), operators: m[3].split(" ") }));
+const transferByName = new Map(transferGroups.map((g) => [g.name, g]));
+const dimForLine = (name, code) => !transferByName.get(name)?.lines.includes(code);
+const dimForOperator = (name, op) => !transferByName.get(name)?.operators.includes(op);
+check("transfer stations tagged with serving lines/operators",
+  transferGroups.length === 27
+  && routerMap.includes('getAttribute("data-lines")')
+  && routerMap.includes("!lines.includes(lineFilter)")
+  && routerMap.includes("!operators.includes(opFilter)"));
+check("highlighting G dims unrelated transfer stations, keeps G transfers bright",
+  ["板橋", "頭前庄", "三重", "新北產業園區", "頂埔", "南港展覽館", "動物園", "景安", "十四張"]
+    .every((name) => dimForLine(name, "G"))
+  && ["中山", "北門", "西門", "中正紀念堂", "古亭", "大坪林", "七張", "南京復興", "松江南京"]
+    .every((name) => !dimForLine(name, "G")));
+check("operator filter dims transfer stations with no serving operator",
+  dimForOperator("台北車站", "newtaipei") && dimForOperator("三重", "newtaipei")
+  && !dimForOperator("板橋", "newtaipei") && !dimForOperator("動物園", "newtaipei")
+  && !dimForOperator("台北車站", "taoyuan") && dimForOperator("板橋", "taoyuan"));
+check("aria-label i18n applied", i18nJs.includes("data-i18n-aria"));
+check("station label halo", css.includes("paint-order:stroke"));
+for (const lang of languages) {
+  check(`${lang} has map filter/zoom keys`,
+    ["zoomOut", "zoomReset", "zoomIn", "opAll", "opTaipei", "opNewTaipei", "opTaoyuan"]
+      .every((key) => Boolean(i18n.I18N_D[lang][key])));
+}
+
+// Airport Express path + schematic map geometry.
+check("Airport MRT has commuter and express paths", lines.LINES.A.paths.length === 2);
+check("Airport Express stops A13/A12/A8/A3/A1",
+  lines.LINES.A.paths[1][1].map((s) => s[0]).join(",") === "A13,A12,A8,A3,A1");
+check("Airport commuter keeps A1-A13", lines.LINES.A.paths[0][1].length === 13);
+for (const lang of languages) {
+  check(`${lang} has express/commuter keys`,
+    ["branchCommuter", "branchExpress"]
+      .every((key) => Boolean(i18n.I18N_D[lang][key] || i18n.I18N_X[lang][key])));
+}
+const svg = template.slice(template.indexOf('<svg id="network-svg"'),
+  template.indexOf("</svg>", template.indexOf('<svg id="network-svg"')));
+let octilinear = true;
+for (const m of svg.matchAll(/<polyline points="([^"]+)"/g)) {
+  const pts = m[1].split(" ").map((q) => q.split(",").map(Number));
+  for (let i = 1; i < pts.length; i++) {
+    const dx = Math.abs(pts[i][0] - pts[i - 1][0]);
+    const dy = Math.abs(pts[i][1] - pts[i - 1][1]);
+    if (dx && dy && dx !== dy) octilinear = false;
+  }
+}
+check("network map segments are horizontal/vertical/45-degree", octilinear);
+check("no express dashed overlay on map", !svg.includes("stroke-dasharray"));
+check("Circular Line enters Jing'an without hook",
+  svg.includes("640,2010 680,2050 720,2050") && !svg.includes("640,2050"));
+check("Zhonghe-Xinlu south: diagonal from Guting turns into one vertical straight, Dingxi-Yongan-Jingan-Nanshijiao evenly spaced",
+  svg.includes("810,1690 720,1780 720,1870 720,1960 720,2050 720,2140") && !svg.includes("720,1780 720,1960"));
+check("Circular Line Shisizhang-Dapinglin single horizontal straight, avoids Jingmei",
+  svg.includes("900,2050 990,2050 1170,2050") &&
+  svg.includes("1026,1906 1098,1978 1170,2050") &&
+  !svg.includes("1080,1960 1170,1960") && !svg.includes("1098,2050"));
+check("Danhai LRT leaves Hongshulin horizontally",
+  svg.includes("240,270 330,270 420,270") && !svg.includes("330,180"));
+check("Sanchong hub: orange single 45-degree straight Daqiaotou-Sanchong, airport diagonal in / horizontal out",
+  svg.includes("610,1230 550,1290 490,1350 430,1410 340,1500 230,1500 160,1570 90,1640 20,1710 -50,1780") &&
+  svg.includes("230,1300 320,1300 430,1410 660,1410 720,1470") &&
+  !svg.includes("430,1320 430,1410") && !svg.includes("320,1410 230,1500"));
+check("Zhonghe-Xinlu Huilong branch single 45-degree straight, all stations collinear, no vertical segment",
+  svg.includes("230,1500 160,1570 90,1640 20,1710 -50,1780") &&
+  !svg.includes("140,1590 140,1680"));
+check("Hongshulin label on left side of station pill",
+  svg.includes('<text x="220" y="276.65"'));
+check("Daqiaotou / Minquan W. Rd labels centred below pills, one baseline; Taipei Bridge label left of diagonal",
+  svg.includes('<text x="536" y="1296.65" font-size="19" fill="#223" text-anchor="end">台北橋</text>') &&
+  svg.includes('<text x="610" y="1259.2" font-size="19" font-weight="700" fill="#223" text-anchor="middle">大橋頭</text>') &&
+  svg.includes('<text x="720" y="1259.2" font-size="19" font-weight="700" fill="#223" text-anchor="middle">民權西路</text>'));
+check("Wenhu north/east inverted-U: top horizontal, 45-degree down to Huzhou, vertical to Nangang Exhibition Center",
+  svg.includes("1620,1110 1620,1020 1620,930 1620,840 1530,750 1440,750 1350,750 1260,750 1170,750 1080,750 990,750 990,930 990,1110 990,1390"));
+check("Wenhu Nanjing Fuxing-Zhongxiao Fuxing straight vertical",
+  svg.includes("990,1110 990,1390 990,1470 990,1600 990,1690"));
+check("Wenhu south single diagonal then horizontal to Zoo",
+  svg.includes("990,1690 1080,1780 1170,1870 1260,1960 1350,2050 1440,2050 1530,2050 1620,2050"));
+check("Circular Xinpu Minsheng 45-degree diagonal into Banqiao, no right-angle jog",
+  svg.includes("230,1500 230,1600 320,1690") && !svg.includes("320,1650"));
+check("Songshan-Xindian south: Guting-Wanlong-Jingmei-Dapinglin one continuous 45-degree diagonal (no horizontal Jingmei segment), Dapinglin to Xindian single diagonal straight",
+  svg.includes("810,1690 882,1762 954,1834 1026,1906 1098,1978 1170,2050 1260,2140 1350,2230 1440,2320") &&
+  svg.includes("1260,2140 1170,2140") &&
+  !svg.includes("1026,1906 1098,1906"));
+check("Zhonghe-Xinlu O badges at both termini (Huilong and Nanshijiao)",
+  (svg.match(/fill="#f8b61c"\/><text[^>]*>O<\/text>/g) || []).length === 2);
+check("central labels clear of lines: Beimen/Zhongshan above green, Ximen/Taipei Main below blue, Shuanglian right, Shandao Temple below",
+  svg.includes('<text x="620" y="1368.65" font-size="19" font-weight="700" fill="#223" text-anchor="end">北門</text>') &&
+  svg.includes('<text x="700" y="1368.65" font-size="19" font-weight="700" fill="#223" text-anchor="end">中山</text>') &&
+  svg.includes('<text x="620" y="1504.65" font-size="19" font-weight="700" fill="#223" text-anchor="end">西門</text>') &&
+  svg.includes('<text x="700" y="1504.65" font-size="19" font-weight="700" fill="#223" text-anchor="end">台北車站</text>') &&
+  svg.includes('<text x="734" y="1316.65" font-size="19" fill="#223" text-anchor="start">雙連</text>') &&
+  svg.includes('<text x="810" y="1499.2" font-size="19" fill="#223" text-anchor="middle">善導寺</text>'));
+const transferLabels = ["台北車站", "板橋", "頂埔", "南港展覽館", "大坪林", "景安"];
+for (const name of transferLabels) {
+  const hits = [...svg.matchAll(new RegExp(`>${name}</text>`, "g"))].length;
+  check(`transfer station ${name} drawn once`, hits === 1, String(hits));
+}
+
 if (failures) {
   console.error(`\n${failures} check(s) failed`);
   process.exit(1);
