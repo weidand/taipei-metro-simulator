@@ -187,8 +187,8 @@ for (const lang of languages) {
 
 // Airport Express path + schematic map geometry.
 check("Airport MRT has commuter and express paths", lines.LINES.A.paths.length === 2);
-check("Airport Express stops A13/A12/A8/A3/A1",
-  lines.LINES.A.paths[1][1].map((s) => s[0]).join(",") === "A13,A12,A8,A3,A1");
+check("Airport Express stops A1/A3/A8/A12/A13 (east Taipei first, west airport last)",
+  lines.LINES.A.paths[1][1].map((s) => s[0]).join(",") === "A1,A3,A8,A12,A13");
 check("Airport commuter keeps A1-A13", lines.LINES.A.paths[0][1].length === 13);
 for (const lang of languages) {
   check(`${lang} has express/commuter keys`,
@@ -264,7 +264,62 @@ for (const name of transferLabels) {
   check(`transfer station ${name} drawn once`, hits === 1, String(hits));
 }
 
+// Branch switching follows the Bannan baseline: west = towards the last
+// station (left end of the strip), east = towards the first (right end).
+// Every path of a line must share that orientation on the common segment,
+// so switching 主線↔新北投支線 / 小碧潭支線 / 迴龍·蘆洲 / 普通·直達
+// never flips the strip or the travel direction.
+const pathCodes = (line, i) => line.paths[i][1].map((s) => s[0]);
+check("R branch oriented like main line (Guangci first, Xinbeitou last)",
+  pathCodes(lines.LINES.R, 1)[0] === "R01" && pathCodes(lines.LINES.R, 1).at(-1) === "R22A");
+check("G branch oriented like main line (Songshan first, Xiaobitan last)",
+  pathCodes(lines.LINES.G, 1)[0] === "G19" && pathCodes(lines.LINES.G, 1).at(-1) === "G03A");
+for (const code of ["R", "G", "O", "A"]) {
+  const [a, b] = [pathCodes(lines.LINES[code], 0), pathCodes(lines.LINES[code], 1)];
+  const commonA = a.filter((c) => b.includes(c)).join(",");
+  const commonB = b.filter((c) => a.includes(c)).join(",");
+  check(`${code} paths share common-segment orientation (branch switch keeps direction)`,
+    commonA.length > 0 && commonA === commonB);
+}
+// Same-line branch switch keeps the current station and direction; a
+// station unique to the old path falls back to the nearest shared station
+// (Xinbeitou→Beitou, Xiaobitan→Qizhang, branch-only→Daqiaotou,
+// commuter-only→nearest express stop) instead of jumping to the start.
+const lineLoader = read("src/js/line-loader.js");
+// All eight lines audited against the Bannan baseline: array first =
+// east/south-east terminus (strip right, ▶), last = west/north-west
+// terminus (strip left, ◀), for every path including branches.
+const TERMINI = {
+  BR: [["BR24", "BR01"]],
+  R: [["R01", "R28"], ["R01", "R22A"]],
+  G: [["G19", "G01"], ["G19", "G03A"]],
+  O: [["O01", "O21"], ["O01", "O54"]],
+  Y: [["Y07", "Y20"]],
+  A: [["A1", "A13"], ["A1", "A13"]],
+  LB: [["LB12", "LB01"]],
+};
+for (const [code, paths] of Object.entries(TERMINI)) {
+  paths.forEach(([east, west], i) => {
+    const codes = pathCodes(lines.LINES[code], i);
+    check(`${code} path ${i} termini east=${east} (right) west=${west} (left)`,
+      codes[0] === east && codes.at(-1) === west);
+  });
+}
+check("BL termini east=BL23 (right) west=BL01 (left), the baseline",
+  bannan.STATIONS[0].code === "BL23" && bannan.STATIONS.at(-1).code === "BL01");
+check("branch switch preserves station and direction, nearest-shared fallback",
+  lineLoader.includes("const sameLine=state.lineCode===code")
+  && lineLoader.includes("state.direction=reversed?(prevDirection===\"west\"?\"east\":\"west\"):prevDirection")
+  && lineLoader.includes("newCodes.indexOf(prevCodes[prevIndex])")
+  && lineLoader.includes("prevIndex+d,prevIndex-d")
+  && lineLoader.includes("state.enroute=false"));
 check("desktop container widened to 1600px", css.includes("width:min(1600px") && css.includes(".home .intro{max-width:900px"));
+check("route strip stations evenly fill width, line ends at first/last dot centres (no tail)",
+  css.includes(".route-track{position:relative;display:flex;width:100%;min-width:calc(var(--route-count,12)*62px + 52px)")
+  && css.includes("left:calc(26px + (100% - 52px)/(var(--route-count,12)*2));right:calc(26px + (100% - 52px)/(var(--route-count,12)*2))")
+  && css.includes(".route-station{position:relative;flex:1 1 0;min-width:0")
+  && css.includes(".route-track{min-width:calc(var(--route-count,12)*74px + 52px)")
+  && read("src/js/simulator.js").includes('els.routeTrack.style.setProperty("--route-count",STATIONS.length)'));
 if (failures) {
   console.error(`\n${failures} check(s) failed`);
   process.exit(1);
