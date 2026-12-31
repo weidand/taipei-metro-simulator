@@ -384,7 +384,9 @@ check("route strip stations evenly fill width, line ends at first/last dot centr
     tt.includes("<title>台北捷運時刻表查詢｜捷運時刻表首末班與下一班｜北捷播報站</title>")
     && tt.includes('<link rel="canonical" href="https://tpmetro.cc.cd/timetable.html">')
     && tt.includes('property="og:title" content="台北捷運時刻表查詢｜捷運時刻表首末班與下一班｜北捷播報站"')
-    && tt.includes("<h1>台北捷運時刻表</h1>") && tt.includes("捷運時刻表查詢")
+    && tt.includes('name="keywords" content="時刻表,台北捷運時刻表,北捷時刻表,捷運時刻表,')
+    && tt.includes('name="description" content="時刻表查詢：台北捷運時刻表與捷運時刻表，')
+    && !tt.includes("<h1>台北捷運時刻表</h1>") && !tt.includes("捷運時刻表查詢：文湖線")
     && tt.includes('"@type":"WebApplication"') && tt.includes('"name":"台北捷運時刻表"'));
   check("timetable.html usable controls + brand/home/map/fare links",
     tt.includes('id="timetable-view"') && !tt.includes('id="timetable-view" hidden')
