@@ -272,7 +272,7 @@ button.sf-btn{font-family:inherit;cursor:pointer}
 .map-toolbar button:hover{border-color:var(--blue);background:var(--blue-soft)}
 .map-scroll{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fbfdff;
   box-shadow:0 8px 24px rgba(20,50,80,.08);-webkit-overflow-scrolling:touch}
-.map-inner{width:100%}
+.map-inner{width:100%;margin:0 auto}
 .map-inner.zoom-anim{transition:width .25s}
 .map-inner svg{display:block;width:100%;height:auto}
 .map-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;
@@ -2045,7 +2045,9 @@ buildRoute();
       if(location.hash!==h)history.pushState({view:name}, "", h);
     }
     window.scrollTo({top:0,behavior:"smooth"});
+    if(name==="map"&&onMapShown)requestAnimationFrame(onMapShown);
   }
+  let onMapShown=null; /* 路網圖 IIFE 註冊：首次顯示時定寬+居中 */
   /* ===== History 路由：瀏覽器返回 / 滑鼠側鍵 ===== */
   let lastHash=null;
   function applyRoute(){
@@ -2089,24 +2091,38 @@ buildRoute();
     const defaultZoom=()=>100; /* 桌面/手機預設皆 100% */
     let zoom=defaultZoom();
     const level=$("map-zoom-level");
-    /* 100% 的基準寬度（px）：手機 900、桌面 1050，且不小於容器寬。
-       舊版用 width:zoom% + min-width:900px，手機上 70%–250% 全被 min-width 頂住，
-       捏合畫面幾乎不變；改 px 寬度後 70%–320% 全程有效。 */
-    const baseWidth=()=>Math.max(scroller.clientWidth||0,
-      (window.innerWidth<=640)?900:1050);
+    /* 100% 的基準寬度（px）：手機 900、桌面 1050，固定值不隨容器寬變。
+       舊版取 max(容器寬,1050)：隱藏時容器寬為 0 按 1050 算、顯示後 resize
+       又按放寬後的容器寬（1600+）算，同一張圖打開方式不同寬度就不同，
+       且寬度=容器寬時高度達 2100px+，居中台北車站必然截掉頂部。
+       固定基準寬後 70%–320% 捏合全程有效，窄於容器時靠 margin 水平居中。 */
+    const baseWidth=()=>(window.innerWidth<=640)?900:1050;
     function applyZoom(){inner.style.width=(baseWidth()*zoom/100)+"px";
       if(level)level.textContent=Math.round(zoom)+"%";}
     applyZoom();
-    /* 首次打開/還原時居中到中央區（台北車站 720,1470 / 畫布 -140..1780 x 2560） */
+    /* 首次打開/還原：水平居中中央區（台北車站 x=720，畫布 -140..1780）；
+       桌面垂直錨點取「頂部不截斷」上限（可視頂約畫布 y=90，淡水端完整
+       可見、板南線在底部），手機維持居中台北車站（y=1470）方便閱讀。 */
     let mapCentered=false;
     function centerMap(smooth){
-      if(!scroller.clientWidth)return;
-      const left=inner.scrollWidth*860/1920-scroller.clientWidth/2;
-      const top=inner.scrollHeight*1470/2560-scroller.clientHeight/2;
-      scroller.scrollTo({left:Math.max(0,left),top:Math.max(0,top),behavior:smooth?"smooth":"auto"});
+      if(!scroller.clientWidth||!scroller.clientHeight)return;
+      applyZoom(); /* 顯示後再定寬，避免隱藏時量到的尺寸 */
+      const w=inner.offsetWidth,h=inner.offsetHeight;
+      const scale=w/1920;
+      const anchorY=(window.innerWidth<=640)?1470
+        :Math.min(1470,scroller.clientHeight/2/scale+90);
+      const left=inner.offsetLeft+w*860/1920-scroller.clientWidth/2;
+      const top=h*anchorY/2560-scroller.clientHeight/2;
+      scroller.scrollTo({
+        left:Math.max(0,Math.min(left,scroller.scrollWidth-scroller.clientWidth)),
+        top:Math.max(0,Math.min(top,scroller.scrollHeight-scroller.clientHeight)),
+        behavior:smooth?"smooth":"auto"});
       mapCentered=true;
     }
-    requestAnimationFrame(()=>{if(!$("map-view").hidden)centerMap(false);});
+    /* 任何入口（導覽點擊、直達 #/map、瀏覽器返回）首次顯示都定寬+居中；
+       之後返回保留用戶平移/縮放位置，不再動 scroll */
+    onMapShown=()=>{if(!mapCentered)centerMap(false);};
+    requestAnimationFrame(()=>{if(!$("map-view").hidden)onMapShown();});
     /* 以 (cx,cy)（容器內座標）為錨縮放；panX/panY 為錨點本身的位移（雙指中點移動） */
     function setZoom(next,cx,cy,panX,panY){
       const old=zoom;zoom=Math.max(70,Math.min(320,next));
@@ -2128,7 +2144,16 @@ buildRoute();
     $("map-zoom-out").addEventListener("click",()=>buttonZoom(zoom-35));
     $("map-zoom-reset").addEventListener("click",()=>{zoom=defaultZoom();applyZoom();
       requestAnimationFrame(()=>centerMap(true));});
-    window.addEventListener("resize",applyZoom);
+    /* resize 跨手機/桌面斷點時基準寬會變：按可視中心內容比例還原位置，
+       不跳回左上；未居中過（地圖還沒打開）只定寬 */
+    window.addEventListener("resize",()=>{
+      if(!mapCentered||!scroller.clientWidth){applyZoom();return;}
+      const cx=(scroller.scrollLeft+scroller.clientWidth/2-inner.offsetLeft)/inner.offsetWidth;
+      const cy=(scroller.scrollTop+scroller.clientHeight/2)/inner.offsetHeight;
+      applyZoom();
+      scroller.scrollLeft=inner.offsetLeft+cx*inner.offsetWidth-scroller.clientWidth/2;
+      scroller.scrollTop=cy*inner.offsetHeight-scroller.clientHeight/2;
+    });
     /* 按線路顏色標記 SVG 元素（線、站點圓、站名、線路徽章），供篩選淡化 */
     const COLOR_LINE={"#c48c31":"BR","#e3002c":"R","#f2a7bb":"R","#008659":"G","#f8b61c":"O",
       "#0070bd":"BL","#e6c200":"Y","#5ba8cf":"LB","#d94f3d":"V","#7ab648":"K",
@@ -2249,8 +2274,7 @@ buildRoute();
     ["gesturestart","gesturechange"].forEach(t=>
       scroller.addEventListener(t,e=>e.preventDefault(),{passive:false}));
     if(hit)hit.addEventListener("click",e=>{if(moved){e.preventDefault();return;}loadLine("BL");showSim();});
-    $("nav-map").addEventListener("click",()=>{showView("map");
-      if(!mapCentered)requestAnimationFrame(()=>centerMap(false));});
+    $("nav-map").addEventListener("click",()=>showView("map"));
     $("nav-fare").addEventListener("click",()=>showView("fare"));
   })();
   })();
