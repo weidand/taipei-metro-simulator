@@ -381,9 +381,10 @@ check("route strip stations evenly fill width, line ends at first/last dot centr
     tt.includes("Generated from src/ by build.py")
     && !tt.includes("__APP_CSS__") && !tt.includes("__APP_JS__") && !tt.includes("__TT_SECTION__"));
   check("timetable.html SEO head (title/canonical/OG/JSON-LD)",
-    tt.includes("<title>台北捷運時刻表｜北捷播報站</title>")
+    tt.includes("<title>台北捷運時刻表查詢｜捷運時刻表首末班與下一班｜北捷播報站</title>")
     && tt.includes('<link rel="canonical" href="https://tpmetro.cc.cd/timetable.html">')
-    && tt.includes('property="og:title" content="台北捷運時刻表｜北捷播報站"')
+    && tt.includes('property="og:title" content="台北捷運時刻表查詢｜捷運時刻表首末班與下一班｜北捷播報站"')
+    && tt.includes("<h1>台北捷運時刻表</h1>") && tt.includes("捷運時刻表查詢")
     && tt.includes('"@type":"WebApplication"') && tt.includes('"name":"台北捷運時刻表"'));
   check("timetable.html usable controls + brand/home/map/fare links",
     tt.includes('id="timetable-view"') && !tt.includes('id="timetable-view" hidden')
@@ -397,9 +398,9 @@ check("route strip stations evenly fill width, line ends at first/last dot centr
     && read("LICENSE").includes("Copyright (c) 2026-2027")
     && read("src/js/i18n.js").includes('new Date().getFullYear()')
     && read("src/js/i18n.js").includes("new Date(2026,11,31)"));
-  check("standalone timetable page held back: not in sitemap, homepage does not link it yet",
-    !read("sitemap.xml").includes("timetable.html")
-    && !after.includes('href="timetable.html"'));
+  check("standalone timetable page launched: in sitemap, homepage footer links it",
+    read("sitemap.xml").includes("<loc>https://tpmetro.cc.cd/timetable.html</loc>")
+    && after.includes('href="timetable.html"') && after.includes("台北捷運時刻表"));
 }
 if (failures) {
   console.error(`\n${failures} check(s) failed`);
