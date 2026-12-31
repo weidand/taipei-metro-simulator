@@ -137,7 +137,12 @@
         b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));});
     }
     document.querySelectorAll("[data-operator-filter]").forEach(b=>{
-      b.addEventListener("click",()=>{opFilter=b.getAttribute("data-operator-filter");lineFilter=null;applyFilter();});
+      b.addEventListener("click",()=>{
+        const op=b.getAttribute("data-operator-filter");
+        /* 再點一次已選中的運營商 → 回到「全部路線」；點「全部路線」保持全部 */
+        opFilter=(op!=="all"&&opFilter===op)?"all":op;
+        lineFilter=null;applyFilter();
+      });
     });
     document.querySelectorAll("[data-line-filter]").forEach(b=>{
       b.addEventListener("click",()=>{
