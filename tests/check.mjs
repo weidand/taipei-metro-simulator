@@ -137,6 +137,16 @@ check("legend line filter buttons", (template.match(/data-line-filter=/g) || [])
 check("legend capsule cards with code badges", (template.match(/class="lg-code"/g) || []).length === 10
   && (template.match(/class="lg-dot"/g) || []).length === 11
   && css.includes(".map-legend{display:grid") && css.includes("repeat(2,1fr)"));
+// Line badges: solid line colour + white code, no white ring/border
+// (timetable line picker, fare dropdown, simulator route head, map
+// legend dots and operator dots). Transfer-station white circles on
+// the map / route strip are station symbols and stay untouched.
+check("line badges have no white ring",
+  css.includes("font-size:1.15rem;border:0;box-shadow:0 4px 16px")
+  && css.includes(".route-head .bl-badge{display:grid;place-items:center;width:52px;height:52px;flex:none;border:0;")
+  && !css.includes("border:3px solid #fff")
+  && !css.includes("inset 0 0 0 2.5px")
+  && !css.includes("inset 0 0 0 1.5px rgba(255,255,255"));
 check("zoom level display", template.includes('id="map-zoom-level"'));
 check("default map zoom is 100%", routerMap.includes("const defaultZoom=()=>100")
   && template.includes('id="map-zoom-level" aria-live="polite">100%'));
