@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>意見反饋 · 台北捷運報站模擬器</title>
+<title>意見反饋 · 北捷播報站</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%230070bd%27%2F%3E%3Cpath%20d%3D%27M8%2025%20Q20%2012%2032%2025%20T56%2025%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M8%2041%20Q20%2028%2032%2041%20T56%2041%27%20stroke%3D%27%237fe3d4%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2718.5%27%20r%3D%274%27%20fill%3D%27%230070bd%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2744%27%20cy%3D%2747.5%27%20r%3D%274%27%20fill%3D%27%230070bd%27%20stroke%3D%27%237fe3d4%27%20stroke-width%3D%273%27%2F%3E%3C%2Fsvg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%230070bd%27%2F%3E%3Cpath%20d%3D%27M8%2025%20Q20%2012%2032%2025%20T56%2025%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M8%2041%20Q20%2028%2032%2041%20T56%2041%27%20stroke%3D%27%237fe3d4%27%20stroke-width%3D%276%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2718.5%27%20r%3D%274%27%20fill%3D%27%230070bd%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2744%27%20cy%3D%2747.5%27%20r%3D%274%27%20fill%3D%27%230070bd%27%20stroke%3D%27%237fe3d4%27%20stroke-width%3D%273%27%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="台北捷運報站模擬器意見反饋：Bug 回報、功能建議、站名票價糾錯。非官方個人作品。">
@@ -107,19 +107,19 @@ footer{margin-top:36px;border-top:1px solid var(--line);padding-top:16px;color:v
 <script>
 "use strict";
 var I18N={
-"zh-Hant":{name:"繁體中文",title:"意見反饋",sub:"台北捷運報站模擬器 · 發現 Bug、站名票價有誤，或有想加的功能，都歡迎告訴我們。",typeLabel:"反饋類型",lineLabel:"涉及線路",contentLabel:"反饋內容",contactLabel:"聯繫方式（選填）",hint:"請勿填寫密碼、證件號等敏感資訊。",submit:"✉️ 透過 Email 發送反饋",note:"提交方式：點按鈕會開啟你的郵件程式，反饋將發送到作者郵箱，標題與內容已自動預填，按發送即可。",back:"← 返回主頁",footer:"© 2026 微淡. · 台北捷運報站模擬器（非官方個人作品，與台北／新北／桃園捷運公司無關）",contentPh:"請描述你遇到的問題或建議，例如：在哪條線、哪一站、什麼操作下發生；站名票價糾錯請寫正確資訊與依據。",contactPh:"Email 或其他聯繫方式，方便回覆你（可留空）",empty:"請先填寫反饋內容",
+"zh-Hant":{name:"繁體中文",title:"意見反饋",sub:"北捷播報站 · 發現 Bug、站名票價有誤，或有想加的功能，都歡迎告訴我們。",typeLabel:"反饋類型",lineLabel:"涉及線路",contentLabel:"反饋內容",contactLabel:"聯繫方式（選填）",hint:"請勿填寫密碼、證件號等敏感資訊。",submit:"✉️ 透過 Email 發送反饋",note:"提交方式：點按鈕會開啟你的郵件程式，反饋將發送到作者郵箱，標題與內容已自動預填，按發送即可。",back:"← 返回主頁",footer:"© 2026 微淡. · 北捷播報站（非官方個人作品，與台北／新北／桃園捷運公司無關）",contentPh:"請描述你遇到的問題或建議，例如：在哪條線、哪一站、什麼操作下發生；站名票價糾錯請寫正確資訊與依據。",contactPh:"Email 或其他聯繫方式，方便回覆你（可留空）",empty:"請先填寫反饋內容",
  types:["🐛 Bug 回報","💡 功能建議","🚇 站名／票價糾錯","💬 其他"],
  lines:["全站／不分線路","文湖線 BR","淡水信義線 R","松山新店線 G","中和新蘆線 O","板南線 BL","環狀線 Y","桃園機場捷運 A","三鶯線 LB","路網圖","票價計算","時刻表"]},
-"zh-Hans":{name:"简体中文",title:"意见反馈",sub:"台北捷运报站模拟器 · 发现 Bug、站名票价有误，或有想加的功能，都欢迎告诉我们。",typeLabel:"反馈类型",lineLabel:"涉及线路",contentLabel:"反馈内容",contactLabel:"联系方式（选填）",hint:"请勿填写密码、证件号等敏感信息。",submit:"✉️ 通过 Email 发送反馈",note:"提交方式：点按钮会打开你的邮件程序，反馈将发送到作者邮箱，标题与内容已自动预填，按发送即可。",back:"← 返回主页",footer:"© 2026 微淡. · 台北捷运报站模拟器（非官方个人作品，与台北／新北／桃园捷运公司无关）",contentPh:"请描述你遇到的问题或建议，例如：在哪条线、哪一站、什么操作下发生；站名票价纠错请写正确信息与依据。",contactPh:"Email 或其他联系方式，方便回复你（可留空）",empty:"请先填写反馈内容",
+"zh-Hans":{name:"简体中文",title:"意见反馈",sub:"北捷播报站 · 发现 Bug、站名票价有误，或有想加的功能，都欢迎告诉我们。",typeLabel:"反馈类型",lineLabel:"涉及线路",contentLabel:"反馈内容",contactLabel:"联系方式（选填）",hint:"请勿填写密码、证件号等敏感信息。",submit:"✉️ 通过 Email 发送反馈",note:"提交方式：点按钮会打开你的邮件程序，反馈将发送到作者邮箱，标题与内容已自动预填，按发送即可。",back:"← 返回主页",footer:"© 2026 微淡. · 北捷播报站（非官方个人作品，与台北／新北／桃园捷运公司无关）",contentPh:"请描述你遇到的问题或建议，例如：在哪条线、哪一站、什么操作下发生；站名票价纠错请写正确信息与依据。",contactPh:"Email 或其他联系方式，方便回复你（可留空）",empty:"请先填写反馈内容",
  types:["🐛 Bug 回报","💡 功能建议","🚇 站名／票价纠错","💬 其他"],
  lines:["全站／不分线路","文湖线 BR","淡水信义线 R","松山新店线 G","中和新芦线 O","板南线 BL","环状线 Y","桃园机场捷运 A","三莺线 LB","路网图","票价计算","时刻表"]},
-"en":{name:"English",title:"Feedback",sub:"Taipei Metro Announcement Simulator · Found a bug, a wrong station name or fare, or have a feature idea? Let us know.",typeLabel:"Feedback type",lineLabel:"Line involved",contentLabel:"Your feedback",contactLabel:"Contact (optional)",hint:"Please do not include passwords, ID numbers or other sensitive information.",submit:"✉️ Send feedback by email",note:"How it works: the button opens your mail app with the subject and message pre-filled. Your feedback will be sent to the author's mailbox — just press send.",back:"← Back to home",footer:"© 2026 微淡. · Taipei Metro Announcement Simulator (unofficial fan work, not affiliated with Taipei / New Taipei / Taoyuan Metro companies)",contentPh:"Describe the problem or suggestion: which line, which station, what you did. For name/fare corrections, please give the correct info and source.",contactPh:"Email or other contact so we can reply (optional)",empty:"Please write your feedback first",
+"en":{name:"English",title:"Feedback",sub:"Taipei Metro Announcement Station · Found a bug, a wrong station name or fare, or have a feature idea? Let us know.",typeLabel:"Feedback type",lineLabel:"Line involved",contentLabel:"Your feedback",contactLabel:"Contact (optional)",hint:"Please do not include passwords, ID numbers or other sensitive information.",submit:"✉️ Send feedback by email",note:"How it works: the button opens your mail app with the subject and message pre-filled. Your feedback will be sent to the author's mailbox — just press send.",back:"← Back to home",footer:"© 2026 微淡. · Taipei Metro Announcement Station (unofficial fan work, not affiliated with Taipei / New Taipei / Taoyuan Metro companies)",contentPh:"Describe the problem or suggestion: which line, which station, what you did. For name/fare corrections, please give the correct info and source.",contactPh:"Email or other contact so we can reply (optional)",empty:"Please write your feedback first",
  types:["🐛 Bug report","💡 Feature suggestion","🚇 Station name / fare correction","💬 Other"],
  lines:["Whole site / no specific line","Wenhu Line BR","Tamsui–Xinyi Line R","Songshan–Xindian Line G","Zhonghe–Xinlu Line O","Bannan Line BL","Circular Line Y","Taoyuan Airport MRT A","Sanying Line LB","Network map","Fare calculator","Timetable"]},
-"ja":{name:"日本語",title:"ご意見・ご感想",sub:"台北MRTアナウンスシミュレーター · バグ、駅名や運賃の誤り、追加してほしい機能があればお知らせください。",typeLabel:"種類",lineLabel:"対象路線",contentLabel:"内容",contactLabel:"連絡先（任意）",hint:"パスワードや身分証番号などの機密情報は記入しないでください。",submit:"✉️ メールで送信",note:"送信方法：ボタンを押すとメールアプリが開き、件名と本文が自動入力されます。フィードバックは作者のメールボックスに送信されます。そのまま送信してください。",back:"← トップへ戻る",footer:"© 2026 微淡. · 台北MRTアナウンスシミュレーター（非公式の個人作品。台北・新北・桃園の捷運各社とは関係ありません）",contentPh:"問題や提案を具体的に書いてください（路線・駅・操作など）。駅名・運賃の訂正は正しい情報と根拠もお願いします。",contactPh:"返信先メールアドレスなど（任意）",empty:"まず内容を入力してください",
+"ja":{name:"日本語",title:"ご意見・ご感想",sub:"北捷アナウンス駅 · バグ、駅名や運賃の誤り、追加してほしい機能があればお知らせください。",typeLabel:"種類",lineLabel:"対象路線",contentLabel:"内容",contactLabel:"連絡先（任意）",hint:"パスワードや身分証番号などの機密情報は記入しないでください。",submit:"✉️ メールで送信",note:"送信方法：ボタンを押すとメールアプリが開き、件名と本文が自動入力されます。フィードバックは作者のメールボックスに送信されます。そのまま送信してください。",back:"← トップへ戻る",footer:"© 2026 微淡. · 北捷アナウンス駅（非公式の個人作品。台北・新北・桃園の捷運各社とは関係ありません）",contentPh:"問題や提案を具体的に書いてください（路線・駅・操作など）。駅名・運賃の訂正は正しい情報と根拠もお願いします。",contactPh:"返信先メールアドレスなど（任意）",empty:"まず内容を入力してください",
  types:["🐛 バグ報告","💡 機能の提案","🚇 駅名／運賃の訂正","💬 その他"],
  lines:["サイト全体／路線不問","文湖線 BR","淡水信義線 R","松山新店線 G","中和新蘆線 O","板南線 BL","環状線 Y","桃園機場捷運 A","三鶯線 LB","路線図","運賃計算","時刻表"]},
-"ko":{name:"한국어",title:"의견 보내기",sub:"타이베이 MRT 안내방송 시뮬레이터 · 버그, 역명·요금 오류, 추가했으면 하는 기능이 있으면 알려주세요.",typeLabel:"유형",lineLabel:"관련 노선",contentLabel:"내용",contactLabel:"연락처 (선택)",hint:"비밀번호, 신분증 번호 등 민감한 정보는 입력하지 마세요.",submit:"✉️ 이메일로 보내기",note:"제출 방법: 버튼을 누르면 메일 앱이 열리고 제목과 내용이 자동으로 채워집니다. 의견은 제작자의 메일함으로 전송됩니다. 그대로 보내기만 하면 됩니다.",back:"← 홈으로 돌아가기",footer:"© 2026 微淡. · 타이베이 MRT 안내방송 시뮬레이터 (비공식 개인 작품이며 타이베이/신베이/타오위안 MRT 회사와 무관합니다)",contentPh:"문제나 제안을 구체적으로 적어주세요 (노선, 역, 조작 등). 역명·요금 정정은 올바른 정보와 근거를 함께 적어주세요.",contactPh:"답장 받을 이메일 등 (선택)",empty:"먼저 내용을 입력해 주세요",
+"ko":{name:"한국어",title:"의견 보내기",sub:"베이제 안내방송역 · 버그, 역명·요금 오류, 추가했으면 하는 기능이 있으면 알려주세요.",typeLabel:"유형",lineLabel:"관련 노선",contentLabel:"내용",contactLabel:"연락처 (선택)",hint:"비밀번호, 신분증 번호 등 민감한 정보는 입력하지 마세요.",submit:"✉️ 이메일로 보내기",note:"제출 방법: 버튼을 누르면 메일 앱이 열리고 제목과 내용이 자동으로 채워집니다. 의견은 제작자의 메일함으로 전송됩니다. 그대로 보내기만 하면 됩니다.",back:"← 홈으로 돌아가기",footer:"© 2026 微淡. · 베이제 안내방송역 (비공식 개인 작품이며 타이베이/신베이/타오위안 MRT 회사와 무관합니다)",contentPh:"문제나 제안을 구체적으로 적어주세요 (노선, 역, 조작 등). 역명·요금 정정은 올바른 정보와 근거를 함께 적어주세요.",contactPh:"답장 받을 이메일 등 (선택)",empty:"먼저 내용을 입력해 주세요",
  types:["🐛 버그 신고","💡 기능 제안","🚇 역명／요금 정정","💬 기타"],
  lines:["전체 사이트／노선 무관","원후선 BR","단수이신이선 R","쑹산신뎬선 G","중허신루선 O","반난선 BL","환상선 Y","타오위안 공항 MRT A","싼잉선 LB","노선도","요금 계산","시간표"]}
 };
@@ -134,7 +134,7 @@ function fillSelect(id,items,keepIdx){
 function applyLang(lang){
   curLang=lang;var d=I18N[lang];
   document.documentElement.lang=lang;
-  document.title=d.title+" · "+({"zh-Hant":"台北捷運報站模擬器","zh-Hans":"台北捷运报站模拟器",en:"Taipei Metro Announcement Simulator",ja:"台北MRT案内放送シミュレーター",ko:"타이베이 MRT 안내방송 시뮬레이터"}[lang]);
+  document.title=d.title+" · "+({"zh-Hant":"北捷播報站","zh-Hans":"北捷播报站",en:"Taipei Metro Announcement Station",ja:"北捷アナウンス駅",ko:"베이제 안내방송역"}[lang]);
   document.querySelectorAll("[data-i18n]").forEach(function(el){
     var k=el.getAttribute("data-i18n");if(d[k])el.textContent=d[k];
   });
@@ -171,8 +171,8 @@ document.getElementById("fb-mail").addEventListener("click",function(){
   var content=document.getElementById("fb-content").value.trim();
   var contact=document.getElementById("fb-contact").value.trim();
   if(!content){alert(I18N[curLang].empty);document.getElementById("fb-content").focus();return;}
-  var subject="[台北捷運報站模擬器意見反饋]["+type+"]["+line+"]";
-  var body="反饋類型："+type+"\n涉及線路："+line+"\n\n內容：\n"+content+(contact?"\n\n聯繫方式："+contact:"")+"\n\n---\n來自台北捷運報站模擬器意見反饋頁";
+  var subject="[北捷播報站意見反饋]["+type+"]["+line+"]";
+  var body="反饋類型："+type+"\n涉及線路："+line+"\n\n內容：\n"+content+(contact?"\n\n聯繫方式："+contact:"")+"\n\n---\n來自北捷播報站意見反饋頁";
   window.location.href="mailto:jnu@muse.ai?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
 });
 </script>
