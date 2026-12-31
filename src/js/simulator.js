@@ -382,6 +382,7 @@ function stopAuto(){
 
 function buildRoute(){
 els.routeTrack.innerHTML="";els.stationGrid.innerHTML="";
+els.routeTrack.style.setProperty("--route-count",STATIONS.length);
 STATIONS.map((s,i)=>({s,i})).reverse().forEach(({s,i})=>{
   const badges=TRANSFER_BADGES[s.code]||[];
   const node=document.createElement("button");
