@@ -13,7 +13,7 @@ body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",syst
 .brand h1{margin:0;font-size:1.35rem;letter-spacing:.04em}
 .brand p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
 .line-badge{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--blue);
-  color:#fff;font-weight:800;font-size:1.15rem;border:3px solid #fff;box-shadow:0 4px 16px rgba(0,112,189,.4)}
+  color:#fff;font-weight:800;font-size:1.15rem;border:0;box-shadow:0 4px 16px rgba(0,112,189,.4)}
 .direction-switch{display:flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;box-shadow:var(--shadow)}
 .dir-btn{border:0;background:transparent;color:var(--muted);padding:9px 16px;border-radius:999px;
   font-size:.95rem;cursor:pointer;font-family:inherit;transition:all .18s}
@@ -98,7 +98,7 @@ section h2{margin:0 0 10px;font-size:1.05rem;letter-spacing:.05em}
 /* ===== 線路圖（官方線路條風格，原創實作） ===== */
 .route-board{background:#f8f6ef;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .route-head{display:flex;align-items:center;gap:14px;background:linear-gradient(90deg,var(--blue-dark),var(--blue));color:#fff;padding:14px 20px}
-.route-head .bl-badge{display:grid;place-items:center;width:52px;height:52px;flex:none;border:3px solid #fff;border-radius:10px;font-size:1.35rem;font-weight:900;letter-spacing:.04em}
+.route-head .bl-badge{display:grid;place-items:center;width:52px;height:52px;flex:none;border:0;border-radius:10px;font-size:1.35rem;font-weight:900;letter-spacing:.04em}
 .route-head h3{margin:0;font-size:1.7rem;letter-spacing:.22em;line-height:1.15}
 .route-head p{margin:2px 0 0;font-size:.95rem;opacity:.92;letter-spacing:.04em}
 .route-head .route-note{margin-left:auto;font-size:.8rem;opacity:.85;text-align:right}
@@ -503,7 +503,7 @@ html[data-theme="dark"] .route-code{background:#1d3a57;color:#cfe9fa}
 .map-op[data-operator-filter="newtaipei"]{background:linear-gradient(135deg,#fff,#fdf6dd)}
 .map-op[data-operator-filter="taoyuan"]{background:linear-gradient(135deg,#fff,#f1eaf9)}
 .map-op-dots{display:inline-flex;gap:5px}
-.map-op-dots i{width:11px;height:11px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}
+.map-op-dots i{width:11px;height:11px;border-radius:50%;display:inline-block}
 .map-op-name{font-size:1.02rem;font-weight:900;letter-spacing:.04em}
 .map-op-codes{font-size:.76rem;font-weight:700;color:var(--muted);letter-spacing:.03em}
 .map-zoom-level{display:inline-flex;align-items:center;justify-content:center;min-width:58px;min-height:44px;
@@ -516,7 +516,7 @@ html[data-theme="dark"] .route-code{background:#1d3a57;color:#cfe9fa}
   box-shadow:0 7px 16px rgba(20,50,80,.12)}
 .map-legend-item:focus-visible{outline:3px solid var(--lc,var(--blue));outline-offset:2px}
 .map-legend-item .lg-dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--lc,var(--blue));
-  box-shadow:inset 0 0 0 2.5px #fff,0 0 0 1.5px var(--lc,var(--blue))}
+  box-shadow:0 0 0 1.5px var(--lc,var(--blue))}
 .map-legend-item .lg-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em}
 .map-legend-item .lg-code{flex:none;min-width:30px;text-align:center;padding:3px 7px;border-radius:8px;
   background:var(--lc,var(--blue));color:var(--lct,#fff);font-size:.78rem;font-weight:900;letter-spacing:.05em}
@@ -545,7 +545,7 @@ html[data-theme="dark"] .map-zoom-level{background:#12314a;color:#bfe3fb}
 html[data-theme="dark"] .map-legend-item{background:linear-gradient(135deg,#122232,#162c42);color:#d7e7f5;border-color:var(--line);
   box-shadow:0 3px 10px rgba(0,0,0,.28)}
 html[data-theme="dark"] .map-legend-item:hover{border-color:var(--lc,#2b9be8)}
-html[data-theme="dark"] .map-legend-item .lg-dot{box-shadow:inset 0 0 0 2.5px #122232,0 0 0 1.5px var(--lc,#2b9be8)}
+html[data-theme="dark"] .map-legend-item .lg-dot{box-shadow:0 0 0 1.5px var(--lc,#2b9be8)}
 html[data-theme="dark"] .map-legend-item.active{color:#fff;border-color:var(--lc,#2b9be8);
   background:color-mix(in srgb,var(--lc,#2b9be8) 26%,#122232)}
 html[data-theme="dark"] .map-inner svg text[fill="#223"],html[data-theme="dark"] .map-inner svg text[fill="#445"]{
