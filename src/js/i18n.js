@@ -13,8 +13,9 @@ function apply(l){if(!D[l])return;lang=l;try{localStorage.setItem("tm-lang",l);}
  document.querySelectorAll("[data-i18n]").forEach(function(el){var k=el.getAttribute("data-i18n");if(D[l][k])el.textContent=D[l][k];});
  document.querySelectorAll("[data-i18n-html]").forEach(function(el){var k=el.getAttribute("data-i18n-html");if(D[l][k])el.innerHTML=D[l][k];});
  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var k=el.getAttribute("data-i18n-ph");if(D[l][k])el.placeholder=D[l][k];});
+ document.querySelectorAll("[data-i18n-aria]").forEach(function(el){var k=el.getAttribute("data-i18n-aria");if(D[l][k])el.setAttribute("aria-label",D[l][k]);});
  document.querySelectorAll("[data-i18n-title]").forEach(function(el){var k=el.getAttribute("data-i18n-title");if(D[l][k])el.title=D[l][k];});
- document.title=(l==="zh-Hant")?"台北捷運報站模擬器｜北捷廣播、路網圖、票價時刻表線上體驗":(l==="zh-Hans")?"台北捷运报站模拟器｜北捷广播、路网图、票价时刻表在线体验":(D[l].title||document.title);
+ document.title=({"zh-Hant":"北捷播報站｜台北捷運報站模擬器、路網圖、票價時刻表線上體驗","zh-Hans":"北捷播报站｜台北捷运报站模拟器、路网图、票价时刻表在线体验","en":"Taipei Metro Announcement Station | Taipei Metro Announcement Simulator, Network Map, Fares & Timetable","ja":"北捷アナウンス駅｜台北メトロ案内放送シミュレーター・路線図・運賃・時刻表","ko":"베이제 안내방송역｜타이베이 MRT 안내방송 시뮬레이터·노선도·요금·시간표"})[l]||document.title;
  document.querySelectorAll(".lang-menu button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===l);});
  var NAMES={"zh-Hant":"繁體中文","zh-Hans":"简体中文","en":"English","ja":"日本語","ko":"한국어"};
  var cur=document.getElementById("lang-current");if(cur)cur.textContent=NAMES[l]||l;
