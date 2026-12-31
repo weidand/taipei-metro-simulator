@@ -149,6 +149,9 @@ check("operator filter dims transfer stations with no serving operator",
   dimForOperator("台北車站", "newtaipei") && dimForOperator("三重", "newtaipei")
   && !dimForOperator("板橋", "newtaipei") && !dimForOperator("動物園", "newtaipei")
   && !dimForOperator("台北車站", "taoyuan") && dimForOperator("板橋", "taoyuan"));
+// Clicking the selected operator again returns to "all"; "all" stays "all".
+check("operator filter toggle back to all",
+  routerMap.includes('opFilter=(op!=="all"&&opFilter===op)?"all":op'));
 check("aria-label i18n applied", i18nJs.includes("data-i18n-aria"));
 check("station label halo", css.includes("paint-order:stroke"));
 for (const lang of languages) {
