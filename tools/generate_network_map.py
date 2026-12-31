@@ -90,7 +90,7 @@ LINES = [
         ("新莊", 160, 1570, "L"), ("輔大", 90, 1640, "L"),
         ("丹鳳", 20, 1710, "L"), ("迴龍", -50, 1780, "L"),
     ], {}),  # 下半部斜線加直線：大橋頭—三重—先嗇宮一條 45° 斜線，短水平直線進頭前庄，再一條 45° 斜線共線至迴龍
-    ("BL", "#0070bd", 9, 19, [
+    ("BL", "#0070bd", 7, 19, [
         ("頂埔", 320, 2230, "L"), ("永寧", 320, 2140, "L"),
         ("土城", 320, 2050, "L"), ("海山", 320, 1960, "L"),
         ("亞東醫院", 320, 1870, "L"), ("府中", 320, 1780, "L"),
@@ -158,7 +158,7 @@ TRANSFER = {
 LINE_OPERATOR = {
     "BR": "taipei", "R": "taipei", "G": "taipei", "O": "taipei", "BL": "taipei",
     "Y": "newtaipei", "LB": "newtaipei", "V": "newtaipei", "K": "newtaipei",
-    "GONDOLA": "newtaipei", "A": "taoyuan",
+    "GONDOLA": "taipei", "A": "taoyuan",
 }
 TERMINI = {
     "淡水", "廣慈／奉天宮", "新北投", "松山", "新店", "小碧潭", "蘆洲",
@@ -199,16 +199,14 @@ def build_svg(legend_block):
                'aria-label="台北捷運路網示意圖（原創示意排版，非官方）">')
     out.append('<rect x="-140" y="0" width="1920" height="2560" fill="#fbfdff"/>')
 
-    # Line polylines (Bannan gets a pale halo + wide invisible hit area).
+    # Line polylines (Bannan: same width/brightness as other main lines,
+    # only a wide fully-transparent hit area for clicking into the simulator).
     for code, color, width, font, stations, bends in LINES:
         pts = []
         for i, (name, x, y, side) in enumerate(stations):
             pts.extend(bends.get(i, []))
             pts.append((x, y))
         point_str = " ".join(f"{x},{y}" for x, y in pts)
-        if code == "BL":
-            out.append(f'<polyline points="{point_str}" fill="none" stroke="#bfe0f5" '
-                       f'stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>')
         out.append(f'<polyline points="{point_str}" fill="none" stroke="{color}" '
                    f'stroke-width="{width}" stroke-linejoin="round" stroke-linecap="round"/>')
         if code == "BL":
