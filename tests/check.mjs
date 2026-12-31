@@ -403,6 +403,12 @@ check("route strip stations evenly fill width, line ends at first/last dot centr
   check("standalone timetable page launched: in sitemap, homepage footer links it",
     read("sitemap.xml").includes("<loc>https://tpmetro.cc.cd/timetable.html</loc>")
     && after.includes('class="sf-footlinks"><a href="timetable.html">台北捷運時刻表</a>'));
+  check("footer support block restored with feedback only, timetable stays in footlinks",
+    after.includes('<h4 data-i18n="footSupport">項目支持</h4><a class="sf-btn" href="feedback.html">')
+    && after.includes('<span data-i18n="footFeedback">意見反饋</span>')
+    && after.includes('class="sf-footlinks"><a href="timetable.html">台北捷運時刻表</a></div>')
+    && (after.match(/data-i18n="footFeedback"/g) || []).length === 1
+    && (after.match(/data-i18n="footSupport"/g) || []).length === 1);
 }
 if (failures) {
   console.error(`\n${failures} check(s) failed`);
