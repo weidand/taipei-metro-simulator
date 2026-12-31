@@ -103,9 +103,9 @@ section h2{margin:0 0 10px;font-size:1.05rem;letter-spacing:.05em}
 .route-head p{margin:2px 0 0;font-size:.95rem;opacity:.92;letter-spacing:.04em}
 .route-head .route-note{margin-left:auto;font-size:.8rem;opacity:.85;text-align:right}
 .route-scroll{overflow-x:auto;max-width:100%;min-width:0;padding:10px 4px 14px;scrollbar-width:thin}
-.route-track{position:relative;display:flex;min-width:max-content;padding:0 26px}
-.route-track::before{content:"";position:absolute;left:26px;right:26px;top:calc(72px + 13px);height:9px;border-radius:5px;background:var(--blue)}
-.route-station{position:relative;flex:none;width:86px;display:flex;flex-direction:column;align-items:center;background:none;border:0;color:var(--ink);cursor:pointer;font-family:inherit;padding:0 2px}
+.route-track{position:relative;display:flex;width:100%;min-width:calc(var(--route-count,12)*62px + 52px);padding:0 26px}
+.route-track::before{content:"";position:absolute;left:calc(26px + (100% - 52px)/(var(--route-count,12)*2));right:calc(26px + (100% - 52px)/(var(--route-count,12)*2));top:calc(72px + 13px);height:9px;border-radius:5px;background:var(--blue)}
+.route-station{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;background:none;border:0;color:var(--ink);cursor:pointer;font-family:inherit;padding:0 2px}
 .route-en{height:72px;display:flex;align-items:flex-end;justify-content:center;font-size:.66rem;color:#5b6b78;white-space:nowrap;transform:rotate(-38deg);transform-origin:bottom center;letter-spacing:.02em}
 .route-dot{width:26px;height:26px;border-radius:50%;z-index:1;background:#fff;border:6px solid var(--blue);transition:all .2s;box-sizing:border-box}
 .route-station.transfer .route-dot{width:30px;height:30px;margin:-2px 0;border-width:7px;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--blue)}
@@ -127,7 +127,7 @@ section h2{margin:0 0 10px;font-size:1.05rem;letter-spacing:.05em}
 .route-dir .dir-arrow{font-size:2rem;line-height:1}
 .route-dir.west{flex-direction:row}
 .route-dir.east{flex-direction:row-reverse;text-align:right}
-@media (max-width:640px){.route-station{width:74px}.route-head h3{font-size:1.3rem}.route-head .route-note{display:none}.route-dir{font-size:1.15rem}}
+@media (max-width:640px){.route-track{min-width:calc(var(--route-count,12)*74px + 52px)}.route-head h3{font-size:1.3rem}.route-head .route-note{display:none}.route-dir{font-size:1.15rem}}
 
 /* ===== 站名卡片 ===== */
 .station-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(152px,1fr))}
