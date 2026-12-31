@@ -40,7 +40,7 @@ html,body{overflow-x:hidden;max-width:100%}
 body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   background:linear-gradient(180deg,#eaf3fa 0,#f7fafc 260px,#f2f6f9 100%);color:var(--ink);min-height:100vh}
 .topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
-  padding:16px 24px;width:min(1280px,calc(100% - 32px));margin:0 auto}
+  padding:16px 24px;width:min(1600px,calc(100% - 32px));margin:0 auto}
 .brand{display:flex;align-items:center;gap:14px}
 .brand h1{margin:0;font-size:1.35rem;letter-spacing:.04em}
 .brand p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
@@ -50,7 +50,7 @@ body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",syst
 .dir-btn{border:0;background:transparent;color:var(--muted);padding:9px 16px;border-radius:999px;
   font-size:.95rem;cursor:pointer;font-family:inherit;transition:all .18s}
 .dir-btn.active{background:var(--blue);color:#fff;font-weight:700}
-main{width:min(1280px,calc(100% - 32px));margin:0 auto;padding:0 8px 36px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+main{width:min(1600px,calc(100% - 32px));margin:0 auto;padding:0 8px 36px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
 main>*,section.panel,.lcd,.route-board,.controls{min-width:0;max-width:100%}
 
 /* ===== 車廂 LCD ===== */
@@ -183,12 +183,12 @@ footer{color:var(--muted);font-size:.82rem;line-height:1.7;text-align:center}
 
 /* ===== 主頁 ===== */
 [hidden]{display:none!important}
-.home{width:min(1280px,calc(100% - 32px));margin:0 auto;padding:36px 8px 30px;text-align:center}
+.home{width:min(1600px,calc(100% - 32px));margin:0 auto;padding:36px 8px 30px;text-align:center}
 .home-logo{display:flex;align-items:center;justify-content:center;gap:16px}
 .home-logo svg{flex:none}
 .home h1{margin:0;font-size:clamp(1.9rem,5.5vw,2.9rem);letter-spacing:.06em;color:#10293e}
 .home .slogan{margin:24px 0 4px;font-size:clamp(1.25rem,3.6vw,1.7rem);font-weight:800;letter-spacing:.05em}
-.home .intro{max-width:720px;margin:30px auto 0;padding:20px 24px;text-align:left;color:#3f5568;background:rgba(255,255,255,.78);border:1px solid #dce8f2;border-radius:18px;box-shadow:0 8px 24px rgba(31,78,120,.06);line-height:1.8;font-size:1rem;text-wrap:pretty}
+.home .intro{max-width:900px;margin:30px auto 0;padding:20px 24px;text-align:left;color:#3f5568;background:rgba(255,255,255,.78);border:1px solid #dce8f2;border-radius:18px;box-shadow:0 8px 24px rgba(31,78,120,.06);line-height:1.8;font-size:1rem;text-wrap:pretty}
 .home .intro p{margin:0}
 .home .intro p+p{margin-top:10px}
 .home .intro b{color:var(--blue-dark);font-weight:700}
@@ -272,14 +272,15 @@ button.sf-btn{font-family:inherit;cursor:pointer}
 .map-toolbar button:hover{border-color:var(--blue);background:var(--blue-soft)}
 .map-scroll{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fbfdff;
   box-shadow:0 8px 24px rgba(20,50,80,.08);-webkit-overflow-scrolling:touch}
-.map-inner{width:100%;min-width:760px;transition:width .25s}
+.map-inner{width:100%}
+.map-inner.zoom-anim{transition:width .25s}
 .map-inner svg{display:block;width:100%;height:auto}
 .map-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;
-  margin:16px auto 0;max-width:1060px;font-size:.92rem;font-weight:700;color:#33536e}
+  margin:16px auto 0;max-width:1325px;font-size:.92rem;font-weight:700;color:#33536e}
 .map-note{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px;line-height:1.7}
 #map-bl-hit{cursor:pointer}
 .fare-card{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(20,50,80,.08);
-  padding:24px;max-width:820px;margin:0 auto}
+  padding:24px;max-width:1025px;margin:0 auto}
 .fare-form{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;justify-content:center}
 .fare-field{display:flex;flex-direction:column;gap:7px;flex:1 1 220px;max-width:300px}
 .fare-field label{font-weight:800;color:#33536e;font-size:.92rem}
@@ -297,25 +298,23 @@ button.sf-btn{font-family:inherit;cursor:pointer}
 .fare-route{text-align:center;margin-top:16px;font-weight:800;color:#33536e;line-height:1.7}
 .fare-note{text-align:center;color:var(--muted);font-size:.82rem;margin-top:8px;line-height:1.7}
 @media(max-width:640px){
-  .map-inner{min-width:680px}
   .fare-card{padding:18px 14px}
   .fare-swap{order:3}
   .fare-result .fr-value{font-size:1.35rem}
 }
 
 /* ===== 獨立視圖 ===== */
-.page-view{width:min(1280px,calc(100% - 32px));margin:0 auto;padding:22px 8px 44px;min-width:0}
-.page-view-wide{max-width:1440px}
+.page-view{width:min(1600px,calc(100% - 32px));margin:0 auto;padding:22px 8px 44px;min-width:0}
+.page-view-wide{max-width:1800px}
 .view-section{margin-top:18px;text-align:left}
 .view-section h2{margin:0 0 6px;font-size:1.7rem;letter-spacing:.05em;color:#10293e;text-align:center}
 .view-section .sec-sub{margin:0 auto 16px;color:var(--muted);font-size:.95rem;line-height:1.7;text-align:center;max-width:820px}
-#map-view .map-scroll{height:calc(100vh - 250px);min-height:420px;cursor:grab;touch-action:none;user-select:none}
+#map-view .map-scroll{height:calc(100vh - 250px);min-height:420px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:contain}
+#map-view .map-inner,#map-view .map-inner svg{touch-action:none}
 #map-view .map-scroll.dragging{cursor:grabbing}
-#map-view .map-inner{min-width:1050px}
 @media(max-width:640px){
   .page-view{padding:16px 10px 36px}
   #map-view .map-scroll{height:calc(100vh - 230px);min-height:360px}
-  #map-view .map-inner{min-width:900px}
 }
 
 .fare-search{position:relative}
@@ -329,7 +328,7 @@ button.sf-btn{font-family:inherit;cursor:pointer}
 .fare-chips button:hover{background:var(--blue-soft)}
 
 /* ===== 時刻表 ===== */
-.tt-card{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(20,50,80,.08);padding:24px;max-width:920px;margin:0 auto}
+.tt-card{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(20,50,80,.08);padding:24px;max-width:1150px;margin:0 auto}
 .tt-lines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tt-lines button{border:1.5px solid var(--line);background:#fbfdff;color:#33536e;font-family:inherit;font-weight:800;font-size:.95rem;border-radius:16px;padding:9px 12px;cursor:pointer;display:flex;gap:9px;align-items:center;justify-content:flex-start;width:100%;min-width:0;box-sizing:border-box;text-align:left;white-space:nowrap;overflow:hidden}
 .tt-lines button .line-badge{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border-radius:11px;padding:0;font-size:.8rem;box-shadow:none}
@@ -362,7 +361,7 @@ button.sf-btn{font-family:inherit;cursor:pointer}
 .tt-note{text-align:center;color:var(--muted);font-size:.85rem;margin-top:14px;line-height:1.7}
 @media(max-width:640px){.tt-card{padding:18px 14px}.tt-hour{flex-basis:46px;font-size:1rem}.tt-min{padding:3px 6px;min-width:30px}.tt-lines{gap:8px}.tt-lines button{padding:8px 9px;gap:8px;font-size:.86rem}.tt-lines button .line-badge{flex-basis:38px;width:38px;height:38px}}
 
-.about-wrap{max-width:920px;margin:0 auto;text-align:left}
+.about-wrap{max-width:1150px;margin:0 auto;text-align:left}
 .about-hero{text-align:center;padding:26px 18px 8px}
 .about-hero .ab-logo{display:flex;justify-content:center;margin-bottom:10px}
 .about-hero h2{margin:0;font-size:2rem;letter-spacing:.06em;color:#10293e}
@@ -396,6 +395,8 @@ button.sf-btn{font-family:inherit;cursor:pointer}
 .lang-menu button.on{background:#e3f0fa;color:#0070bd;font-weight:700}
 .lang-menu button.on .check{visibility:visible}
 @media(min-width:1024px){
+  .home h1{font-size:3.2rem}.home .slogan{font-size:1.85rem}.home .intro{font-size:1.08rem}
+  .line-card{min-height:104px}.line-card .lc-code{font-size:2.2rem}.line-card .lc-zh{font-size:1.45rem}
   .line-grid{grid-template-columns:repeat(4,1fr)}
   .station-grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
   .route-scroll{padding:10px 12px 14px}
@@ -690,14 +691,14 @@ html[data-theme="dark"] .map-inner svg text[fill="#223"],html[data-theme="dark"]
           <span class="map-op-codes">BR · R · G · O · BL · Y · LB · A · V · K</span>
         </button>
         <button type="button" class="map-op" data-operator-filter="taipei" aria-pressed="false">
-          <span class="map-op-dots" aria-hidden="true"><i style="background:#c48c31"></i><i style="background:#e3002c"></i><i style="background:#008659"></i><i style="background:#f8b61c"></i><i style="background:#0070bd"></i></span>
+          <span class="map-op-dots" aria-hidden="true"><i style="background:#c48c31"></i><i style="background:#e3002c"></i><i style="background:#008659"></i><i style="background:#f8b61c"></i><i style="background:#0070bd"></i><i style="background:#5d9c46"></i></span>
           <span class="map-op-name" data-i18n="opTaipei">台北捷運</span>
-          <span class="map-op-codes">BR · R · G · O · BL</span>
+          <span class="map-op-codes">BR · R · G · O · BL · <span data-i18n="lnGondola">貓空纜車</span></span>
         </button>
         <button type="button" class="map-op" data-operator-filter="newtaipei" aria-pressed="false">
-          <span class="map-op-dots" aria-hidden="true"><i style="background:#e6c200"></i><i style="background:#5ba8cf"></i><i style="background:#d94f3d"></i><i style="background:#7ab648"></i><i style="background:#5d9c46"></i></span>
+          <span class="map-op-dots" aria-hidden="true"><i style="background:#e6c200"></i><i style="background:#5ba8cf"></i><i style="background:#d94f3d"></i><i style="background:#7ab648"></i></span>
           <span class="map-op-name" data-i18n="opNewTaipei">新北捷運</span>
-          <span class="map-op-codes">Y · LB · V · K · <span data-i18n="lnGondola">貓空纜車</span></span>
+          <span class="map-op-codes">Y · LB · V · K</span>
         </button>
         <button type="button" class="map-op" data-operator-filter="taoyuan" aria-pressed="false">
           <span class="map-op-dots" aria-hidden="true"><i style="background:#8246af"></i></span>
@@ -724,8 +725,7 @@ html[data-theme="dark"] .map-inner svg text[fill="#223"],html[data-theme="dark"]
 <polyline points="1260,2140 1170,2140" fill="none" stroke="#008659" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="180,800 270,890 360,980 450,1070 540,1160 610,1230 720,1230 810,1230 900,1230 900,1300 900,1390 900,1470 810,1560 810,1600 810,1690 720,1780 720,1870 720,1960 720,2050 720,2140" fill="none" stroke="#f8b61c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="610,1230 550,1290 490,1350 430,1410 340,1500 230,1500 160,1570 90,1640 20,1710 -50,1780" fill="none" stroke="#f8b61c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="320,2230 320,2140 320,2050 320,1960 320,1870 320,1780 320,1690 380,1630 460,1550 540,1470 640,1470 720,1470 810,1470 900,1470 990,1470 1080,1470 1170,1470 1260,1470 1350,1470 1440,1380 1530,1290 1620,1200 1620,1110" fill="none" stroke="#bfe0f5" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="320,2230 320,2140 320,2050 320,1960 320,1870 320,1780 320,1690 380,1630 460,1550 540,1470 640,1470 720,1470 810,1470 900,1470 990,1470 1080,1470 1170,1470 1260,1470 1350,1470 1440,1380 1530,1290 1620,1200 1620,1110" fill="none" stroke="#0070bd" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="320,2230 320,2140 320,2050 320,1960 320,1870 320,1780 320,1690 380,1630 460,1550 540,1470 640,1470 720,1470 810,1470 900,1470 990,1470 1080,1470 1170,1470 1260,1470 1350,1470 1440,1380 1530,1290 1620,1200 1620,1110" fill="none" stroke="#0070bd" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline id="map-bl-hit" points="320,2230 320,2140 320,2050 320,1960 320,1870 320,1780 320,1690 380,1630 460,1550 540,1470 640,1470 720,1470 810,1470 900,1470 990,1470 1080,1470 1170,1470 1260,1470 1350,1470 1440,1380 1530,1290 1620,1200 1620,1110" fill="none" stroke="rgba(0,112,189,0)" stroke-width="38" stroke-linejoin="round" stroke-linecap="round"><title data-i18n="mapBlTitle">板南線 — 點擊進入報站模擬器</title></polyline>
 <polyline points="1620,1110 1620,1020 1620,930 1620,840 1530,750 1440,750 1350,750 1260,750 1170,750 1080,750 990,750 990,930 990,1110 990,1390 990,1470 990,1600 990,1690 1080,1780 1170,1870 1260,1960 1350,2050 1440,2050 1530,2050 1620,2050" fill="none" stroke="#c48c31" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="230,1300 230,1390 230,1500 230,1600 320,1690 400,1770 480,1850 560,1930 640,2010 680,2050 720,2050 810,2050 900,2050 990,2050 1170,2050" fill="none" stroke="#e6c200" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
@@ -1087,7 +1087,7 @@ html[data-theme="dark"] .map-inner svg text[fill="#223"],html[data-theme="dark"]
 <g class="transfer-station" data-station="景安" data-lines="O Y" data-operators="taipei newtaipei"><rect x="703" y="2038" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/><text x="700" y="2032.65" font-size="19" font-weight="700" fill="#223" text-anchor="end">景安</text></g>
 <g class="transfer-station" data-station="十四張" data-lines="Y K" data-operators="newtaipei"><rect x="973" y="2038" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/><text x="990" y="2036" font-size="19" font-weight="700" fill="#223" text-anchor="middle">十四張</text></g>
 <g class="transfer-station" data-station="大坪林" data-lines="G Y" data-operators="taipei newtaipei"><rect x="1153" y="2038" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/><text x="1190" y="2056.65" font-size="19" font-weight="700" fill="#223" text-anchor="start">大坪林</text></g>
-<g class="transfer-station" data-station="動物園" data-lines="BR GONDOLA" data-operators="taipei newtaipei"><rect x="1603" y="2038" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/><text x="1620" y="2079.2" font-size="19" font-weight="700" fill="#223" text-anchor="middle">動物園</text></g>
+<g class="transfer-station" data-station="動物園" data-lines="BR GONDOLA" data-operators="taipei"><rect x="1603" y="2038" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/><text x="1620" y="2079.2" font-size="19" font-weight="700" fill="#223" text-anchor="middle">動物園</text></g>
 <g class="transfer-station" data-station="七張" data-lines="G" data-operators="taipei"><rect x="1243" y="2128" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/><text x="1280" y="2146.65" font-size="19" font-weight="700" fill="#223" text-anchor="start">七張</text></g>
 <g class="transfer-station" data-station="頂埔" data-lines="BL LB" data-operators="taipei newtaipei"><rect x="303" y="2218" width="34" height="24" rx="12" fill="#fff" stroke="#333" stroke-width="3"/><text x="300" y="2236.65" font-size="19" font-weight="700" fill="#223" text-anchor="end">頂埔</text></g>
 </svg>
@@ -2055,7 +2055,13 @@ buildRoute();
     const defaultZoom=()=>100; /* 桌面/手機預設皆 100% */
     let zoom=defaultZoom();
     const level=$("map-zoom-level");
-    function applyZoom(){inner.style.width=zoom+"%";if(level)level.textContent=Math.round(zoom)+"%";}
+    /* 100% 的基準寬度（px）：手機 900、桌面 1050，且不小於容器寬。
+       舊版用 width:zoom% + min-width:900px，手機上 70%–250% 全被 min-width 頂住，
+       捏合畫面幾乎不變；改 px 寬度後 70%–320% 全程有效。 */
+    const baseWidth=()=>Math.max(scroller.clientWidth||0,
+      (window.innerWidth<=640)?900:1050);
+    function applyZoom(){inner.style.width=(baseWidth()*zoom/100)+"px";
+      if(level)level.textContent=Math.round(zoom)+"%";}
     applyZoom();
     /* 首次打開/還原時居中到中央區（台北車站 720,1470 / 畫布 -140..1780 x 2560） */
     let mapCentered=false;
@@ -2067,23 +2073,34 @@ buildRoute();
       mapCentered=true;
     }
     requestAnimationFrame(()=>{if(!$("map-view").hidden)centerMap(false);});
-    function setZoom(next,cx,cy){
+    /* 以 (cx,cy)（容器內座標）為錨縮放；panX/panY 為錨點本身的位移（雙指中點移動） */
+    function setZoom(next,cx,cy,panX,panY){
       const old=zoom;zoom=Math.max(70,Math.min(320,next));
-      if(zoom===old){applyZoom();return;}
       const f=zoom/old,sl=scroller.scrollLeft,st=scroller.scrollTop;
       applyZoom();
-      if(cx!=null){scroller.scrollLeft=(sl+cx)*f-cx;scroller.scrollTop=(st+cy)*f-cy;}
+      if(cx!=null){scroller.scrollLeft=(sl+cx-(panX||0))*f-cx;
+        scroller.scrollTop=(st+cy-(panY||0))*f-cy;}
     }
-    $("map-zoom-in").addEventListener("click",()=>setZoom(zoom+35,scroller.clientWidth/2,scroller.clientHeight/2));
-    $("map-zoom-out").addEventListener("click",()=>setZoom(zoom-35,scroller.clientWidth/2,scroller.clientHeight/2));
+    /* 按鈕縮放才加寬度過渡動畫；捏合時絕不能有 transition，
+       否則實際寬度落後於錨點計算，畫面抖動/跳變 */
+    let zoomAnimTimer=null;
+    function buttonZoom(next){
+      inner.classList.add("zoom-anim");
+      setZoom(next,scroller.clientWidth/2,scroller.clientHeight/2);
+      clearTimeout(zoomAnimTimer);
+      zoomAnimTimer=setTimeout(()=>inner.classList.remove("zoom-anim"),300);
+    }
+    $("map-zoom-in").addEventListener("click",()=>buttonZoom(zoom+35));
+    $("map-zoom-out").addEventListener("click",()=>buttonZoom(zoom-35));
     $("map-zoom-reset").addEventListener("click",()=>{zoom=defaultZoom();applyZoom();
       requestAnimationFrame(()=>centerMap(true));});
+    window.addEventListener("resize",applyZoom);
     /* 按線路顏色標記 SVG 元素（線、站點圓、站名、線路徽章），供篩選淡化 */
     const COLOR_LINE={"#c48c31":"BR","#e3002c":"R","#f2a7bb":"R","#008659":"G","#f8b61c":"O",
-      "#0070bd":"BL","#bfe0f5":"BL","#e6c200":"Y","#5ba8cf":"LB","#d94f3d":"V","#7ab648":"K",
+      "#0070bd":"BL","#e6c200":"Y","#5ba8cf":"LB","#d94f3d":"V","#7ab648":"K",
       "#5d9c46":"GONDOLA","#8246af":"A"};
     const LINE_OP={BR:"taipei",R:"taipei",G:"taipei",O:"taipei",BL:"taipei",
-      Y:"newtaipei",LB:"newtaipei",V:"newtaipei",K:"newtaipei",GONDOLA:"newtaipei",A:"taoyuan"};
+      Y:"newtaipei",LB:"newtaipei",V:"newtaipei",K:"newtaipei",GONDOLA:"taipei",A:"taoyuan"};
     const tagged=[];
     if(svg){
       let lastLine=null;
@@ -2146,7 +2163,9 @@ buildRoute();
       try{scroller.setPointerCapture(e.pointerId);}catch(_){}
       if(pointers.size===2){
         const [a,b]=[...pointers.values()];
-        pinch={d:Math.hypot(a.x-b.x,a.y-b.y),zoom};
+        pinch={d:Math.hypot(a.x-b.x,a.y-b.y),zoom,
+          mx:(a.x+b.x)/2,my:(a.y+b.y)/2};
+        inner.classList.remove("zoom-anim"); /* 捏合中禁止寬度過渡 */
         drag=null;moved=true;
       }else if(pointers.size===1){
         drag={x:e.clientX,y:e.clientY,sl:scroller.scrollLeft,st:scroller.scrollTop,
@@ -2161,10 +2180,13 @@ buildRoute();
       if(pinch&&pointers.size>=2){
         const [a,b]=[...pointers.values()];
         const d=Math.hypot(a.x-b.x,a.y-b.y);
+        const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
         if(pinch.d>0){
           const r=scroller.getBoundingClientRect();
-          setZoom(pinch.zoom*d/pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);
+          /* 以雙指中點為錨，並把中點位移一併平移，縮放+移動不跳 */
+          setZoom(pinch.zoom*d/pinch.d,mx-r.left,my-r.top,mx-pinch.mx,my-pinch.my);
         }
+        pinch.mx=mx;pinch.my=my;
         return;
       }
       if(!drag)return;
@@ -2177,7 +2199,8 @@ buildRoute();
       pointers.delete(e.pointerId);
       if(pointers.size<2)pinch=null;
       if(pointers.size===0){
-        const goBl=drag&&drag.onBl&&!moved&&!wasPinch;
+        /* pointercancel（系統接管手勢）不觸發板南線點擊 */
+        const goBl=e.type==="pointerup"&&drag&&drag.onBl&&!moved&&!wasPinch;
         drag=null;scroller.classList.remove("dragging");
         if(goBl){loadLine("BL");showSim();}
       }else if(pointers.size===1&&!pinch){
@@ -2188,6 +2211,9 @@ buildRoute();
     };
     scroller.addEventListener("pointerup",endPointer);
     scroller.addEventListener("pointercancel",endPointer);
+    /* iOS Safari 專有手勢事件：阻止整頁縮放搶走捏合 */
+    ["gesturestart","gesturechange"].forEach(t=>
+      scroller.addEventListener(t,e=>e.preventDefault(),{passive:false}));
     if(hit)hit.addEventListener("click",e=>{if(moved){e.preventDefault();return;}loadLine("BL");showSim();});
     $("nav-map").addEventListener("click",()=>{showView("map");
       if(!mapCentered)requestAnimationFrame(()=>centerMap(false));});
