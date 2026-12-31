@@ -15,13 +15,14 @@ function apply(l){if(!D[l])return;lang=l;try{localStorage.setItem("tm-lang",l);}
  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){var k=el.getAttribute("data-i18n-ph");if(D[l][k])el.placeholder=D[l][k];});
  document.querySelectorAll("[data-i18n-aria]").forEach(function(el){var k=el.getAttribute("data-i18n-aria");if(D[l][k])el.setAttribute("aria-label",D[l][k]);});
  document.querySelectorAll("[data-i18n-title]").forEach(function(el){var k=el.getAttribute("data-i18n-title");if(D[l][k])el.title=D[l][k];});
- document.title=({"zh-Hant":"北捷播報站｜台北捷運報站模擬器、路網圖、票價時刻表線上體驗","zh-Hans":"北捷播报站｜台北捷运报站模拟器、路网图、票价时刻表在线体验","en":"Taipei Metro Announcement Station | Taipei Metro Announcement Simulator, Network Map, Fares & Timetable","ja":"北捷アナウンス駅｜台北メトロ案内放送シミュレーター・路線図・運賃・時刻表","ko":"베이제 안내방송역｜타이베이 MRT 안내방송 시뮬레이터·노선도·요금·시간표"})[l]||document.title;
+ document.title=(window.__docTitles&&window.__docTitles[l])||({"zh-Hant":"北捷播報站｜台北捷運報站模擬器、路網圖、票價時刻表線上體驗","zh-Hans":"北捷播报站｜台北捷运报站模拟器、路网图、票价时刻表在线体验","en":"Taipei Metro Announcement Station | Taipei Metro Announcement Simulator, Network Map, Fares & Timetable","ja":"北捷アナウンス駅｜台北メトロ案内放送シミュレーター・路線図・運賃・時刻表","ko":"베이제 안내방송역｜타이베이 MRT 안내방송 시뮬레이터·노선도·요금·시간표"})[l]||document.title;
  document.querySelectorAll(".lang-menu button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===l);});
  var NAMES={"zh-Hant":"繁體中文","zh-Hans":"简体中文","en":"English","ja":"日本語","ko":"한국어"};
  var cur=document.getElementById("lang-current");if(cur)cur.textContent=NAMES[l]||l;
  document.querySelectorAll(".lc-zh").forEach(function(el){if(!el.dataset.orig)el.dataset.orig=el.textContent;
    el.textContent=(l==="en"||l==="ja"||l==="ko")?(el.dataset.en||el.dataset.orig):conv(el.dataset.orig);});
  var rd=document.getElementById("sf-run");if(rd&&D[l].footRun){var days=Math.max(1,Math.floor((Date.now()-new Date(2026,11,31).getTime())/86400000)+1);rd.innerHTML=D[l].footRun.replace("{d}","<b>"+days+"</b>");}
+ var _y=new Date().getFullYear(),_yr=_y>2026?"© 2026–"+_y:"© 2026";document.querySelectorAll(".sf-copy,.about-sign").forEach(function(el){el.textContent=el.textContent.replace(/© 2026(?:–\d{4})?/,_yr);});
  if(typeof refreshLineLabels==="function")try{refreshLineLabels();}catch(e){}
  if(typeof buildRoute==="function")try{buildRoute();}catch(e){}
  if(typeof render==="function")try{render(typeof announcement==="function"?announcement(state.phase==="dwell"?"arrive":"next"):null);}catch(e){}
