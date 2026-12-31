@@ -44,6 +44,7 @@ O_huilong:[["O21","迴龍","Huilong"],["O20","丹鳳","Danfeng"],["O19","輔大"
 O_luzhou:[["O54","蘆洲","Luzhou"],["O53","三民高中","Sanmin Senior High School"],["O52","徐匯中學","St. Ignatius High School"],["O51","三和國中","Sanhe Junior High School"],["O50","三重國小","Sanchong Elementary School"],["O12","大橋頭","Daqiaotou"],["O11","民權西路","Minquan West Road"],["O10","中山國小","Zhongshan Elementary School"],["O09","行天宮","Xingtian Temple"],["O08","松江南京","Songjiang Nanjing"],["O07","忠孝新生","Zhongxiao Xinsheng"],["O06","東門","Dongmen"],["O05","古亭","Guting"],["O04","頂溪","Dingxi"],["O03","永安市場","Yongan Market"],["O02","景安","Jingan"],["O01","南勢角","Nanshijiao"]],
 Y:[["Y20","新北產業園區","New Taipei Industrial Park"],["Y19","幸福","Xingfu"],["Y18","頭前庄","Touqianzhuang"],["Y17","新埔民生","Xinpu Minsheng"],["Y16","板橋","Banqiao"],["Y15","板新","Banxin"],["Y14","中原","Zhongyuan"],["Y13","橋和","Qiaohe"],["Y12","中和","Zhonghe"],["Y11","景安","Jingan"],["Y10","景平","Jingping"],["Y09","秀朗橋","Xiulang Bridge"],["Y08","十四張","Shisizhang"],["Y07","大坪林","Dapinglin"]],
 A:[["A13","機場第二航廈","Airport Terminal 2"],["A12","機場第一航廈","Airport Terminal 1"],["A11","坑口","Kengkou"],["A10","山鼻","Shanbi"],["A9","林口","Linkou"],["A8","長庚醫院","Chang Gung Memorial Hospital"],["A7","體育大學","National Taiwan Sport University"],["A6","泰山貴和","Taishan Guihe"],["A5","泰山","Taishan"],["A4","新莊副都心","Xinzhuang Fuduxin"],["A3","新北產業園區","New Taipei Industrial Park"],["A2","三重","Sanchong"],["A1","台北車站","Taipei Main Station"]],
+Aexpress:[["A13","機場第二航廈","Airport Terminal 2"],["A12","機場第一航廈","Airport Terminal 1"],["A8","長庚醫院","Chang Gung Memorial Hospital"],["A3","新北產業園區","New Taipei Industrial Park"],["A1","台北車站","Taipei Main Station"]],
 LB:[["LB12","鶯桃福德","Yingtao Fude"],["LB11","永吉公園","Yongji Park"],["LB10","國華","Guohua"],["LB09","陶瓷老街","Ceramics Old Street"],["LB08","鶯歌車站","Yingge Station"],["LB07","臺北大學","National Taipei University"],["LB06","三峽","Sanxia"],["LB05","龍埔","Longpu"],["LB04","橫溪","Hengxi"],["LB03","長壽山","Changshoushan"],["LB02","媽祖田","Mazutian"],["LB01","頂埔","Dingpu"]]
 };
 const LINES={
@@ -53,6 +54,6 @@ G:{zh:"松山新店線",en:"Songshan–Xindian Line",color:"#008659",dark:"#0066
 O:{zh:"中和新蘆線",en:"Zhonghe–Xinlu Line",color:"#e8a100",dark:"#b97d00",soft:"#fdf3da",operator:"台北捷運",start:"O07",paths:[["往迴龍",RAW.O_huilong],["往蘆洲",RAW.O_luzhou]]},
 BL:{zh:"板南線",en:"Bannan Line",color:"#0070bd",dark:"#00558f",soft:"#e8f3fb",operator:"台北捷運",start:"BL12",paths:[["主線",null]]},
 Y:{zh:"環狀線",en:"Circular Line",color:"#c9a400",dark:"#9c7f00",soft:"#fbf3cf",operator:"新北捷運",start:"Y16",paths:[["主線",RAW.Y]]},
-A:{zh:"桃園機場捷運",en:"Taoyuan Airport MRT",color:"#8246af",dark:"#63337f",soft:"#f0e8f7",operator:"桃園機場捷運",start:"A3",paths:[["普通車",RAW.A]]},
+A:{zh:"桃園機場捷運",en:"Taoyuan Airport MRT",color:"#8246af",dark:"#63337f",soft:"#f0e8f7",operator:"桃園機場捷運",start:"A3",paths:[["普通車",RAW.A],["直達車",RAW.Aexpress]]},
 LB:{zh:"三鶯線",en:"Sanying Line",color:"#4a94c2",dark:"#35719a",soft:"#e6f1f8",operator:"新北捷運",start:"LB06",paths:[["主線",RAW.LB]]}
 };
