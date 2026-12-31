@@ -26,6 +26,7 @@
       if(location.hash!==h)history.pushState({view:name}, "", h);
     }
     window.scrollTo({top:0,behavior:"smooth"});
+    if(window.__lazyInit&&window.__lazyInit[name])window.__lazyInit[name]();
     if(name==="map"&&onMapShown)requestAnimationFrame(onMapShown);
   }
   let onMapShown=null; /* 路網圖 IIFE 註冊：首次顯示時定寬+居中 */
@@ -68,7 +69,8 @@
   $("nav-timetable").addEventListener("click",()=>showView("timetable"));
   /* ===== 路網圖：運營商篩選 / 圖例高亮 / 縮放（含雙指捏合）/ 點擊板南線 ===== */
   (function(){
-    const inner=$("map-inner"),scroller=$("map-scroll"),svg=$("network-svg");
+    const inner=$("map-inner"),scroller=$("map-scroll");
+    let svg=null,hit=null; /* 路網 SVG 首次打開地圖頁才注入（見 ensureMapSvg） */
     const defaultZoom=()=>100; /* 桌面/手機預設皆 100% */
     let zoom=defaultZoom();
     const level=$("map-zoom-level");
@@ -102,7 +104,7 @@
     }
     /* 任何入口（導覽點擊、直達 #/map、瀏覽器返回）首次顯示都定寬+居中；
        之後返回保留用戶平移/縮放位置，不再動 scroll */
-    onMapShown=()=>{if(!mapCentered)centerMap(false);};
+    onMapShown=()=>{ensureMapSvg();if(!mapCentered)centerMap(false);};
     requestAnimationFrame(()=>{if(!$("map-view").hidden)onMapShown();});
     /* 以 (cx,cy)（容器內座標）為錨縮放；panX/panY 為錨點本身的位移（雙指中點移動） */
     function setZoom(next,cx,cy,panX,panY){
@@ -142,25 +144,38 @@
     const LINE_OP={BR:"taipei",R:"taipei",G:"taipei",O:"taipei",BL:"taipei",
       Y:"newtaipei",LB:"newtaipei",V:"newtaipei",K:"newtaipei",GONDOLA:"taipei",A:"taoyuan"};
     const tagged=[];
-    if(svg){
-      let lastLine=null;
-      [...svg.children].forEach(el=>{
-        const tag=el.tagName.toLowerCase();
-        const x=parseFloat(el.getAttribute("x")),y=parseFloat(el.getAttribute("y"));
-        if(x>=1170&&y<=700){lastLine=null;return;} /* 圖例區不參與淡化 */
-        if(el.getAttribute("data-lines")){tagged.push(el);lastLine=null;return;} /* 轉乘站組：依所屬全部線路判斷 */
-        let line=COLOR_LINE[(el.getAttribute("stroke")||"").toLowerCase()]
-              ||COLOR_LINE[(el.getAttribute("fill")||"").toLowerCase()]||null;
-        if(!line&&tag==="text"&&lastLine)line=lastLine; /* 站名跟隨前一個站點圓 */
-        if(line){
-          el.setAttribute("data-line",line);
-          el.setAttribute("data-operator",LINE_OP[line]);
-          tagged.push(el);lastLine=line;
-        }else if(tag!=="text"){lastLine=null;}
+    /* 懶渲染：首頁/模擬器時 DOM 裡沒有路網圖的 ~440 個 SVG 節點；
+       首次打開地圖頁才注入並標記，注入後釋放字串、保留 DOM
+       （保留平移/縮放/篩選狀態，避免每次返回重解析）。 */
+    function ensureMapSvg(){
+      if(svg||typeof NETWORK_SVG==="undefined"||!NETWORK_SVG)return;
+      inner.innerHTML=NETWORK_SVG;
+      NETWORK_SVG=null; /* 釋放 SVG 字串，只留 DOM */
+      svg=$("network-svg");hit=$("map-bl-hit");
+      /* 注入時補上當前語言（i18n 初始化時 SVG 還不在 DOM） */
+      if(window.I18N)svg.querySelectorAll("[data-i18n]").forEach(el=>{
+        const t=window.I18N.t(el.getAttribute("data-i18n"));
+        if(t&&t!==el.getAttribute("data-i18n"))el.textContent=t;
       });
+        let lastLine=null;
+        [...svg.children].forEach(el=>{
+          const tag=el.tagName.toLowerCase();
+          const x=parseFloat(el.getAttribute("x")),y=parseFloat(el.getAttribute("y"));
+          if(x>=1170&&y<=700){lastLine=null;return;} /* 圖例區不參與淡化 */
+          if(el.getAttribute("data-lines")){tagged.push(el);lastLine=null;return;} /* 轉乘站組：依所屬全部線路判斷 */
+          let line=COLOR_LINE[(el.getAttribute("stroke")||"").toLowerCase()]
+                ||COLOR_LINE[(el.getAttribute("fill")||"").toLowerCase()]||null;
+          if(!line&&tag==="text"&&lastLine)line=lastLine; /* 站名跟隨前一個站點圓 */
+          if(line){
+            el.setAttribute("data-line",line);
+            el.setAttribute("data-operator",LINE_OP[line]);
+            tagged.push(el);lastLine=line;
+          }else if(tag!=="text"){lastLine=null;}
+        });
+      if(hit)hit.addEventListener("click",e=>{if(moved){e.preventDefault();return;}loadLine("BL");showSim();});
+      applyFilter();
     }
     let opFilter="all",lineFilter=null;
-    const hit=$("map-bl-hit");
     function applyFilter(){
       tagged.forEach(el=>{
         const lines=(el.getAttribute("data-lines")||el.getAttribute("data-line")||"").split(" ").filter(Boolean);
@@ -254,7 +269,6 @@
     /* iOS Safari 專有手勢事件：阻止整頁縮放搶走捏合 */
     ["gesturestart","gesturechange"].forEach(t=>
       scroller.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-    if(hit)hit.addEventListener("click",e=>{if(moved){e.preventDefault();return;}loadLine("BL");showSim();});
     $("nav-map").addEventListener("click",()=>showView("map"));
     $("nav-fare").addEventListener("click",()=>showView("fare"));
   })();

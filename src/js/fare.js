@@ -2,8 +2,12 @@
 (function(){
   function fareForKm(km){for(const [limit,price] of FARE_TIERS)if(km<=limit)return price;return 65;}
   function airportFare(km){return Math.max(20,Math.round((20+3.45*km)/5)*5);}
-  // 建圖：同名站合併為轉乘節點
+  // 建圖：同名站合併為轉乘節點（懶初始化：首次進票價頁才建，
+  // 首頁/模擬器時不佔這份站點索引與鄰接表）
   const FARE_STATIONS=new Map(),FARE_GRAPH=new Map();
+  let fareGraphBuilt=false;
+  function ensureFareGraph(){
+    if(fareGraphBuilt)return;fareGraphBuilt=true;
   for(const [key,line] of Object.entries(NET)){
     for(const path of line.paths){
       path.forEach(([code,zh,en],i)=>{
@@ -20,6 +24,7 @@
         }
       });
     }
+  }
   }
   function shortestPath(from,to){
     // 狀態含目前路線，轉乘加 2km 等效懲罰，避免不合理多次轉乘捷徑；里程仍按實際累計
@@ -43,6 +48,7 @@
     return{nodes,edges,km:kmOf.get(endState)};
   }
   function calcNetworkFare(from,to){
+    ensureFareGraph();
     if(from===to)return{stops:0,km:0,price:0,transfers:0,summary:from+" → "+to+T("fareSame","（同一站）")};
     const r=shortestPath(from,to);if(!r)return null;
     let metroKm=0,airportKm=0;
@@ -68,10 +74,11 @@
   (function(){
     const inputs={from:$("fare-from"),to:$("fare-to")},drops={from:$("fare-from-drop"),to:$("fare-to-drop")};
     const selected={from:"台北車站",to:"板橋"};
-    const all=[...FARE_STATIONS.values()];
+    let all=[],fareReady=false;
     function badges(st){return st.lines.map(l=>'<span class="line-badge" style="background:'+l.color+'">'+l.key+'</span>').join("");}
     const activeIdx={from:-1,to:-1};
     function showDrop(which,showAll){
+      initFare();
       const q=showAll?"":normQuery(inputs[which].value);
       const hits=all.filter(st=>{
         if(!q)return true;
@@ -122,11 +129,18 @@
       inputs.from.value=selected.from;inputs.to.value=selected.to;updateFare();
     });
     const chips=["台北車站","西門","板橋","淡水","松山","動物園","頂埔","機場第二航廈"];
-    $("fare-chips").innerHTML=chips.map(c=>'<button type="button" data-chip="'+c+'">'+c+'</button>').join("");
-    $("fare-chips").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
-      selected.to=b.dataset.chip;inputs.to.value=selected.to;updateFare();
-    }));
-    updateFare();
-    (window.__i18nHooks=window.__i18nHooks||[]).push(updateFare);
+    function initFare(){
+      if(fareReady)return;fareReady=true;
+      ensureFareGraph();
+      all=[...FARE_STATIONS.values()];
+      $("fare-chips").innerHTML=chips.map(c=>'<button type="button" data-chip="'+c+'">'+c+'</button>').join("");
+      $("fare-chips").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+        selected.to=b.dataset.chip;inputs.to.value=selected.to;updateFare();
+      }));
+      updateFare();
+    }
+    (window.__lazyInit=window.__lazyInit||{}).fare=initFare;
+    if(!$("fare-view").hidden)initFare(); /* 直達 #/fare 載入 */
+    (window.__i18nHooks=window.__i18nHooks||[]).push(()=>{if(fareReady)updateFare();});
   })();
 })();

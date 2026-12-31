@@ -2,8 +2,12 @@
    形式參考 Eric Yu 台北捷運時刻表 https://ericyu.org/TaipeiMetroTime/ ，時刻為本站自行推算 */
 (function(){
   const ORDER=TIMETABLE_ORDER,CFG=TIMETABLE_CFG;
+  const state={code:"BL",dir:1,station:"BL12",holiday:null,service:"commuter"};
   function linePaths(code){
     if(code==="BL")return [BL_STATIONS.map(s=>[s.code,s.zh,s.en])];
+    /* 機場捷運依車種只取該 path（普通 A1–A13／直達 A1、A3、A8、A12、A13），
+       避免步數圖被另一車種的捷徑污染；其他線維持全部 path（支線計步） */
+    if(code==="A")return [LINES.A.paths[state.service==="express"?1:0][1]];
     return LINES[code].paths.map(p=>p[1]);
   }
   function lineStations(code){
@@ -32,11 +36,14 @@
     return cfg.off;
   }
   function genTimes(code,dirIdx,stationCode,holiday){
-    const cfg=CFG[code],main=linePaths(code)[0];
+    const cfg=(code==="A"&&state.service==="express")?CFG.Aexpress:CFG[code];
+    const main=linePaths(code)[0];
     const termini=[main[0],main[main.length-1]];
     const dest=termini[dirIdx],origin=termini[1-dirIdx];
-    const steps=stepsFrom(code,origin[0]).get(stationCode)??0;
-    const offset=Math.round(steps*cfg.per);
+    /* 直達車用各停靠站實際行駛偏移（A1→A13 約 38 分），其餘按站距步數 */
+    const offset=cfg.offsets
+      ?Math.abs((cfg.offsets[stationCode]??0)-(cfg.offsets[origin[0]]??0))
+      :Math.round((stepsFrom(code,origin[0]).get(stationCode)??0)*cfg.per);
     const times=[];let t=cfg.first,i=0;
     while(t<=cfg.last){times.push(t+offset);t+=headway(cfg,t,holiday,i++);}
     return{times,dest,origin,offset};
@@ -52,8 +59,9 @@
   const SIMP={"廣":"广","宮":"宫","臺":"台","車":"车","門":"门","國":"国","紀":"纪","館":"馆","義":"义","東":"东","萬":"万","蘆":"芦","迴":"回","龍":"龙","鶯":"莺","峽":"峡","場":"场","機":"机","園":"园","區":"区","業":"业","產":"产","莊":"庄","頭":"头","橋":"桥","鐵":"铁","運":"运","線":"线","環":"环","灣":"湾","雙":"双","連":"连","權":"权","圓":"圆","劍":"剑","關":"关","圍":"围","樹":"树","復":"复","崗":"岗","巖":"岩","陽":"阳","貿":"贸","廈":"厦","學":"学","醫":"医","長":"长","體":"体","鳳":"凤","輔":"辅","慶":"庆","賢":"贤","靈":"灵","龜":"龟","埔":"埔","唭":"唭"};
   const norm=q=>[...String(q).trim().toLowerCase()].map(c=>SIMP[c]||c).join("").replace(/[\s\/／·・-]/g,"");
 
-  const state={code:"BL",dir:1,station:"BL12",holiday:taipeiNow().holiday};
+  state.holiday=taipeiNow().holiday;
   const linesEl=$("tt-lines"),dirEl=$("tt-dir"),dayEl=$("tt-day"),
+        serviceField=$("tt-service-field"),serviceEl=$("tt-service"),
         input=$("tt-station"),drop=$("tt-drop"),card=$("tt-card");
   function buildLineBtns(){linesEl.innerHTML=ORDER.map(c=>'<button type="button" data-code="'+c+'">'+
     '<span class="line-badge" style="background:'+LINES[c].color+'">'+c+'</span><span class="tt-line-name">'+lineNameOf(LINES[c])+'</span></button>').join("");
@@ -61,9 +69,22 @@
     state.code=b.dataset.code;state.dir=1;
     state.station=LINES[state.code].start;render();
   }));}
-  buildLineBtns();
   dayEl.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
     state.holiday=b.dataset.day==="holiday";render();
+  }));
+  /* 車種切換（僅機場捷運顯示）：切直達時非停靠站吸附到最近直達站 */
+  function snapStationToService(){
+    const stops=lineStations(state.code).map(s=>s.code);
+    if(stops.includes(state.station))return;
+    const all=LINES.A.paths[0][1].map(s=>s[0]);
+    const idx=all.indexOf(state.station);
+    state.station=stops.reduce((best,c)=>
+      Math.abs(all.indexOf(c)-idx)<Math.abs(all.indexOf(best)-idx)?c:best,stops[0]);
+  }
+  if(serviceEl)serviceEl.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    state.service=b.dataset.service;
+    if(state.code==="A")snapStationToService();
+    render();
   }));
   function stationObj(){return lineStations(state.code).find(s=>s.code===state.station);}
   function showDrop(showAll){
@@ -87,6 +108,10 @@
     const st=stationObj();if(st)input.value=st.zh;},180));
 
   function render(){
+    if(state.code==="A")snapStationToService();
+    if(serviceField)serviceField.hidden=state.code!=="A";
+    if(serviceEl)serviceEl.querySelectorAll("button").forEach(b=>
+      b.classList.toggle("active",b.dataset.service===state.service));
     const L=LINES[state.code],st=stationObj();
     card.style.setProperty("--ttc",L.color);card.style.setProperty("--tts",L.soft);
     linesEl.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.code===state.code));
@@ -110,7 +135,7 @@
       :nextT!==undefined?fmt(nextT)+'<small>'+T("ttInMin"," · 約 {n} 分鐘後",{n:nextT-now.min})+'</small>'
       :'<small>'+T("ttEnded","今日班次已結束")+'</small>';
     $("tt-head").textContent=T("ttHead","{l} {s} {c} 站 · 往{d} · {day}時刻表（共 {n} 班）",
-      {l:lineNameOf(L),s:st?(curLang()==="en"?st.en:st.zh):"",c:st?st.code:"",
+      {l:lineNameOf(L)+(state.code==="A"?" "+T(state.service==="express"?"branchExpress":"branchCommuter",state.service==="express"?"直達車":"普通車"):""),s:st?(curLang()==="en"?st.en:st.zh):"",c:st?st.code:"",
        d:curLang()==="en"?dest[2]:dest[1],
        day:T(state.holiday?"ttHoliday":"ttWeekday",state.holiday?"假日":"平日"),n:times.length});
     const byHour=new Map();
@@ -122,7 +147,15 @@
         '"'+(t===nextT?' id="tt-next-chip" title="'+T("ttNextTitle","下一班 {t}",{t:fmt(t)})+'"':"")+'>'+
         String(t%60).padStart(2,"0")+"</span>").join("")+"</div></div>").join("");
   }
-  render();
-  (window.__i18nHooks=window.__i18nHooks||[]).push(function(){buildLineBtns();render();});
-  setInterval(()=>{if(!$("timetable-view").hidden)render();},60000);
+  /* 懶初始化：首次進時刻表頁才建線路按鈕並渲染整表
+     （首頁時 DOM 裡沒有 ~200 個分鐘格子） */
+  let ttReady=false;
+  function initTimetable(){
+    if(ttReady)return;ttReady=true;
+    buildLineBtns();render();
+  }
+  (window.__lazyInit=window.__lazyInit||{}).timetable=initTimetable;
+  if(!$("timetable-view").hidden)initTimetable(); /* 直達 #/timetable 載入 */
+  (window.__i18nHooks=window.__i18nHooks||[]).push(function(){if(ttReady){buildLineBtns();render();}});
+  setInterval(()=>{if(ttReady&&!$("timetable-view").hidden)render();},60000);
 })();
