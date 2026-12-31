@@ -402,7 +402,7 @@ check("route strip stations evenly fill width, line ends at first/last dot centr
     && read("src/js/i18n.js").includes("new Date(2026,11,31)"));
   check("standalone timetable page launched: in sitemap, homepage footer links it",
     read("sitemap.xml").includes("<loc>https://tpmetro.cc.cd/timetable.html</loc>")
-    && after.includes('href="timetable.html"') && after.includes("台北捷運時刻表"));
+    && after.includes('class="sf-footlinks"><a href="timetable.html">台北捷運時刻表</a>'));
 }
 if (failures) {
   console.error(`\n${failures} check(s) failed`);
