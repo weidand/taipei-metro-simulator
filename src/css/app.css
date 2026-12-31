@@ -242,9 +242,8 @@ button.sf-btn{font-family:inherit;cursor:pointer}
   box-shadow:0 8px 24px rgba(20,50,80,.08);-webkit-overflow-scrolling:touch}
 .map-inner{width:100%;min-width:760px;transition:width .25s}
 .map-inner svg{display:block;width:100%;height:auto}
-.map-legend{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:14px;font-size:.88rem;font-weight:700;color:#33536e}
-.map-legend span{display:inline-flex;align-items:center;gap:7px}
-.map-legend i{width:26px;height:6px;border-radius:3px;display:inline-block}
+.map-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;
+  margin:16px auto 0;max-width:1060px;font-size:.92rem;font-weight:700;color:#33536e}
 .map-note{text-align:center;color:var(--muted);font-size:.82rem;margin-top:10px;line-height:1.7}
 #map-bl-hit{cursor:pointer}
 .fare-card{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(20,50,80,.08);
@@ -488,3 +487,62 @@ html[data-theme="dark"] .map-inner svg rect[fill="#e8f0f4"]{fill:#122232}
 html[data-theme="dark"] .route-station{background:transparent;border:0}
 html[data-theme="dark"] .route-station.current .route-name{color:#fff}
 html[data-theme="dark"] .route-code{background:#1d3a57;color:#cfe9fa}
+
+/* ===== 路網圖：運營商篩選 / 圖例高亮 / 站名光暈 ===== */
+.map-operators{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 12px}
+.map-op{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;font-family:inherit;
+  border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;color:var(--ink);
+  background:linear-gradient(135deg,#fff,#f2f8fc);transition:border-color .15s,box-shadow .15s,transform .15s}
+.map-op:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(20,50,80,.10)}
+.map-op.active{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-soft),0 10px 22px rgba(0,112,189,.16)}
+.map-op[data-operator-filter="taipei"]{background:linear-gradient(135deg,#fff,#e8f3fb)}
+.map-op[data-operator-filter="newtaipei"]{background:linear-gradient(135deg,#fff,#fdf6dd)}
+.map-op[data-operator-filter="taoyuan"]{background:linear-gradient(135deg,#fff,#f1eaf9)}
+.map-op-dots{display:inline-flex;gap:5px}
+.map-op-dots i{width:11px;height:11px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}
+.map-op-name{font-size:1.02rem;font-weight:900;letter-spacing:.04em}
+.map-op-codes{font-size:.76rem;font-weight:700;color:var(--muted);letter-spacing:.03em}
+.map-zoom-level{display:inline-flex;align-items:center;justify-content:center;min-width:58px;min-height:44px;
+  padding:0 10px;border-radius:999px;background:var(--blue-soft);color:var(--blue-dark);font-weight:900;font-size:.9rem}
+.map-legend-item{display:flex;align-items:center;gap:9px;font-family:inherit;font-size:inherit;font-weight:inherit;
+  color:inherit;text-align:left;background:linear-gradient(135deg,#fff,#f4f9fc);border:1.5px solid var(--line);
+  border-radius:14px;padding:10px 12px;cursor:pointer;min-height:48px;min-width:0;
+  box-shadow:0 3px 10px rgba(20,50,80,.06);transition:border-color .18s,box-shadow .18s,transform .18s,background .18s}
+.map-legend-item:hover{border-color:var(--lc,var(--blue));transform:translateY(-1px);
+  box-shadow:0 7px 16px rgba(20,50,80,.12)}
+.map-legend-item:focus-visible{outline:3px solid var(--lc,var(--blue));outline-offset:2px}
+.map-legend-item .lg-dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--lc,var(--blue));
+  box-shadow:inset 0 0 0 2.5px #fff,0 0 0 1.5px var(--lc,var(--blue))}
+.map-legend-item .lg-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em}
+.map-legend-item .lg-code{flex:none;min-width:30px;text-align:center;padding:3px 7px;border-radius:8px;
+  background:var(--lc,var(--blue));color:var(--lct,#fff);font-size:.78rem;font-weight:900;letter-spacing:.05em}
+.map-legend-item.active{border-color:var(--lc,var(--blue));color:var(--ink);
+  background:color-mix(in srgb,var(--lc,var(--blue)) 13%,#fff);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--lc,var(--blue)) 45%,transparent),0 8px 18px rgba(20,50,80,.14)}
+.map-legend-item.active .lg-dot{transform:scale(1.18)}
+.map-inner svg [data-line]{transition:opacity .25s}
+.map-inner svg .map-dim{opacity:.10}
+.map-inner svg text[fill="#223"],.map-inner svg text[fill="#445"]{
+  paint-order:stroke;stroke:rgba(251,253,255,.92);stroke-width:4px;stroke-linejoin:round}
+@media(max-width:640px){
+  .map-operators{grid-template-columns:repeat(2,1fr);gap:8px}
+  .map-op{padding:10px 12px;border-radius:14px}
+  .map-toolbar{flex-wrap:nowrap;justify-content:stretch}
+  .map-toolbar button{flex:1 1 0;padding:7px 6px;white-space:nowrap}
+  .map-zoom-level{min-width:52px;padding:0 6px}
+  .map-legend{grid-template-columns:repeat(2,1fr);gap:8px;font-size:.86rem}
+  .map-legend-item{padding:9px 10px;border-radius:12px;min-height:46px}
+  .map-legend-item .lg-code{min-width:26px;padding:2px 5px}
+}
+html[data-theme="dark"] .map-op{background:linear-gradient(135deg,#122232,#162c42);color:#e8f1f8;border-color:var(--line)}
+html[data-theme="dark"] .map-op.active{border-color:#2b9be8;box-shadow:0 0 0 2px #12314a,0 10px 22px rgba(0,0,0,.35)}
+html[data-theme="dark"] .map-op-codes{color:#a9bccd}
+html[data-theme="dark"] .map-zoom-level{background:#12314a;color:#bfe3fb}
+html[data-theme="dark"] .map-legend-item{background:linear-gradient(135deg,#122232,#162c42);color:#d7e7f5;border-color:var(--line);
+  box-shadow:0 3px 10px rgba(0,0,0,.28)}
+html[data-theme="dark"] .map-legend-item:hover{border-color:var(--lc,#2b9be8)}
+html[data-theme="dark"] .map-legend-item .lg-dot{box-shadow:inset 0 0 0 2.5px #122232,0 0 0 1.5px var(--lc,#2b9be8)}
+html[data-theme="dark"] .map-legend-item.active{color:#fff;border-color:var(--lc,#2b9be8);
+  background:color-mix(in srgb,var(--lc,#2b9be8) 26%,#122232)}
+html[data-theme="dark"] .map-inner svg text[fill="#223"],html[data-theme="dark"] .map-inner svg text[fill="#445"]{
+  stroke:rgba(13,28,43,.92)}
