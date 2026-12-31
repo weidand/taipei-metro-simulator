@@ -125,6 +125,21 @@ check("zoom level display", template.includes('id="map-zoom-level"'));
 check("default map zoom is 100%", routerMap.includes("const defaultZoom=()=>100")
   && template.includes('id="map-zoom-level" aria-live="polite">100%'));
 check("map centers on central area first open", routerMap.includes("centerMap"));
+// First-open position must not depend on entry path: fixed px base width
+// (not max(container,1050), which differed hidden vs shown and截断顶部),
+// inner margin-centered when narrower than the widened desktop container,
+// centering triggered on every first show, desktop anchor keeps top visible.
+check("map base width fixed, not container-dependent",
+  routerMap.includes("const baseWidth=()=>(window.innerWidth<=640)?900:1050")
+  && !routerMap.includes("Math.max(scroller.clientWidth"));
+check("map inner horizontally centered in container",
+  css.includes(".map-inner{width:100%;margin:0 auto}"));
+check("map centers on first show via any entry, keeps position after",
+  routerMap.includes("onMapShown=()=>{if(!mapCentered)centerMap(false);}")
+  && routerMap.includes('if(name==="map"&&onMapShown)'));
+check("desktop map anchor keeps top (Tamsui end) visible",
+  routerMap.includes("scroller.clientHeight/2/scale+90")
+  && routerMap.includes("inner.offsetLeft+w*860/1920"));
 check("pinch zoom handling", routerMap.includes("pinch") && routerMap.includes("pointers"));
 // Pinch must work across the whole 70%-320% range on phones: px width from a
 // base width (no %-width + min-width clamp), no width transition while
