@@ -36,6 +36,11 @@
     return cfg.off;
   }
   function genTimes(code,dirIdx,stationCode,holiday){
+    if(code==="A"&&typeof TT_REAL_A!=="undefined"){
+      const mainA=linePaths(code)[0],termA=[mainA[0],mainA[mainA.length-1]];
+      const key=state.service+"|"+dirIdx+"|"+(holiday?1:0)+"|"+stationCode;
+      if(TT_REAL_A[key])return{times:TT_REAL_A[key],dest:termA[dirIdx],origin:termA[1-dirIdx],offset:0};
+    }
     const cfg=(code==="A"&&state.service==="express")?CFG.Aexpress:CFG[code];
     const main=linePaths(code)[0];
     const termini=[main[0],main[main.length-1]];
