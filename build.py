@@ -15,6 +15,12 @@ The generated index.html stays self-contained for EdgeOne/GitHub Pages and
 for opening as a local file. Build output is losslessly slimmed (comments
 and redundant whitespace stripped); src/ stays readable. Do not edit
 index.html directly; edit src/ and run: python3 build.py
+
+Also builds timetable.html, a standalone indexable timetable page
+(src/timetable.template.html) reusing the timetable section extracted
+from the index template plus the same CSS and the timetable subset of
+the JS modules, so search engines can index it and visitors can return
+to the homepage. Do not edit timetable.html directly either.
 """
 
 import json
@@ -36,6 +42,7 @@ JS_FILES = [
     "src/js/data/fare-network.js",
     "src/js/fare.js",
     "src/js/data/timetable-config.js",
+    "src/js/data/timetable-real-a.js",
     "src/js/timetable.js",
     "src/js/data/i18n-translations.js",
     "src/js/i18n.js",
@@ -151,6 +158,56 @@ def extract_network_svg(template: str):
     return template, svg
 
 
+# JS subset the standalone timetable page needs (same modules, no copy).
+TIMETABLE_JS_FILES = [
+    "src/js/00-helpers.js",
+    "src/js/data/bannan-line.js",
+    "src/js/data/lines.js",
+    "src/js/data/timetable-config.js",
+    "src/js/data/timetable-real-a.js",
+    "src/js/timetable.js",
+    "src/js/data/i18n-translations.js",
+    "src/js/i18n.js",
+]
+
+
+def extract_timetable_section(template: str) -> str:
+    """Lift the timetable view markup out of the index template so the
+    standalone page reuses exactly the same controls."""
+    start = template.index('<div id="timetable-view" hidden>')
+    end = template.index('<div id="about-view"', start)
+    section = template[start:end].rstrip()
+    section = section.replace('<div id="timetable-view" hidden>',
+                              '<div id="timetable-view">', 1)
+    section = section.replace(
+        '<button type="button" class="back-btn" id="btn-home-timetable" data-i18n="back">← 返回主頁</button>',
+        '<a class="back-btn" href="./" data-i18n="back">← 返回主頁</a>', 1)
+    return section
+
+
+def build_timetable(index_template: str, css: str) -> None:
+    template = read("src/timetable.template.html")
+    for placeholder in ("/*__APP_CSS__*/", "<!--__TT_SECTION__-->", "/*__APP_JS__*/"):
+        if template.count(placeholder) != 1:
+            raise SystemExit(f"timetable template must contain exactly one {placeholder}")
+    section = extract_timetable_section(index_template)
+    # $ is defined by simulator.js on the index page; define it here.
+    js = "const $=id=>document.getElementById(id);\n" + "".join(
+        slim_js(read(path)) for path in TIMETABLE_JS_FILES)
+    html = slim_html(template)
+    html = html.replace("/*__APP_CSS__*/", css.rstrip())
+    html = html.replace("<!--__TT_SECTION__-->", slim_html(section).rstrip())
+    html = html.replace("/*__APP_JS__*/", js.rstrip())
+    html = html.replace(
+        "<!DOCTYPE html>",
+        "<!DOCTYPE html>\n<!-- Generated from src/ by build.py. Do not edit timetable.html directly. -->",
+        1,
+    )
+    (ROOT / "timetable.html").write_text(html, encoding="utf-8")
+    print(f"built timetable.html ({len(html.encode('utf-8'))} bytes) from "
+          f"{len(TIMETABLE_JS_FILES)} JS modules + extracted timetable section")
+
+
 def main() -> None:
     template = read("src/index.template.html")
     css = slim_css(read("src/css/app.css"))
@@ -183,6 +240,7 @@ def main() -> None:
     (ROOT / "index.html").write_text(html, encoding="utf-8")
     print(f"built index.html ({len(html.encode('utf-8'))} bytes) from "
           f"{len(JS_FILES) - 1} JS modules + lazy network SVG ({len(svg.encode('utf-8'))} bytes)")
+    build_timetable(read("src/index.template.html"), css)
 
 
 if __name__ == "__main__":
