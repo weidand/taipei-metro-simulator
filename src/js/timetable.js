@@ -51,6 +51,12 @@
       :Math.round((stepsFrom(code,origin[0]).get(stationCode)??0)*cfg.per);
     const times=[];let t=cfg.first,i=0;
     while(t<=cfg.last){times.push(t+offset);t+=headway(cfg,t,holiday,i++);}
+    /* 首末班用 TDX 官方 FirstLastTimetable 校準端點，中間班次仍推算 */
+    if(typeof TT_FIRSTLAST!=="undefined"){
+      const fl=TT_FIRSTLAST[code+"|"+dirIdx+"|"+stationCode];
+      if(fl){const mid=times.filter(x=>x>fl[0]&&x<fl[1]);
+        return{times:[fl[0],...mid,fl[1]],dest,origin,offset};}
+    }
     return{times,dest,origin,offset};
   }
   function taipeiNow(){
