@@ -255,10 +255,10 @@ def build_svg(legend_block):
     # glyphs: 北門/中山 above the green horizontal (y=1390), 西門/台北車站
     # below the blue horizontal (y=1470); 雙連 (right) and 善導寺 (below)
     # already clear their lines.
-    label_side_override = {"台北車站": "R", "景安": "R", "十四張": "R"}
+    label_side_override = {"台北車站": "R", "景安": "R", "十四張": "R", "中山": "R"}
     label_offset = {"景安": (0, -20), "十四張": (0, 20), "三重": (38, 0), "南京復興": (30, -14),
-                    "北門": (0, -28), "中山": (0, -28),
-                    "西門": (-20, 28), "台北車站": (0, -20)}
+                    "北門": (4, -24), "中山": (0, -20),
+                    "西門": (-4, 24), "台北車站": (0, -20)}
     for name in sorted(TRANSFER, key=lambda n: (coords[n][1], coords[n][0])):
         x, y = coords[name]
         side, font = label_side[name]
