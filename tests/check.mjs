@@ -312,7 +312,7 @@ check("central labels clear of lines: Beimen/Zhongshan above green, Ximen/Taipei
   svg.includes('<text x="620" y="1368.65" font-size="19" font-weight="700" fill="#223" text-anchor="end">北門</text>') &&
   svg.includes('<text x="700" y="1368.65" font-size="19" font-weight="700" fill="#223" text-anchor="end">中山</text>') &&
   svg.includes('<text x="600" y="1504.65" font-size="19" font-weight="700" fill="#223" text-anchor="end">西門</text>') &&
-  svg.includes('<text x="746" y="1446.65" font-size="19" font-weight="700" fill="#223" text-anchor="start">台北車站</text>') &&
+  svg.includes('<text x="740" y="1456.65" font-size="19" font-weight="700" fill="#223" text-anchor="start">台北車站</text>') &&
   svg.includes('<text x="734" y="1316.65" font-size="19" fill="#223" text-anchor="start">雙連</text>') &&
   svg.includes('<text x="810" y="1499.2" font-size="19" fill="#223" text-anchor="middle">善導寺</text>'));
 const transferLabels = ["台北車站", "板橋", "頂埔", "南港展覽館", "大坪林", "景安"];
