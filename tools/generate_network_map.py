@@ -200,8 +200,7 @@ def build_svg(legend_block):
                'aria-label="台北捷運路網示意圖（原創示意排版，非官方）">')
     out.append('<rect x="-140" y="0" width="1920" height="2560" fill="#fbfdff"/>')
 
-    # Line polylines (Bannan: same width/brightness as other main lines,
-    # only a wide fully-transparent hit area for clicking into the simulator).
+    # Line polylines.
     for code, color, width, font, stations, bends in LINES:
         pts = []
         for i, (name, x, y, side) in enumerate(stations):
@@ -210,10 +209,6 @@ def build_svg(legend_block):
         point_str = " ".join(f"{x},{y}" for x, y in pts)
         out.append(f'<polyline points="{point_str}" fill="none" stroke="{color}" '
                    f'stroke-width="{width}" stroke-linejoin="round" stroke-linecap="round"/>')
-        if code == "BL":
-            out.append(f'<polyline id="map-bl-hit" points="{point_str}" fill="none" '
-                       f'stroke="rgba(0,112,189,0)" stroke-width="38" stroke-linejoin="round" '
-                       f'stroke-linecap="round"><title data-i18n="mapBlTitle">板南線 — 點擊進入報站模擬器</title></polyline>')
 
 
     # Non-transfer stations grouped by line so colour tagging follows labels.
