@@ -597,7 +597,7 @@
     <button type="button" class="back-btn" id="btn-home-timetable" data-i18n="back">← 返回主頁</button>
     <section class="view-section" id="timetable-sec">
       <h2 data-i18n="ttH">🕐 時刻表</h2>
-      <p class="sec-sub" data-i18n="ttSub">選路線、方向與車站，查看推算發車時刻。尖峰班距較密、離峰與深夜較疏，下一班會依台北時間自動高亮。</p>
+      <p class="sec-sub" data-i18n="ttSub">選路線、方向與車站，查看發車時刻。除文湖線外為交通部 TDX 官方逐班班次，下一班會依台北時間自動高亮。</p>
       <div class="tt-card" id="tt-card">
         <div class="tt-lines" id="tt-lines"></div>
         <div class="tt-controls">
@@ -618,7 +618,7 @@
         </div>
         <p class="tt-head" id="tt-head"></p>
         <div class="tt-grid" id="tt-grid"></div>
-        <p class="tt-note" data-i18n="ttNote">除文湖線外，各線為交通部 TDX 官方逐班班次；文湖線為班距推算。推算時刻表，僅供參考，實際以各捷運公司公告為準。班距依尖峰／離峰／深夜時段推算，實際發車時刻可能因調度、天候與活動調整；跨午夜班次以 24 時制顯示（如 24:05）。</p>
+        <p class="tt-note" data-i18n="ttNote">除文湖線外，各線為交通部 TDX 官方逐班班次；文湖線為班距推算。僅供參考，實際以各捷運公司公告為準，班次可能因調度、天候與活動調整；跨午夜班次以 24 時制顯示（如 24:05）。</p>
       </div>
     </section>
   </div>
@@ -683,11 +683,11 @@
       </div>
       <div class="about-card">
         <h3 data-i18n="thanksH">🙏 致謝</h3>
-        <p data-i18n-html="thanksP">時刻表的形式參考了 Eric Yu 的<a href="https://ericyu.org/TaipeiMetroTime/" target="_blank" rel="noopener noreferrer">台北捷運時刻表</a>（ericyu.org/TaipeiMetroTime），本站的時刻為自行依班距推算，感謝前輩的作品給了靈感。</p>
+        <p data-i18n-html="thanksP">時刻表的形式參考了 Eric Yu 的<a href="https://ericyu.org/TaipeiMetroTime/" target="_blank" rel="noopener noreferrer">台北捷運時刻表</a>（ericyu.org/TaipeiMetroTime），本站時刻除文湖線推算外採用交通部 TDX 官方逐班資料，感謝前輩的作品給了靈感。</p>
       </div>
       <div class="about-card">
         <h3 data-i18n="sourcesH">🗂️ 資料來源與計算方式</h3>
-        <p data-i18n="sourcesP1">路線、站名、站號與轉乘關係依 2026 年公開路網整理；路網圖為原創示意圖，站距與位置經簡化。票價依本站估算站距與公開票價級距推算，時刻表依首末班與班距模型生成，兩者都不是即時或官方資料。</p>
+        <p data-i18n="sourcesP1">路線、站名、站號與轉乘關係依 2026 年公開路網整理；路網圖為原創示意圖，站距與位置經簡化。票價依本站估算站距與公開票價級距推算，時刻表除文湖線外採用交通部 TDX 開放資料的官方逐班班次，文湖線依首末班與班距推算；時刻表非即時資訊。</p>
         <p data-i18n="sourcesP2">機場捷運收錄 A1–A13，報站模擬可切換普通車（各站停靠）與直達車（停靠 A1、A3、A8、A12、A13；實際直達車另停 A14a 機場旅館，本站範圍未收錄）；淡海、安坑輕軌僅出現在路網圖，未納入票價計算。開門側、轉乘步行時間與營運異動亦未即時同步。</p>
         <div class="about-links" data-i18n-html="sourcesLinks"><a href="https://www.metro.taipei/" target="_blank" rel="noopener noreferrer">台北捷運</a><a href="https://www.ntmetro.com.tw/" target="_blank" rel="noopener noreferrer">新北捷運</a><a href="https://www.tymetro.com.tw/" target="_blank" rel="noopener noreferrer">桃園捷運</a><a href="https://www.trc.com.tw/tra-tip-web/tip" target="_blank" rel="noopener noreferrer">臺鐵</a><a href="https://www.thsrc.com.tw/" target="_blank" rel="noopener noreferrer">台灣高鐵</a></div>
       </div>
