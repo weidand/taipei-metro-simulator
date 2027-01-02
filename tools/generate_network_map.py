@@ -256,7 +256,7 @@ def build_svg(legend_block):
     # below the blue horizontal (y=1470); 雙連 (right) and 善導寺 (below)
     # already clear their lines.
     label_side_override = {"台北車站": "R", "景安": "R", "十四張": "R", "中山": "R"}
-    label_offset = {"景安": (0, -20), "十四張": (0, 20), "三重": (38, 0), "南京復興": (30, -14),
+    label_offset = {"景安": (0, -20), "十四張": (0, 20), "三重": (38, 0), "南京復興": (16, -8),
                     "北門": (4, -24), "中山": (0, -20),
                     "西門": (-4, 24), "台北車站": (0, -20)}
     for name in sorted(TRANSFER, key=lambda n: (coords[n][1], coords[n][0])):
