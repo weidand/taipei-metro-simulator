@@ -221,6 +221,8 @@ def build_svg(legend_block):
             bold = ' font-weight="700"' if name in TERMINI else ""
             out.append(f'<circle cx="{x}" cy="{y}" r="6" fill="#fff" stroke="{color}" stroke-width="3"/>')
             lx, ly, anchor = label_pos(x, y, side, font)
+            dx, dy = {"龍山寺": (-16, 0)}.get(name, (0, 0))
+            lx, ly = lx + dx, ly + dy
             out.append(f'<text x="{lx:g}" y="{ly:g}" font-size="{font}"{bold} fill="#223" '
                        f'text-anchor="{anchor}">{name}</text>')
 
@@ -253,10 +255,10 @@ def build_svg(legend_block):
     # glyphs: 北門/中山 above the green horizontal (y=1390), 西門/台北車站
     # below the blue horizontal (y=1470); 雙連 (right) and 善導寺 (below)
     # already clear their lines.
-    label_side_override = {"台北車站": "L"}
+    label_side_override = {"台北車站": "R"}
     label_offset = {"景安": (0, -24), "三重": (38, 0), "南京復興": (54, -18),
                     "北門": (0, -28), "中山": (0, -28),
-                    "西門": (-20, 28), "台北車站": (20, 28)}
+                    "西門": (-20, 28), "台北車站": (6, -30)}
     for name in sorted(TRANSFER, key=lambda n: (coords[n][1], coords[n][0])):
         x, y = coords[name]
         side, font = label_side[name]
