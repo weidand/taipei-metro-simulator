@@ -256,7 +256,7 @@ def build_svg(legend_block):
     label_side_override = {"台北車站": "L"}
     label_offset = {"景安": (0, -24), "三重": (38, 0), "南京復興": (54, -18),
                     "北門": (0, -28), "中山": (0, -28),
-                    "西門": (0, 28), "台北車站": (0, 28)}
+                    "西門": (-20, 28), "台北車站": (20, 28)}
     for name in sorted(TRANSFER, key=lambda n: (coords[n][1], coords[n][0])):
         x, y = coords[name]
         side, font = label_side[name]
