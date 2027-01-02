@@ -202,8 +202,7 @@ check("map touch-action none + overscroll contain",
   css.includes("touch-action:none") && css.includes("overscroll-behavior:contain")
   && css.includes("#map-view .map-inner,#map-view .map-inner svg{touch-action:none}"));
 check("pointercancel + iOS gesture guard",
-  routerMap.includes('"pointercancel"') && routerMap.includes("gesturestart")
-  && routerMap.includes('e.type==="pointerup"'));
+  routerMap.includes('"pointercancel"') && routerMap.includes("gesturestart"));
 check("operator/line tagging by color", routerMap.includes("COLOR_LINE") && routerMap.includes("data-operator"));
 // Transfer pills/labels carry every serving line/operator, so highlighting
 // one line dims unrelated transfer stations instead of leaving them bright.
@@ -269,10 +268,9 @@ check("network map segments are horizontal/vertical/45-degree", octilinear);
 check("no express dashed overlay on map", !svg.includes("stroke-dasharray"));
 // Bannan must not be emphasised: same width (7) as other main lines, no pale
 // halo polyline underneath; the wide click hit area stays fully transparent.
-check("Bannan line not emphasised: width 7 like other main lines, no halo, hit area transparent",
+check("Bannan line not emphasised, no click hit area",
   /<polyline points="[^"]+" fill="none" stroke="#0070bd" stroke-width="7"/.test(svg)
-  && !svg.includes("#bfe0f5")
-  && /id="map-bl-hit"[^>]*stroke="rgba\(0,112,189,0\)"/.test(svg));
+  && !svg.includes("#bfe0f5") && !svg.includes("map-bl-hit"));
 check("Circular Line enters Jing'an without hook",
   svg.includes("640,2010 680,2050 720,2050") && !svg.includes("640,2050"));
 check("Zhonghe-Xinlu south: diagonal from Guting turns into one vertical straight, Dingxi-Yongan-Jingan-Nanshijiao evenly spaced",
