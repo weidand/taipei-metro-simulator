@@ -41,6 +41,12 @@
       const key=state.service+"|"+dirIdx+"|"+(holiday?1:0)+"|"+stationCode;
       if(TT_REAL_A[key])return{times:TT_REAL_A[key],dest:termA[dirIdx],origin:termA[1-dirIdx],offset:0};
     }
+    if(typeof TT_REAL!=="undefined"){
+      const rk=code+"|"+dirIdx+"|"+(holiday?1:0)+"|"+stationCode,rv=TT_REAL[rk];
+      if(rv){const main=linePaths(code)[0],term=[main[0],main[main.length-1]];
+        const times=[rv[0]];for(const ch of rv[1])times.push(times[times.length-1]+ch.charCodeAt(0)-35);
+        return{times,dest:term[dirIdx],origin:term[1-dirIdx],offset:0};}
+    }
     const cfg=(code==="A"&&state.service==="express")?CFG.Aexpress:CFG[code];
     const main=linePaths(code)[0];
     const termini=[main[0],main[main.length-1]];
