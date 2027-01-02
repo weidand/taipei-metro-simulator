@@ -237,9 +237,9 @@ def build_svg(legend_block):
 
     out.append(legend_block)
     # North arrow, clear of the Danhai line and legend.
-    out.append('<circle cx="1120" cy="380" r="40" fill="none" stroke="#89a" stroke-width="3"/>'
-               '<path d="M1120 352 L1137 404 L1120 391 L1103 404 Z" fill="#567"/>'
-               '<text x="1120" y="332" font-size="24" font-weight="700" fill="#456" text-anchor="middle">N</text>')
+    out.append('<circle cx="1520" cy="330" r="40" fill="none" stroke="#89a" stroke-width="3"/>'
+               '<path d="M1520 302 L1537 354 L1520 341 L1503 354 Z" fill="#567"/>'
+               '<text x="1520" y="282" font-size="24" font-weight="700" fill="#456" text-anchor="middle">N</text>')
 
     # Transfer stations last, grouped with every line/operator serving
     # them so filters dim unrelated transfer pills and labels too.
