@@ -309,9 +309,9 @@ check("Songshan-Xindian south: Guting-Wanlong-Jingmei-Dapinglin one continuous 4
 check("Zhonghe-Xinlu O badges at both termini (Huilong and Nanshijiao)",
   (svg.match(/fill="#f8b61c"\/><text[^>]*>O<\/text>/g) || []).length === 2);
 check("central labels clear of lines: Beimen/Zhongshan above green, Ximen/Taipei Main below blue, Shuanglian right, Shandao Temple below",
-  svg.includes('<text x="620" y="1368.65" font-size="19" font-weight="700" fill="#223" text-anchor="end">北門</text>') &&
-  svg.includes('<text x="700" y="1368.65" font-size="19" font-weight="700" fill="#223" text-anchor="end">中山</text>') &&
-  svg.includes('<text x="600" y="1504.65" font-size="19" font-weight="700" fill="#223" text-anchor="end">西門</text>') &&
+  svg.includes('<text x="624" y="1372.65" font-size="19" font-weight="700" fill="#223" text-anchor="end">北門</text>') &&
+  svg.includes('<text x="740" y="1376.65" font-size="19" font-weight="700" fill="#223" text-anchor="start">中山</text>') &&
+  svg.includes('<text x="616" y="1500.65" font-size="19" font-weight="700" fill="#223" text-anchor="end">西門</text>') &&
   svg.includes('<text x="740" y="1456.65" font-size="19" font-weight="700" fill="#223" text-anchor="start">台北車站</text>') &&
   svg.includes('<text x="734" y="1316.65" font-size="19" fill="#223" text-anchor="start">雙連</text>') &&
   svg.includes('<text x="810" y="1499.2" font-size="19" fill="#223" text-anchor="middle">善導寺</text>'));
