@@ -151,7 +151,7 @@
       if(svg||typeof NETWORK_SVG==="undefined"||!NETWORK_SVG)return;
       inner.innerHTML=NETWORK_SVG;
       NETWORK_SVG=null; /* 釋放 SVG 字串，只留 DOM */
-      svg=$("network-svg");hit=$("map-bl-hit");
+      svg=$("network-svg");
       /* 注入時補上當前語言（i18n 初始化時 SVG 還不在 DOM） */
       if(window.I18N)svg.querySelectorAll("[data-i18n]").forEach(el=>{
         const t=window.I18N.t(el.getAttribute("data-i18n"));
@@ -172,7 +172,6 @@
             tagged.push(el);lastLine=line;
           }else if(tag!=="text"){lastLine=null;}
         });
-      if(hit)hit.addEventListener("click",e=>{if(moved){e.preventDefault();return;}loadLine("BL");showSim();});
       applyFilter();
     }
     let opFilter="all",lineFilter=null;
@@ -184,8 +183,6 @@
                ||(lineFilter&&!lines.includes(lineFilter));
         el.classList.toggle("map-dim",!!dim);
       });
-      if(hit)hit.style.pointerEvents=
-        ((opFilter!=="all"&&opFilter!=="taipei")||(lineFilter&&lineFilter!=="BL"))?"none":"";
       document.querySelectorAll("[data-operator-filter]").forEach(b=>{
         const on=b.getAttribute("data-operator-filter")===opFilter;
         b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));});
@@ -223,8 +220,7 @@
         inner.classList.remove("zoom-anim"); /* 捏合中禁止寬度過渡 */
         drag=null;moved=true;
       }else if(pointers.size===1){
-        drag={x:e.clientX,y:e.clientY,sl:scroller.scrollLeft,st:scroller.scrollTop,
-          onBl:e.target&&e.target.id==="map-bl-hit"};
+        drag={x:e.clientX,y:e.clientY,sl:scroller.scrollLeft,st:scroller.scrollTop};
         moved=false;
       }
       scroller.classList.add("dragging");
@@ -255,12 +251,10 @@
       if(pointers.size<2)pinch=null;
       if(pointers.size===0){
         /* pointercancel（系統接管手勢）不觸發板南線點擊 */
-        const goBl=e.type==="pointerup"&&drag&&drag.onBl&&!moved&&!wasPinch;
         drag=null;scroller.classList.remove("dragging");
-        if(goBl){loadLine("BL");showSim();}
       }else if(pointers.size===1&&!pinch){
         const [pt]=[...pointers.values()];
-        drag={x:pt.x,y:pt.y,sl:scroller.scrollLeft,st:scroller.scrollTop,onBl:false};
+        drag={x:pt.x,y:pt.y,sl:scroller.scrollLeft,st:scroller.scrollTop};
         moved=true; /* 捏合後剩一指不觸發點擊 */
       }
     };
